@@ -63,3 +63,4 @@ Current version: 25.4. The game is updated regularly. Language: English. Platfor
 
 ## Battle calculator
 - [Battle calculator](https://playterrastate.nl/calc.html): works out a battle exactly with the same engine as the games (no dice since update 16.0): outcome, losses per unit type and what it takes to win or to hold.
+
