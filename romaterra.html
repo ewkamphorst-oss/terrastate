@@ -15476,7 +15476,7 @@ function p225Tick(){(G.countries||[]).forEach(c=>{try{if(!c||c.retired||!c.res||
     let f=0;const why=[];if((c.res.food||0)<1&&pj.net.food<0){f+=P225.FOOD;why.push((RMETA.food&&RMETA.food.l)||'food');}if((c.res.energy||0)<1&&pj.net.energy<0){f+=P225.ENERGY;why.push((RMETA.energy&&RMETA.energy.l)||'energy');}
     if(!f)return;let lost=0;for(const k in c.units){const n=c.units[k]||0;if(n<=0)continue;const d=Math.max(n>=10?1:0,Math.floor(n*f));if(d>0){c.units[k]=n-d;lost+=d;}}
     if(lost>0&&c.isAI===false&&G.tick-(c._p225msg==null?-99:c._p225msg)>=P225.MSG){c._p225msg=G.tick;
-      try{if(typeof sitrep==='function')sitrep(c,'economy','🍂 Your stores of '+why.join(' and ')+' are empty: '+full(lost)+' soldiers left the army this turn. Buy on the Market or build to stop it.',{go:'market',sev:2});}catch(e){}
+      try{if(typeof sitrep==='function')sitrep(c,'economy','🍂 Your stores of '+why.join(' and ')+' are empty: '+full(lost)+(lost===1?' soldier':' soldiers')+' left the army this turn. Buy on the Market or build to stop it.',{go:'market',sev:2});}catch(e){}
       try{if(typeof window!=='undefined'&&!window.__MP__&&typeof toast==='function'&&G.you===c.id)toast('🍂 Empty stores of '+why.join(' and ')+': '+full(lost)+' soldiers left. Buy on the Market or build.','warn');}catch(e){}}
   }catch(e){}});}
 if(typeof runTick==='function'){const _rt225=runTick;runTick=function(){const out=_rt225.apply(this,arguments);try{p225Tick();}catch(e){}return out;};}
@@ -24278,7 +24278,7 @@ VIEWS.p250al=v=>{const c=ME();if(!c)return;const cl=clanOf(c);
   const ops=(G.acs||[]).filter(op=>op&&op.clan===cl.id);
   html+=box('Joint attacks',ops.map(op=>{const r=R(op.target);const left=op.landTick-G.tick;const inn=(op.fleets||[]).some(f=>f.owner===c.id);const ld=G.countries[op.leader];const me=op.leader===c.id;
     const btn=left<1?'':me?B('calloff',op.id,'Call off','warn'):inn?B('leave',op.id,'Leave'):B('join',op.id,'Join with 50%');
-    return row(RN(r)+' · led by '+(me?'you':E(ld?ld.name:'?')),F((op.fleets||[]).reduce((s,f)=>s+N(f.units),0))+' '+W.troops+' · lands in '+T(left)+(inn?' · you are in':''),btn);}).join(''),ops.length||'');
+    return row(RN(r)+' · led by '+(me?'you':E(ld?ld.name:'?')),F((op.fleets||[]).reduce((s,f)=>s+N(f.units),0))+' '+W.troops+' · lands in '+T(left)+(inn?' · you are in':''),btn);}).join('')||'<div class="p250e">No joint attack under way yet.</div>',ops.length||'');
   let ms=[];try{ms=clanMembers(cl);}catch(e){}
   html+=box('Members',ms.map(m=>{const ia=inc(m);const role=(cl.roles||{})[m.id]||'member';
     const sel=lead&&m.id!==c.id?'<select class="p250sel" data-role="'+m.id+'">'+Object.keys(typeof ROLE!=='undefined'?ROLE:{member:1,officer:1}).filter(x=>x!=='leader').map(x=>'<option value="'+x+'"'+(x===role?' selected':'')+'>'+((typeof ROLE!=='undefined'&&ROLE[x])||x)+'</option>').join('')+'</select>'+B('role',m.id,'Set','alt'):'';
@@ -25894,16 +25894,16 @@ function defData(c){const cl=typeof clanOf==='function'?clanOf(c):null;const ids
   ids.forEach(mid=>{const m=G.countries[mid];if(!m||m.retired)return;let L=[];try{L=_p208IncCands(mid);}catch(e){}
     L.forEach(([o,f])=>{const r=_rgId(f.target);if(!r||r.owner!==mid)return;const t=T[r.id]||(T[r.id]={r,m,red:[],green:[]});const eta=Math.max(0,(f.eta||G.tick)-G.tick);const home=f.home!=null?_rgId(f.home):null;
       if(f.intent==='garrison'||f.intent==='reinforce'){if(o.id===mid||(o.clan!=null&&o.clan===m.clan))t.green.push({o,f,eta,home,p:pw(o,'def',f.units)});}
-      else{const seen=!!(f.seen||(f._seenBy&&f._seenBy[c.id]));t.red.push({o,f,eta,home,p:f._atkP!=null?f._atkP:pw(o,'atk',f.units),seen});}});});
+      else{const seen=!!(f.seen||(f._seenBy&&f._seenBy[c.id]));const tp=f._atkP!=null?f._atkP:pw(o,'atk',f.units);let ep=tp;try{if(!seen&&c.isAI===false&&typeof window.__scEst==='function')ep=window.__scEst(typeof fleetCurrentSize==='function'?fleetCurrentSize(f):sz(f.units),f.id);}catch(e){}t.red.push({o,f,eta,home,p:ep,est:ep!==tp,seen});}});});
   return Object.values(T).filter(t=>t.red.length).map(t=>{t.land=0;try{t.land=regionDef(t.r);}catch(e){}t.A=t.red.reduce((a,x)=>a+x.p,0);t.eta=Math.min.apply(null,t.red.map(x=>x.eta));t.G=t.green.filter(x=>x.eta<=t.eta+2).reduce((a,x)=>a+x.p,0);t.red.sort((a,b)=>a.eta-b.eta||b.p-a.p);t.green.sort((a,b)=>a.eta-b.eta);return t;}).sort((a,b)=>a.eta-b.eta);}
 function pw(o,k,u){try{return power(o,k,u||{});}catch(e){return 0;}}
 function sz(u){try{return fleetSize(u||{});}catch(e){return 0;}}
 function defHTML(c){const L=defData(c);
   if(!L.length)return '<div class="p250row"><div class="p250m"><div class="p250t">No attacks on your alliance</div><div class="p250s">When a member is attacked, every incoming army shows here in red with its ETA, the defence on the way in green, and whether the land holds.</div></div><div class="p250b"><button type="button" class="btn sm ghost p250btn" data-p278tab="p250a|Calculator">Calculator</button></div></div>';
   return L.map(t=>{const D=t.land+t.G;const short=t.A-D;const mine=t.m.id===c.id;let can=false;try{can=!mine&&canDefend(c,t.r)&&reinforceTravel(c,homeFor(c,t.r)||regionsOf(c)[0],t.r,c.units)<=t.eta;}catch(e){}
-    const head='<div class="p280h">'+xyBtn(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+(mine?'your land':E(t.m.name))+'</span><span class="p280sum">'+((mine&&window.__p308sum&&window.__p308sum(t.r))||('red <b class="bad">'+F(t.A)+'</b> · green <b class="good">'+F(D)+'</b> · '+(short>0?'<b class="bad">short '+F(short)+'</b>':'<b class="good">holds by '+F(-short)+'</b>')))+'</span></div>';
+    const head='<div class="p280h">'+xyBtn(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+(mine?'your land':E(t.m.name))+'</span><span class="p280sum">'+((mine&&window.__p308sum&&window.__p308sum(t.r))||('red <b class="bad">'+(t.red.some(x=>x.est)?'≈':'')+F(t.A)+'</b> · green <b class="good">'+F(D)+'</b> · '+(short>0?'<b class="bad">short '+F(short)+'</b>':'<b class="good">holds by '+F(-short)+'</b>')))+'</span></div>';
     const btns='<div class="p280b">'+(mine?'<button type="button" class="btn sm p250btn p250main" data-p278def="">Defend</button>':can?'<button type="button" class="btn sm p250btn'+(short>0?' p250main':'')+'" data-p276="help" data-v="'+t.r.id+'">Help with half</button>':'')+'<button type="button" class="btn sm ghost p250btn" data-p278calc="d|'+t.r.id+'">Calculator</button></div>';
-    const red=t.red.map(x=>{const mix=x.seen?(fleetMixText(x.f.units,3)||'troops known'):'';return '<div class="p280r red"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p">'+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops · '+(x.seen?E(mix):'<button type="button" class="p278go" data-p278scan="'+E(x.f.id)+'">Scan ›</button>')+' <span class="muted">'+E(x.o.tag||x.o.name||'')+'</span></span></div>';}).join('');
+    const red=t.red.map(x=>{const mix=x.seen?(fleetMixText(x.f.units,3)||'troops known'):'';return '<div class="p280r red"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p"'+(x.est?' title="estimate: scan the army for the exact number"':'')+'>'+(x.est?'≈':'')+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops · '+(x.seen?E(mix):'<button type="button" class="p278go" data-p278scan="'+E(x.f.id)+'">Scan ›</button>')+' <span class="muted">'+E(x.o.tag||x.o.name||'')+'</span></span></div>';}).join('');
     const green='<div class="p280r green"><span class="p280e">0</span><span class="muted">land</span><span class="p280p">'+F(t.land)+'</span><span class="p280i muted">troops and walls on the land</span></div>'+t.green.map(x=>'<div class="p280r green"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p">'+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops <span class="muted">'+E(x.o.id===c.id?'you':(x.o.tag||x.o.name||''))+'</span>'+(x.eta>t.eta+2?' <span class="muted">· after this battle, stays to guard</span>':x.eta>t.eta?' <b class="good">joins the fight</b>':'')+'</span></div>').join('');
     return '<div class="p280t'+(short>0?' bad':'')+'">'+head+'<div class="p280g"><div class="p280c"><span>ETA</span><span>from</span><span>power</span><span>scout</span></div>'+red+green+'</div>'+btns+'</div>';}).join('');}
 if(VIEWS&&VIEWS.p250al){const _al14=VIEWS.p250al;VIEWS.p250al=function(v){const r=_al14.apply(this,arguments);try{const c=ME();if(!c||c.clan==null)return r;const bar=v.querySelector(':scope>.p250tabs');
@@ -26103,7 +26103,7 @@ function acsTargets(c){const out=[];try{const nx=typeof nexus==='function'?nexus
   const cand=G.regions.filter(r=>r.owner!=null&&r.owner!==c.id&&!r.nexus&&!sameAllianceMember(c,r)&&!sameTheaterAlly(c,r)&&(!G.countries[r.owner]||G.countries[r.owner].isAI!==false)).map(r=>({r,tv:acsTravel(c,r)})).filter(x=>x.tv<=10).sort((a,b)=>(b.r.sv||0)/Math.max(1,regionDef(b.r))-(a.r.sv||0)/Math.max(1,regionDef(a.r))).slice(0,4).map(x=>x.r);
   cand.forEach(r=>out.push(r));}catch(e){}return out;}
 function acsBox(c){const L=acsTargets(c);if(!L.length)return '';const off=isClanOfficer(c);
-  return '<div class="p285"><div class="p278wh">Start a joint attack · '+(off&&(c.res.influence||0)>=1200&&(c.cp||0)>=3?'you lead, your allies join':'an officer of your alliance leads, your army joins')+'</div>'+L.map(r=>{const o=r.owner!=null?G.countries[r.owner]:null;const it=typeof regionIntel==='function'?regionIntel(c,r.id):null;const tv=acsTravel(c,r);
+  return '<div class="p285"><div class="p278wh">Start a joint attack · '+(off&&(c.res.influence||0)>=1200&&(c.cp||0)>=3?'you lead, your allies join':'an officer of your alliance leads, you join')+'</div>'+L.map(r=>{const o=r.owner!=null?G.countries[r.owner]:null;const it=typeof regionIntel==='function'?regionIntel(c,r.id):null;const tv=acsTravel(c,r);
     return '<div class="p278wr"><div>'+xyBtn(r.coord)+' <b>'+E(r.name)+'</b>'+(r.nexus?' <span class="p250c">Nexus</span>':'')+'<div class="p250s">'+(o?E(o.tag||o.name):'unclaimed')+' · defence '+(it?F(typeof scDef==='function'?scDef(c,r):regionDef(r)):'unknown, scout first')+' · your army there in '+T(tv)+(seasonLeft()!=null&&tv>seasonLeft()?' · <b class="bad">lands after the season ends ('+T(seasonLeft())+' left)</b>':'')+'</div></div><div class="p278wb2"><button type="button" class="btn sm p250btn'+(r.nexus?' p250main':'')+'" data-p278acs="'+r.id+'">Attack with alliance</button><button type="button" class="btn sm ghost p250btn" data-p278calc="a|'+r.id+'">Calculator</button></div></div>';}).join('')+'</div>';}
 // Alliance › Joint attacks: the start box on top
 if(VIEWS&&VIEWS.p250al){const _al23=VIEWS.p250al;VIEWS.p250al=function(v){const r=_al23.apply(this,arguments);try{const c=ME();if(!c||c.clan==null)return r;const box=[...v.querySelectorAll(':scope>.p250box:not(.pin)')].find(b=>b.dataset.p268t==='Joint attacks');const h=acsBox(c);
@@ -27102,10 +27102,10 @@ if(typeof VIEWS!=='undefined'&&VIEWS.p250o){const _o63=VIEWS.p250o;VIEWS.p250o=f
 (function(){
   const R65=/Romaterra/i.test(document.title),I65=/Ironfront/i.test(document.title);
   const TER={
-    open:{n:R65?'Plains':'Open ground',b:1.0,ic:'▭',d:'helps the attacker, tanks do well'},
+    open:{n:R65?'Plains':'Open ground',b:1.0,ic:'▭',d:'helps the attacker, cavalry do well'},
     forest:{n:R65?'Forest':'Forest',b:1.08,ic:'♣',d:'defence +8%, aircraft see little'},
-    mountain:{n:R65?'Hills':'Mountains',b:1.15,ic:'▲',d:'defence +15%, tanks struggle'},
-    urban:{n:R65?'City':'City',b:1.10,ic:'▦',d:'defence +10%, tanks struggle, infantry fights well'},
+    mountain:{n:R65?'Hills':'Mountains',b:1.15,ic:'▲',d:'defence +15%, cavalry struggle'},
+    urban:{n:R65?'City':'City',b:1.10,ic:'▦',d:'defence +10%, cavalry struggle, infantry fights well'},
     coast:{n:'Coast',b:1.03,ic:'≈',d:'defence +3%'}};
   const ORDER=[['open',35],['forest',20],['mountain',15],['urban',15],['coast',15]];
   function terOf(r){if(!r)return 'open';if(r.nexus)return 'open';let h=((r.id+1)*2654435761)>>>0;h=(h^(h>>>13))*1274126177>>>0;let x=h%100;for(const [k,w] of ORDER){if(x<w)return k;x-=w;}return 'open';}
@@ -29858,7 +29858,7 @@ function atkHalf(c){let n=0;try{for(const k in (c.units||{})){const u=(typeof UB
 function allHalf(c){let n=0;try{for(const k in (c.units||{}))n+=Math.floor((c.units[k]||0)*0.5);}catch(e){}return n;}
 function joinSpec(b,c){const x=joinSpec0(b,c);try{const e=x&&window.__amt&&window.__amt.eff?window.__amt.eff(b):null;if(e){x.n=e.n;x.pct=Math.round(100*e.n/Math.max(1,e.tot));x.chosen=e.chosen;}}catch(q){}return x;}
 function joinSpec0(b,c){try{
-  if(b.dataset.p278acs!=null){let n=0;try{UNIT.forEach(u=>{const q=Math.floor(((c.units||{})[u.k]||0)*0.6);if(q>0&&u.cls!=='sam')n+=q;});}catch(e){}const rid=+b.dataset.p278acs;const op=(G.acs||[]).find(o=>o.target===rid&&o.landTick>G.tick);return {n,pct:60,rid,op,push:true,lead:!op};}
+  if(b.dataset.p278acs!=null){let n=0;try{UNIT.forEach(u=>{const q=Math.floor(((c.units||{})[u.k]||0)*0.6);if(q>0&&u.cls!=='sam')n+=q;});}catch(e){}const rid=+b.dataset.p278acs;const op=(G.acs||[]).find(o=>o.target===rid&&o.landTick>G.tick&&G.countries[o.leader]&&c.clan!=null&&G.countries[o.leader].clan===c.clan);return {n,pct:60,rid,op,push:true,lead:!op};}
   if(b.dataset.p305j!=null){const op=(G.acs||[]).find(o=>o.id===+b.dataset.p305j);return {n:atkHalf(c),pct:50,rid:op&&op.target,op};}
   if(b.dataset.p309&&/^acs\|/.test(b.dataset.p309)){const op=(G.acs||[]).find(o=>o.id===+b.dataset.p309.split('|')[1]);return {n:atkHalf(c),pct:50,rid:op&&op.target,op};}
   if(b.dataset.pbt9==='join'){let d={};try{d=JSON.parse(b.dataset.d||'{}');}catch(e){}const op=(G.acs||[]).find(o=>o.id===d.op);return {n:allHalf(c),pct:50,rid:op&&op.target,op};}}catch(e){}return null;}
@@ -29866,7 +29866,7 @@ function joinNote(c,sp){const full=sp.op&&sp.op.fleets&&sp.op.fleets.length>=(ty
   const tot=num(sm(c.units||{}));let t=sp.lead?'With your alliance:':'Joining commits';t+=' '+num(sp.n)+' of your '+tot+' troops ('+sp.pct+'%)';
   const offc=(()=>{try{return typeof isClanOfficer==='function'&&isClanOfficer(c);}catch(e){return true;}})();
   t+=sp.lead&&offc?', costs 3 CP and 1.2K influence to lead, or '+JOIN_CP+' CP and '+JOIN_INF+' influence to join an officer\'s attack.'+(()=>{const m=[];if((c.cp||0)<3)m.push((3-(c.cp||0))+' command point'+((3-(c.cp||0))===1?'':'s'));if((c.res.influence||0)<1200)m.push(num(1200-(c.res.influence||0))+' influence');return m.length?' You are short of '+m.join(' and ')+' to lead, so an officer leads and your army joins.':'';})():(sp.lead?', an officer of your alliance leads. It costs you '+JOIN_CP+' CP and '+JOIN_INF+' influence.':', costs '+JOIN_CP+' CP and '+JOIN_INF+' influence.');
-  if(full&&sp.push)t+=' The strike is full: a computer ally\'s army is sent home to make room for yours.';else if(full)t+=' The strike is full, so you cannot join.';
+  if(full&&sp.push)t+=' This joint attack already has the maximum of 5 armies, so one computer ally goes home to make room for yours.';else if(full)t+=' This joint attack already has the maximum of 5 armies, so you cannot join.';
   const miss=[];if((c.cp||0)<JOIN_CP)miss.push((JOIN_CP-(c.cp||0))+' command point'+((JOIN_CP-(c.cp||0))===1?'':'s'));if((c.res.influence||0)<JOIN_INF)miss.push(num(JOIN_INF-(c.res.influence||0))+' influence');
   if(miss.length)t+=' You are short of '+miss.join(' and ')+' to join.';
   try{const r=sp.rid!=null?_rgId(sp.rid):null;const p=r?protOf(r):null;if(p)t+=' Note: '+E_(p.who)+' has '+p.long+' up, so the land cannot be taken now.';}catch(e){}
@@ -32749,7 +32749,7 @@ const opOf=id=>{try{return (G.acs||[]).find(o=>String(o.id)===String(id));}catch
 /* what a send button is: group, target, default amount, command, cost line */
 function spec(b){try{const c=ME_();if(!c||!b||!b.dataset)return null;const d=b.dataset;const T=tot(c);let s=null;
   if(d.p312send!=null){const rid=d.p312send.split('|')[0];s={g:'march',id:rid,dn:D.march(c),cmd:'cmdOp',cp:2,inf:0,rid:+rid};}
-  else if(d.p278acs!=null){const rid=+d.p278acs;const op=(G.acs||[]).find(o=>o.target===rid&&o.landTick>G.tick);let lead=!op;let off=true;try{off=typeof isClanOfficer==='function'?isClanOfficer(c):true;}catch(e){}
+  else if(d.p278acs!=null){const rid=+d.p278acs;const op=(G.acs||[]).find(o=>o.target===rid&&o.landTick>G.tick&&G.countries[o.leader]&&c.clan!=null&&G.countries[o.leader].clan===c.clan);let lead=!op;let off=true;try{off=typeof isClanOfficer==='function'?isClanOfficer(c):true;}catch(e){}
     if(lead&&!(off&&(c.res.influence||0)>=1200&&(c.cp||0)>=3))lead=false;s={g:'acs',id:String(rid),dn:D.acs(c),cmd:op?'cmdJoinACS':'cmdLaunchACS',cmd2:'cmdJoinACS',cp:lead?3:2,inf:lead?1200:600,rid,lead};}
   else if(d.p305j!=null){s={g:'join',id:d.p305j,dn:D.half(c),cmd:'cmdJoinACS',cp:2,inf:600,op:d.p305j};}
   else if(d.p309&&/^acs\|/.test(d.p309)){const id=d.p309.split('|')[1];s={g:'join',id,dn:D.half(c),cmd:'cmdJoinACS',cp:2,inf:600,op:id};}
@@ -33726,7 +33726,7 @@ document.addEventListener('input',function(e){try{var t=e.target;if(!t||!t.match
  function cands(){var c=me();if(!c)return [];var out=[];try{G.regions.forEach(function(r){if(!r||r.owner==null)return;var o=G.countries[r.owner];if(!o||!(o.id===c.id||(c.clan!=null&&o.clan===c.clan)))return;out.push(r);});}catch(e){}return out;}
  var TOK='(\\d[\\d.,]*[KMB]?)';var RE=new RegExp('\\b([Dd]efence)\\s+'+TOK+'(?:(\\s*(?:→|->)\\s*)'+TOK+')?','g');
  var pass=debounce(function(){try{var bt=__bt26();if(bt.indexOf('efence')<0)return;var cs=null;
-  var w=__fw26(function(n){if(!(n.nodeValue&&n.nodeValue.indexOf('efence')>=0&&/\d/.test(n.nodeValue)))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s')));});var n,list=[];while((n=w.nextNode()))list.push(n);
+  var w=__fw26(function(n){if(!(n.nodeValue&&n.nodeValue.indexOf('efence')>=0&&/\d/.test(n.nodeValue)))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s,.p287,#tcStrike')));});var n,list=[];while((n=w.nextNode()))list.push(n);
   list.forEach(function(n){var v=n.nodeValue;if(v.length>800)return;RE.lastIndex=0;if(!RE.test(v))return;if(cs===null)cs=cands();RE.lastIndex=0;
    var nv=v.replace(RE,function(m,word,t1,arrow,t2){var hit=null;for(var i=0;i<cs.length;i++){var nom=0;try{nom=regionDef(cs[i]);}catch(e){continue;}if(K(nom)===t1||FU(nom)===t1){hit={r:cs[i],nom:nom};break;}}
      if(!hit)return m;var e=eff(hit.r);if(!(e>0))return m;if(Math.abs(e-hit.nom)/hit.nom<0.05)return m;var fm=function(x){return /[KMB]$/.test(t1)?K(x):FU(x);};var k=e/hit.nom;
@@ -33734,7 +33734,7 @@ document.addEventListener('input',function(e){try{var t=e.target;if(!t||!t.match
    if(nv!==v)n.nodeValue=nv;});
   /* 24.9: texts that p308c already writes with the battle defence (attack card, Defend rows, front line) are skipped, so the two layers do not take turns rewriting them (flicker) */
   /* the number sits in its own element after the word ("defence <b>98,264</b>", "<span>Defence</span> <b>98,264</b>") */
-  var w2=__fw26(function(n){if(!/[Dd]efence\s*[:·]?\s*$/.test(n.nodeValue||''))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s')));});var m2,l2=[];while((m2=w2.nextNode()))l2.push(m2);
+  var w2=__fw26(function(n){if(!/[Dd]efence\s*[:·]?\s*$/.test(n.nodeValue||''))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s,.p287,#tcStrike')));});var m2,l2=[];while((m2=w2.nextNode()))l2.push(m2);
   l2.forEach(function(n){var ns=n.nextSibling;if(!ns||(ns.nodeType===3&&!(ns.nodeValue||'').trim()))ns=(ns&&ns.nextSibling)||null;if(!ns&&n.parentNode&&n.parentNode.nextSibling)ns=n.parentNode.nextSibling;
    if(ns&&ns.nodeType===3&&!(ns.nodeValue||'').trim()&&ns.nextSibling)ns=ns.nextSibling;if(!ns)return;var tx=(ns.nodeType===3?ns.nodeValue:ns.textContent||'').trim();var mt=new RegExp('^'+TOK+'$').exec(tx);if(!mt)return;if(ns.nodeType===1&&ns.children.length)return;
    if(cs===null)cs=cands();var hit=null;for(var i=0;i<cs.length;i++){var nom=0;try{nom=regionDef(cs[i]);}catch(e){continue;}if(K(nom)===tx||FU(nom)===tx){hit={r:cs[i],nom:nom};break;}}if(!hit)return;
@@ -33756,7 +33756,7 @@ document.addEventListener('input',function(e){try{var t=e.target;if(!t||!t.match
  var res=function(){var m={};try{(MARKET||[]).forEach(function(k){var l=(RMETA[k]&&RMETA[k].l)||k;m[String(l).toLowerCase()]=k;m[k]=k;});}catch(e){}return m;};
  var RE=/(€?)(\d+(?:\.\d+)?) each\b/;
  var pass=debounce(function(){try{if(typeof G==='undefined'||!G||!G.prices)return;var bt=__bt26();if(bt.indexOf(' each')<0)return;var map=res(),names=Object.keys(map).sort(function(a,b){return b.length-a.length;});
-  var w=__fw26(function(n){if(!(n.nodeValue&&n.nodeValue.indexOf(' each')>=0&&RE.test(n.nodeValue)))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s')));});var n,list=[];while((n=w.nextNode()))list.push(n);
+  var w=__fw26(function(n){if(!(n.nodeValue&&n.nodeValue.indexOf(' each')>=0&&RE.test(n.nodeValue)))return false;var p=n.parentNode&&n.parentNode.nodeName;return !(p==='SCRIPT'||p==='STYLE'||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.p280sum,.p8f2,.p250s,.p287,#tcStrike')));});var n,list=[];while((n=w.nextNode()))list.push(n);
   list.forEach(function(n){var v=n.nodeValue;var m=RE.exec(v);if(!m)return;var tok=m[2];if(tok.indexOf('.')>=0)return;
    var anc=n.parentNode,ctx='';for(var i=0;i<3&&anc&&anc!==document.body;i++){ctx=(anc.textContent||'');if(ctx.length>400)break;var ix=ctx.indexOf(m[0]);if(ix>=0){var pre=ctx.slice(0,ix).toLowerCase();var best=null,bp=-1;names.forEach(function(nm){var q=pre.lastIndexOf(nm);if(q>bp&&q>=0&&pre.length-q<60){bp=q;best=nm;}});if(best){var k=map[best];var pr=+G.prices[k];
      if(pr>0&&pr<20&&Math.round(pr)===+tok){n.nodeValue=v.replace(RE,m[1]+pr.toFixed(2)+' each');}return;}}anc=anc.parentNode;}});}catch(e){warn('price-dec',e);}},200);
@@ -34585,7 +34585,7 @@ function paint(v){try{const c=ME_();if(!c||c.clan==null)return;v=(v&&v.querySele
   if(ex)ex.replaceWith(w);else{const first=box.querySelector('.p250row');if(first)first.insertAdjacentElement('beforebegin',w);else box.appendChild(w);}}catch(e){}}
 try{if(typeof VIEWS!=='undefined'&&VIEWS.p250o){const _o=VIEWS.p250o;VIEWS.p250o=function(v){const r=_o.apply(this,arguments);paint(v);return r;};}}catch(e){}
 try{if(window.__ovB){window.__ovB.join(()=>paint(),'av11op');window.__ovB.tick(()=>paint());}}catch(e){}
-document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-av11]');if(!b)return;e.preventDefault();e.stopPropagation();const c=ME_();if(!c)return;
+document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-av11]');if(!b||!/^(scout|pull)\|/.test(String(b.dataset.av11||'')))return;e.preventDefault();e.stopPropagation();const c=ME_();if(!c)return;
   const p=String(b.dataset.av11).split('|');let r=null,msg='';
   try{if(p[0]==='scout'){r=await cmdScoutRegion(c,+p[1]);msg=r&&r.ok&&r.data&&r.data.miss?'The scout bounced off their radar. Try again next turn.':'Scouted. The card shows what you know now.';}
     else if(p[0]==='pull'){r=cmdLeaveACS(c,+p[1]);msg='Your army pulled out of the joint strike.';}}catch(x){r={ok:false,error:'Not possible right now.'};}
@@ -34659,6 +34659,56 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
     try{toast(r&&r.ok?(r.data&&r.data.miss?'The scout bounced off their radar.':'Scouted. Your whole alliance sees it.'):(r&&r.error)||'Not possible right now.',r&&r.ok&&!(r.data&&r.data.miss)?'good':'warn');}catch(x){}
     try{if(typeof save==='function')save();if(typeof drawTop==='function')drawTop();go('p250al');}catch(x){}}},true);
 window.__av11sh={sheets,apply,intel};})();
+
+/* layer26_11 deel 7 (7 dec, Wim over het Nexus-venster: "kan hier in iedergeval niet alleen aanvallen").
+   Het aanvalsvenster (atkPanel, ook voor de Nexus) liet alleen een solo-knop zien als je kon winnen; Wim koos 6 dec dat je elk land
+   zelf mag aanvallen, ook zonder kans. Nu staat er altijd "Attack alone" (opent het eigen aanvalsvenster tcStrike, met Attack anyway).
+   De getallen kwamen uit drie bronnen (ruwe aanval/ratio 75.4K, scout 95.7K, extra ruwe aanval 221.1K). Nu: beide kanten zoals
+   ze in het gevecht meetellen (r4Truth, dezelfde als het scoutrapport), en wat je alleen nodig hebt als veelvoud van je leger.
+   De ratio en de zin over een volle gezamenlijke aanval staan er in gewone woorden. Alleen weergave. */
+(function(){'use strict';if(typeof window==='undefined'||typeof atkPanel!=='function')return;
+const F=n=>{try{return fmt(Math.round(n));}catch(e){return String(Math.round(n));}};
+const E=x=>String(x==null?'':x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function units(c){const homeN=fleetSize(c.units||{});if(homeN>0)return c.units;const U={};(c.fleets||[]).forEach(f=>{for(const k in (f.units||{}))U[k]=(U[k]||0)+(f.units[k]||0);});return U;}
+function fix(rid){try{const p=document.querySelector('.p287');if(!p||p.dataset.av11)return;const c=G.countries[G.you];const r=_rgId(rid);if(!c||!r)return;p.dataset.av11='1';
+  const o=r.owner!=null?G.countries[r.owner]:null;const mine=r.owner===c.id;if(mine)return;
+  let mate=false;try{mate=!!o&&((typeof sameTheaterAlly==='function'&&sameTheaterAlly(c,r))||(typeof sameAllianceMember==='function'&&sameAllianceMember(c,r)));}catch(e){}
+  let T=null;try{const U=units(c);if(fleetSize(U)>0){const od=p14Odds(c,r,U);T=od&&!od.blind?(od.truth||null):null;}}catch(e){}
+  // 1. the numbers: both sides as the battle counts them, and what you need alone as a multiple of your army
+  const n=p.querySelector('.p287n');if(n&&T&&T.defence>0){const sp=[...n.querySelectorAll(':scope>span')];
+    /* deel 8: one defence number (the scout report) and your own attack, both before bonuses; the odds below are the fight itself: bonuses and the help that can reach them in time */
+    let D=null;try{if(typeof window.scDef==='function')D=window.scDef(c,r);}catch(e){}if(D==null){try{const it=typeof regionIntel==='function'?regionIntel(c,r.id):null;if(it)D=it.hi!=null?it.hi:it.lo;}catch(e){}}
+    const d=sp.find(x=>/^their defence/.test(x.textContent||''));if(d&&D!=null){d.innerHTML='their defence <b>'+F(D)+'</b>';d.title='The defence in your scout report';}
+    const a=sp.find(x=>/^your attack/.test(x.textContent||''));if(a){const extra=a.querySelector('.muted');let raw=0;try{raw=power(c,'atk',units(c));}catch(e){}a.innerHTML='your attack <b>'+F(raw)+'</b>'+(extra?' '+extra.outerHTML:'');}
+    const nd=sp.find(x=>/alone you need/.test(x.textContent||''));if(nd){let raw=0;try{raw=power(c,'atk',units(c));}catch(e){}const N=T.needed;
+      if(T.take||N===0)nd.remove();else if(N==null)nd.innerHTML='alone you cannot take it: even many times your army is not enough';
+      else{const m=raw>0?1+N/raw:null;nd.innerHTML='alone you need about <b>'+(m==null?'?':m<10?m.toFixed(1):F(m))+' times</b> your force'+(m!=null&&m>=3?', or allies':'');}}}
+  // deel 8: the scout line names the same single defence number
+  try{let D=null;try{if(typeof window.scDef==='function')D=window.scDef(c,r);}catch(e){}if(D!=null)p.querySelectorAll('.p287s,.r4line,div,span').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){const v=t.nodeValue;if(!/the defence the fight would use if nothing changes:\s*[\d.,]+[KMB]?/.test(v))continue;
+    t.nodeValue=v.replace(/and the defence the fight would use if nothing changes:\s*[\d.,]+[KMB]?/,'and their defence: '+F(D)).replace(/the defence the fight would use if nothing changes:\s*[\d.,]+[KMB]?/,'their defence: '+F(D));}});}catch(e){}
+  // 2. the ratio in plain words
+  p.querySelectorAll('.r4line,.p287s').forEach(el=>{try{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){const v=t.nodeValue;if(!/Ratio [\d.]+ \(taking it needs [\d.]+\)/.test(v))continue;
+    t.nodeValue=v.replace(/Ratio ([\d.]+) \(taking it needs ([\d.]+)\)/,(m0,x,y)=>{const q=+x;return 'Odds in the fight '+x+' to 1, with these bonuses'+(T&&T.help>0?' and about '+T.help+' allied '+(T.help===1?'army':'armies')+' that can reach them in time':'')+': '+(q>=+y?'enough to take the land':q>=1?'you win the fight but do not take the land, that needs '+y+' to 1':'you would be beaten back and lose troops. Taking the land needs '+y+' to 1');});}}catch(e){}});
+  try{p.querySelectorAll('button,a').forEach(x=>{if(/^scout again$/i.test((x.textContent||'').trim())){const pv=x.previousSibling;if(pv&&pv.nodeType===3&&!/\s$/.test(pv.nodeValue))pv.nodeValue+=' ';x.style.marginLeft=x.style.marginLeft||'6px';}});}catch(e){}
+  // 3. a full joint attack, in plain words
+  p.querySelectorAll('*').forEach(el=>{if(el.children.length)return;const v=el.textContent||'';if(/The strike is full: a computer ally's army is sent home to make room for yours\./.test(v))
+    el.textContent=v.replace("The strike is full: a computer ally's army is sent home to make room for yours.",'A joint attack takes at most 5 armies and this one is full: one computer ally goes home so your army can take its place.');});
+  // 4. the 25/50/75/All choice belongs to the joint attack: say so
+  try{const box=p.querySelector('.amtq')||(()=>{const b25=[...p.querySelectorAll('button,.amtc')].find(b=>/^25%$/.test((b.textContent||'').trim()));return b25&&b25.parentElement;})();if(box&&!p.querySelector('.av11jl')){const l=document.createElement('div');l.className='p287s av11jl';l.style.margin='0 0 4px';l.innerHTML='<b>Joint attack:</b> share of your army to send';box.parentElement.insertBefore(l,box);}}catch(e){}
+  // 5. attack alone, always (Wim 6 dec: every land, also without a chance), unless the land is off limits
+  const bb=p.querySelector('.p287b');if(!bb||mate||typeof window.tcStrike!=='function')return;
+  if([...bb.querySelectorAll('button')].some(b=>b.dataset.p84!=null||b.dataset.p250==='take'||b.dataset.av11alone!=null))return;
+  const btn=document.createElement('button');btn.type='button';btn.className='btn sm p250btn'+(c.clan==null?' p250main':'');btn.dataset.av11alone=String(r.id);btn.textContent='Attack alone';
+  const ally=bb.querySelector('[data-p278acs]');if(ally)bb.insertBefore(btn,ally.nextSibling);else bb.insertBefore(btn,bb.firstChild);}catch(e){}}
+/* deel 8b: the scout sentence (.r4rep) is added later by another layer; rewrite it whenever it appears, with the same number as "their defence" */
+function rep(){try{const c=G.countries[G.you];if(!c)return;document.querySelectorAll('.p287 .r4rep:not([data-av11])').forEach(el=>{const p=el.closest('.p287');const cd=(/(\d+:\d+:\d+)/.exec(p.textContent)||[])[1];const r=cd&&G.regions.find(x=>x.coord===cd);el.dataset.av11='1';if(!r)return;
+  let D=null;try{if(typeof window.scDef==='function')D=window.scDef(c,r);}catch(e){}if(D==null){try{const it=(c._regionIntel||{})[r.id];if(it&&!it.miss)D=it.hi!=null?it.hi:it.lo;}catch(e){}}if(D==null)return;
+  el.textContent=(el.textContent||'').replace(/and the defence the fight would use if nothing changes:\s*[\d.,]+\s*[KMB]?/,'and their defence: '+F(D)).replace(/The defence shown,\s*[\d.,]+\s*[KMB]?,\s*is an estimate from that old army\./,'Their defence in that old report: '+F(D)+'. It may have changed since.');});}catch(e){}}
+let rq=0;try{new MutationObserver(()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(document.querySelector('.p287 .r4rep:not([data-av11])'))rep();});}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+const _a=atkPanel;const w=function(rid){const out=_a.apply(this,arguments);try{fix(rid);setTimeout(()=>fix(rid),0);setTimeout(()=>{const p=document.querySelector('.p287');if(p)delete p.dataset.av11;fix(rid);},40);}catch(e){}return out;};
+atkPanel=w;try{window.atkPanel=w;}catch(e){}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-av11alone]');if(!b)return;e.preventDefault();e.stopPropagation();const rid=+b.dataset.av11alone;try{document.querySelectorAll('.p287bg').forEach(x=>x.remove());}catch(_){}try{window.tcStrike(rid);}catch(_){}},true);
+})();
 </script>
 
 <script>/* p326 scouting 26.x, layer26_12 (Scouting-account, 6 dec 2026): good information about other nations only comes from scouting.
@@ -34708,6 +34758,7 @@ function refAtk(){if(REF.t===G.tick&&REF.v>0)return REF.v;let a=0,n=0;
 function noise(id){let h=0;String(id).split('').forEach(ch=>{h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;});let x=(h*2654435761+(G.season||0)*97)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;x^=x>>>16;return 0.75+0.6*((x%10000)/10000);}
 function sig2(v){if(!(v>0))return 0;const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.round(v/p)*p;}
 function estOf(size,id){return Math.max(1,sig2(size*refAtk()*noise(id)));}
+try{window.__scEst=estOf;}catch(e){} // 7 dec live check: Alliance > Defence uses the same estimate for armies you have not scanned
 if(typeof incomingTo==='function'){const _inc=incomingTo;
   const w=function(cid){const out=_inc.apply(this,arguments);try{const d=G.countries[cid];if(!d||d.isAI!==false||!Array.isArray(out))return out;
     out.forEach(x=>{if(!x||x.est!=null)return;const op=x.op||null;const fl=x.fleet||null;
@@ -34823,6 +34874,20 @@ try{const v0=()=>document.getElementById('view');let q=0;const run=()=>{q=0;fixJ
 </script>
 <script>/* testchat 7 dec, report check: once you had opened "More" on a page, it stayed open the next time you came to that page, also through a link like Scouting or Reports. You then landed on an empty "Choose one of the tools above" instead of the scout or battle list you clicked for. Going to another page now closes "More". */
 (function(){try{if(typeof go!=='function'||go.__tc14)return;var _g=go;var w=function(k){try{if(typeof view!=='undefined'&&k&&k!==view)window.__p308aopen={};}catch(e){}return _g.apply(this,arguments);};w.__tc14=1;for(var p in _g){try{w[p]=_g[p];}catch(e){}}go=w;try{window.go=w;}catch(e){}}catch(e){console.error('tc14-go',e);}})();
+</script>
+
+<script>/* live check 7 dec (26.2): the home-sector rule ("nations cannot attack each other inside their own home sector") was only checked for an attack alone. Through Attack with alliance the player could still lead or join a joint attack on a land in their own home sector. Now the player gets the same refusal there. Computer nations are unchanged. */
+(function(){try{
+ function blocked(c,r){try{return !!(c&&c.isAI===false&&r&&typeof sameTheaterAlly==='function'&&sameTheaterAlly(c,r));}catch(e){return false;}}
+ var MSG='This land lies in your home sector. Nations cannot attack each other inside their own home sector, also not in a joint attack.';
+ function wrapL(){var o=window.cmdLaunchACS;if(typeof o!=='function'||o.__lc15)return;var w=function(c,rid){try{var r=_rgId(rid);if(blocked(c,r))return err(MSG);}catch(e){}return o.apply(this,arguments);};w.__lc15=1;window.cmdLaunchACS=w;}
+ function wrapJ(){var o=window.cmdJoinACS;if(typeof o!=='function'||o.__lc15)return;var w=function(c,opId){try{var op=(G.acs||[]).find(function(x){return x.id===opId;});var r=op?_rgId(op.target):null;if(blocked(c,r))return err(MSG);}catch(e){}return o.apply(this,arguments);};w.__lc15=1;window.cmdJoinACS=w;}
+ function wrapA(){var o=window.__acsLaunch;if(typeof o!=='function'||o.__lc15)return;var w=function(rid){try{var c=G.countries[G.you];var r=_rgId(rid);if(blocked(c,r)){toast(MSG,'warn');return;}}catch(e){}return o.apply(this,arguments);};w.__lc15=1;window.__acsLaunch=w;}
+ // the Attack with alliance buttons call the inner acsLaunch directly; stop them first (window capture runs before the document listener)
+ window.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('[data-p278acs]');if(!b)return;var c=G.countries[G.you];var r=_rgId(+b.dataset.p278acs);if(!blocked(c,r))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{var p=document.getElementById('_coordpop');if(p)p.remove();}catch(_){}toast(MSG,'warn');}catch(x){}},true);
+ function all(){wrapL();wrapJ();wrapA();}
+ all();var n=0;var t=setInterval(function(){all();if(++n>=20)clearInterval(t);},1500);
+}catch(e){console.error('lc15-home',e);}})();
 </script>
 
 <script>/* layer26_ex (exploit-account, 6 dec 2026): no free re-rolls by reloading.
