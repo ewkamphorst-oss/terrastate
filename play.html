@@ -767,6 +767,7 @@ body.shell-on.advisor-collapsed .advisor-fab{display:block}
 .tbl-x{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tw{width:max-content;min-width:100%}
 .scroll{max-width:100%}
+@media (max-width:480px){.tw{width:auto;min-width:0}#view .scroll table{font-size:12px}#view .scroll td,#view .scroll th{white-space:normal;word-break:break-word;padding-left:5px;padding-right:5px}}
 @media (max-width:880px),(pointer:coarse){
   .scroll{scrollbar-color:rgba(255,255,255,.45) transparent}
   .scroll::-webkit-scrollbar{height:8px}
@@ -10273,11 +10274,11 @@ VIEWS.research=v=>{const c=you();
   // ---- NATIONAL DEVELOPMENT, the one exclusive, season-defining choice ----
   if(!c.path){
     const lockedPath=!canChoosePath(c);
-    const cards=PATHS.map(p=>`<div class="card" style="border:1px solid var(--border);padding:12px">
+    const cards=PATHS.map((p,i)=>`<div class="card" style="border:1px solid var(--border);padding:12px">
       <div style="font-size:19px;font-weight:800">${p.ic} ${p.n}</div>
       <div class="muted small mt" style="min-height:32px">${esc(p.blurb)}</div>
       <div class="small mt">${p.gain.map(g=>`<div style="color:var(--ok)">✓ ${esc(g)}</div>`).join('')}${p.lose.map(g=>`<div style="color:var(--danger)">✗ ${esc(g)}</div>`).join('')}</div>
-      <div class="muted small mt" style="border-top:1px solid var(--border);padding-top:6px">${lockedPath?'See one battle first. Then this choice locks for the season.':'Locks the other 4 paths this season.'}</div>
+      <div class="muted small mt" style="border-top:1px solid var(--border);padding-top:6px">${lockedPath?'See one battle first. Then this choice locks for the season.':(i===0?'Locks the other 4 paths this season.':'')}</div>
       <button class="btn sm mt" data-path="${p.k}" style="width:100%;min-height:44px" ${lockedPath?'disabled':''}>${lockedPath?'See one battle first':'Choose '+p.ic}</button></div>`).join('');
     const card=h(`<div class="card mb" style="border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(224,165,42,.06),transparent)">
       <h3>🎯 National Development, choose your path <span class="muted small" style="text-transform:none;letter-spacing:0">the defining choice of your season</span></h3>
@@ -31101,7 +31102,7 @@ function addWords(){try{if(typeof F20T==='undefined'||!F20T.add||window.__p313b.
   if(W==='I')R.push([/\bCapital Command\b/g,'GHQ Bunker'],[/\b(build|building|built) the Center\b/g,'$1 the Bunker']);
   /* Romaterra says legions where the other worlds say army (the nation's fighting force); a count of marching groups says forces */
   if(W==='R'){const VB={is:'are',has:'have',was:'were',fights:'fight',stays:'stay',costs:'cost',needs:'need',attacks:'attack',defends:'defend',holds:'hold',moves:'move',takes:'take',gets:'get',comes:'come',looks:'look',shows:'show'};
-   R.unshift([/\(WHOLE ARMY\)/g,'(ALL LEGIONS)'],[/\(whole army\)/g,'(all legions)'],[/\bArmy attack power\b/g,'Legion attack power'],[/\bHelp: Army,/g,'Help: Legions,'],[/\b(Your|your) whole army\b/g,(m,a)=>a==='Y'?'All your legions':'all your legions'],[/\bMy home army attacks\b/g,'My home legions attack'],
+   R.unshift([/\b[Aa]n army that pays for itself\b/g,m=>m[0]==='A'?'A legion that pays for itself':'a legion that pays for itself'],[/\barmy strength\b/g,'legion strength'],[/\bper troop\b/g,'per legion'],[/\bTroops\b/g,'Legions'],[/\btroops\b/g,'legions'],[/\bTroop\b/g,'Legion'],[/\btroop\b/g,'legion'],[/\(WHOLE ARMY\)/g,'(ALL LEGIONS)'],[/\(whole army\)/g,'(all legions)'],[/\bArmy attack power\b/g,'Legion attack power'],[/\bHelp: Army,/g,'Help: Legions,'],[/\b(Your|your) whole army\b/g,(m,a)=>a==='Y'?'All your legions':'all your legions'],[/\bMy home army attacks\b/g,'My home legions attack'],
     [/\b(Their|their|Its|its) army\b/g,(m,a)=>a+(/^[Ii]ts$/.test(a)?' legions':' legions')],[/\b(a|an) ((?:[a-z]+-)?[a-z]+) army\b/g,'$1 $2 force'],[/\b[Aa]n army\b/g,m=>m[0]==='A'?'A force':'a force'],
     [/\b(\d[\d.,]*) armies\b/g,'$1 forces'],[/\b1 army\b/g,'1 force'],[/\b([Nn]o|[Ll]arger|[Ee]nemy|[Aa]llied|[Mm]ore) armies\b/g,'$1 forces'],[/\barmies\b/g,'forces'],[/\bArmies\b/g,'Forces'],
     [/\b(the|The|your|Your|my|My|home|enemy|Enemy|defending|exact|its|their) army\b/g,'$1 legions'],[/\bin army\b/g,'in legions'],[/\band army\b/g,'and legions'],[/\barmy strength\b/g,'legion strength'],[/\barmy\b/g,'legions'],
@@ -34650,6 +34651,90 @@ function SHIELD_ARM_SAFE(){return 0;}
 function wrapTick(){try{const o=window.runTick;if(typeof o!=='function'||o.__ex3)return;const w=function(){const r=o.apply(this,arguments);tick();return r;};w.__ex3=1;Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});window.runTick=w;}catch(e){}}
 wrapShield();wrapTick();let n=0;const t=setInterval(()=>{wrapShield();wrapTick();if(++n>=20)clearInterval(t);},1500);
 })();</script>
+
+<script>
+/* 26.2.3 z1: (S06) save mid-turn actions when the page hides/unloads; (S03) END TURN shows a busy look during the double-click lockout; (S07) only the top modal-bg is visible */
+(function(){
+ /* ---- S06 ---- */
+ var lastTick=null;
+ function flushMid(){try{
+  if(window.__p209ro||window.__MP__)return;
+  if(typeof G==='undefined'||!G||!G.countries||G.you==null)return;
+  if(typeof P19!=='undefined'&&P19&&(P19.inTurn||P19.inTick))return; /* a turn is being processed: its own save follows */
+  var g=window.__p318gate;if(g&&g.running)return; /* END TURN pressed, turn not finished */
+  if(typeof save!=='function')return;
+  save(true); /* wrapped save: writes now, or defers by itself if a turn is running */
+  try{if(typeof P19!=='undefined'&&P19&&P19.saveDue){P19.saveDue=false;}}catch(e){}
+  try{if(typeof P6!=='undefined'&&P6&&P6.on&&typeof p6Flush==='function')p6Flush();}catch(e){}
+ }catch(e){}}
+ try{
+  window.addEventListener('pagehide',flushMid,true);
+  window.addEventListener('beforeunload',flushMid,true);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushMid();},true);
+ }catch(e){}
+ /* ---- S03 ---- */
+ try{
+  var st=document.createElement('style');
+  st.textContent='body.p326lock header.top .tick.p19turn,body.p326lock .p19turn,body.p326lock .p250end,body.p326lock #mEnd,body.p326lock [data-p307="end"],body.p326lock [data-trn="end"],body.p326lock #bottomnav [data-bk="__end"]{opacity:.5!important;cursor:wait!important}'+
+   'body:not(.p326multi) .modal-bg.p326old{display:none!important}';
+  (document.head||document.documentElement).appendChild(st);
+  var on=false;
+  setInterval(function(){try{
+   var g=window.__p318gate;if(!g||!document.body)return;
+   var lock=!!(g.running||performance.now()<g.rest);
+   if(lock!==on){on=lock;document.body.classList.toggle('p326lock',lock);}
+  }catch(e){}},100);
+ }catch(e){}
+ /* ---- S07: older modal backdrops are hidden while a newer one is open; closing the top one shows the previous again ---- */
+ try{
+  var busy=false;
+  function fix(){if(busy)return;busy=true;try{
+   var l=[].slice.call(document.querySelectorAll('.modal-bg'));
+   var top=null,tz=-1e9;
+   l.forEach(function(m){m.classList.remove('p326old');var z=parseInt(getComputedStyle(m).zIndex,10);if(isNaN(z))z=0;if(z>=tz){tz=z;top=m;}});
+   l.forEach(function(m){if(m!==top)m.classList.add('p326old');});
+  }catch(e){}busy=false;}
+  var mo=new MutationObserver(function(ml){for(var i=0;i<ml.length;i++){var r=ml[i];var n=[].slice.call(r.addedNodes).concat([].slice.call(r.removedNodes));
+   if(n.some(function(x){return x.nodeType===1&&(x.classList&&x.classList.contains('modal-bg')||(x.querySelector&&x.querySelector('.modal-bg')));})){fix();return;}}});
+  function init(){mo.observe(document.body,{childList:true});fix();}
+  if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+ }catch(e){}
+})();
+</script>
+
+<script>/* 26.2.3 bug 24: a scout report ages while the army marches. Show the scout's age next to every forecast built on it, mark old ones as uncertain,
+   and explain in the battle report when the defence at landing differs much from the scout. Reinforcing stays legal; no fresh intel is leaked. */
+(function(){try{
+var ME=function(){try{return G.countries[G.you];}catch(e){return null;}};
+var ST=function(){try{return (G.season&&G.season.startTick)||0;}catch(e){return 0;}};
+var nf=function(n){try{return typeof fmt==='function'?fmt(n):Math.round(n).toLocaleString();}catch(e){return String(Math.round(n));}};
+function K(c,r){try{if(!c||!r||r.owner==null||r.owner===c.id)return null;var o=G.countries[r.owner];if(o&&typeof sameSide==='function'&&sameSide(c,o))return null;
+ if(window.__av11sh&&window.__av11sh.intel){var k=window.__av11sh.intel(c,r);if(k&&k.t!=null)return k;}
+ var it=(c._regionIntel||{})[r.id];if(it&&it.miss&&it.prev)it=it.prev;if(it&&!it.miss&&it.tick!=null){var d=typeof scDef==='function'?scDef(c,r):null;return {t:it.tick,d:d};}}catch(e){}return null;}
+var tt=function(a){return a===0?'this turn':a+' turn'+(a===1?'':'s')+' old';};
+function lbl(age,old){return '<span class="muted z2sc" style="'+(old?'opacity:.7;':'')+'">Scout: '+tt(age)+(old?' (old scout: the defender may have changed its army)':'')+'</span>';}
+/* b) battle report line */
+if(typeof finalizeBattle==='function'&&!finalizeBattle.__z2){var _f=finalizeBattle;var wf=function(c,f,r,defC){var k=null,b0=null;try{if(c&&c.isAI===false&&r&&defC&&defC.id!==c.id)k=K(c,r);b0=G.battles&&G.battles[0];}catch(e){}
+ var res=_f.apply(this,arguments);
+ try{var b=G.battles&&G.battles[0];if(k&&k.d>0&&b&&b!==b0&&b.defP>0){var X=k.d,Y=b.defP;if(Y>X*1.25||Y<X*0.75){var line='Defence at your scout (turn '+(k.t-ST())+'): '+nf(X)+'. At landing: '+nf(Y)+(Y>X?' — the defender reinforced.':' — the defence was lower than scouted.');
+  b.scoutNote=line;b.why=(b.why?b.why+' ':'')+line;(b.phases=b.phases||[]).unshift({p:'Scout',t:line,win:Y<X});}}}catch(e){}
+ return res;};wf.__z2=1;for(var p in _f)try{wf[p]=_f[p];}catch(e){}wf.__z2=1;finalizeBattle=wf;try{window.finalizeBattle=wf;}catch(e){}}
+/* a) labels, applied to the rendered pages */
+function rgByCoord(s){try{return (G.regions||[]).find(function(r){return r.coord===s;});}catch(e){return null;}}
+function run(){try{var c=ME();if(!c||c.isAI!==false&&c.isAI!=null&&false)return;
+ document.querySelectorAll('.av11sh[data-rid]:not([data-z2])').forEach(function(el){var r=(G.regions||[]).find(function(x){return String(x.id)===el.dataset.rid;});var k=K(c,r);if(!k)return;var age=G.tick-k.t;var mx=0;el.querySelectorAll('.p280e').forEach(function(e){mx=Math.max(mx,+e.textContent||0);});
+  var old=age>3||age>mx;el.dataset.z2=age+'|'+G.tick;var s=el.querySelector('.p280sum');if(s){s.insertAdjacentHTML('beforeend',' · '+lbl(age,old));if(old)s.style.opacity='.75';}});
+ document.querySelectorAll('.av11op:not([data-z2])').forEach(function(el){var m=(el.textContent||'').match(/at your scout (\d+) turn|at your scout this turn/);var l=(el.textContent||'').match(/lands in (\d+)/);if(!m)return;var age=m[1]?+m[1]:0;var left=l?+l[1]:3;var old=age>3||age>left;el.dataset.z2='1';var s=el.querySelector('.p250s');if(s){s.insertAdjacentHTML('beforeend',' '+lbl(age,old));if(old)s.style.opacity='.75';}});
+ document.querySelectorAll('.r4truth:not([data-z2])').forEach(function(el){var t=el.textContent||'';var m=t.match(/scout report of (this turn|(\d+) turns?)/);var tr=t.match(/march takes (\d+) turns/);if(!m)return;var age=m[2]?+m[2]:0;var old=age>3||(tr&&age>+tr[1]);el.dataset.z2='1';var d=el.querySelector('.r4m');if(d){d.insertAdjacentHTML('beforeend',' '+lbl(age,old));}if(old){var x=el.querySelector('div:nth-child(2)');if(x)x.style.opacity='.75';}});
+ document.querySelectorAll('#tcStrike .modal:not(:has(.z2sc))').forEach(function(el){var sp=el.querySelector('h3 span');var r=sp?rgByCoord(sp.textContent.trim()):null;var k=K(c,r);if(!k)return;var age=G.tick-k.t;var old=age>3;var o=el.querySelector('.mt.small');if(o){o.insertAdjacentHTML('afterend','<div class="mt small">'+lbl(age,old)+'</div>');if(old)o.style.opacity='.7';}});
+ var mc=document.getElementById('mapcard');if(mc&&mc.style.display!=='none'&&typeof WM!=='undefined'&&WM.sel!=null){var r=(G.regions||[]).find(function(x){return x.id===WM.sel;});var ln=mc.querySelector('.p310act .l');var key=WM.sel+'@'+G.tick;
+  if(ln&&r&&ln.dataset.z2!==key&&/your attack/.test(ln.textContent||'')){var k=K(c,r);ln.dataset.z2=key;ln.querySelectorAll('.z2sc').forEach(function(e){e.remove();});if(k){var age=G.tick-k.t;var old=age>3;ln.insertAdjacentHTML('beforeend',' · '+lbl(age,old));if(old)ln.style.opacity='.8';}}}
+}catch(e){}}
+var q=0;function sched(){if(q)return;q=requestAnimationFrame(function(){q=0;run();});}
+function arm(){var v=document.body;if(!v){setTimeout(arm,300);return;}new MutationObserver(sched).observe(v,{childList:true,subtree:true});sched();}
+arm();
+}catch(e){console.error('z2',e);}})();
+</script>
 
 </body>
 </html>
