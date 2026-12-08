@@ -35813,6 +35813,17 @@ html body[class*="lk-"] .btn.btn.btn.btn.warn{color:#fff!important}
 html body[class*="lk-"] .btn.btn.btn:not([disabled]):active{transform:translateY(1px);box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 2px 0 rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.12)!important}
 /* disabled / dim: no glow, desaturated */
 html body[class*="lk-"] .btn.btn.btn.btn.btn.btn:is([disabled],.dim,:disabled){filter:grayscale(.9) brightness(.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.5)!important}
+/* 26.3.2: close / icon-only buttons never get the chevron (also the battle replay's x); replay modal in the skin palette */
+html body[class*="lk-"] .btn:is([data-x],[data-close],.close,.zbicon,[aria-label*="lose" i],[title="Close" i])::after{content:none!important;display:none!important}
+html body[class*="lk-"] .btn:is([data-x],[data-close],.close,.zbicon){min-width:34px;padding-left:10px;padding-right:10px}
+html body[class*="lk-"] .p218rp .p218vs>.p218side:first-child :is(h3){color:var(--bad)!important}
+html body[class*="lk-"] .p218rp .p218vs>.p218side:last-child :is(h3){color:var(--accent)!important}
+html body[class*="lk-"] .p218rp .p218vs>.p218side:first-child .p218bar i,html body[class*="lk-"] .p218rp .p218vs>.p218side:first-child .p218blk{background:var(--bad)!important}
+html body[class*="lk-"] .p218rp .p218vs>.p218side:last-child .p218bar i,html body[class*="lk-"] .p218rp .p218vs>.p218side:last-child .p218blk{background:var(--accent)!important}
+html body[class*="lk-"] .p218rp .p218blk{border-radius:1px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+html body[class*="lk-"] .p218rp .p218blk.gone{background:var(--muted)!important;opacity:.28}
+html body[class*="lk-"] .p218rp .p218bar{background:rgba(0,0,0,.45);border:1px solid var(--border2)}
+html body[class*="lk-"] .p218rp .p218rd{font-family:'Archivo',system-ui,sans-serif!important;letter-spacing:.01em;color:var(--muted)}
 /* action chevron (pseudo content is not in innerText) */
 body[class*="lk-"] .btn:not(:has(svg)):not(.gearbtn):not(.p278xy):not(.p311bct):not(.p314done):not([data-p314t]):not([data-p313b]):not([data-p317l])::after{content:'\203A';display:inline-block;margin-left:.55em;font-weight:900;font-size:1.25em;line-height:.8;letter-spacing:0}
 /* END TURN */
@@ -36007,8 +36018,13 @@ html body[class*="lk-"] #view :is(.card,.p250box,.p261bar,.threatpanel,div)[clas
 /* game feedback overlay (SENT): hide our label text so the game's own pseudo text reads alone */
 html body[class*="lk-"] .btn.btn.btn.btn.btn.btn.btn.btn.btn.btn.p314done,html body[class*="lk-"] button.p314done{color:transparent!important;text-shadow:none!important}
 /* top bar never wraps: nation name compact + ellipsis; Stock/Advisor square */
-html body[class*="lk-"] header.top .nation,html body[class*="lk-"] #topNation{font-family:'Archivo',system-ui,sans-serif!important;letter-spacing:.04em!important;font-size:14px;font-weight:700;min-width:0;max-width:19vw;flex:0 1 auto}
-html body[class*="lk-"] header.top .nation>span:nth-child(2){min-width:0;max-width:11vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body[class*="lk-"] header.top .nation,html body[class*="lk-"] #topNation{font-family:'Archivo',system-ui,sans-serif!important;letter-spacing:.04em!important;font-size:14px;font-weight:700;min-width:min(220px,100%);max-width:30vw;flex:0 1 auto}
+html body[class*="lk-"] header.top .nation>span:nth-child(2){min-width:0;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 26.3.2: at >=1280px the status chips are never ellipsized: they shrink letter-spacing/padding first; only below 1280 may they truncate */
+@media (min-width:1280px){html body[class*="lk-"] header.top :is(.tag,.pill,.gtension,.opsalert){flex:0 0 auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;letter-spacing:.02em!important;padding:0 7px!important;gap:4px!important}
+html body[class*="lk-"] header.top #opsalert,html body[class*="lk-"] header.top #opsalert *{flex:0 0 auto!important;min-width:0!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+html body[class*="lk-"] header.top .opsalert *{overflow:visible!important;text-overflow:clip!important;max-width:none!important}}
+@media (max-width:1279px){html body[class*="lk-"] header.top :is(.tag,.pill,.gtension,.opsalert){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 html body[class*="lk-"] header.top .strip :is(.p277b,.p278b,.p289qb),html body[class*="lk-"] .strip .p277b.p277b,html body[class*="lk-"] .strip .p278b.p278b{border-radius:0!important}
 
 /* ===== Alliance HQ: tug-of-war bars, stat tiles, member plates, heraldic tags ===== */
@@ -36350,6 +36366,195 @@ body[class*="lk-"] .p13box .p314more>.row.wrap:last-child label{font-family:var(
 body[class*="lk-"] .p13box .p314more>.row.wrap:last-child>span{display:flex;gap:6px;flex:0 0 auto}
 @media (max-width:480px){body[class*="lk-"] .p13box .p314more>.row.wrap:last-child{flex-wrap:wrap!important}body[class*="lk-"] .p13box .br-big>div:not(.br-vs){padding-left:30px}body[class*="lk-"] .p13box .br-badge::before,body[class*="lk-"] .p13box .br-badge::after{flex-basis:16px;width:16px;margin:0 5px}body[class*="lk-"] .p13box .br-badge{font-size:21px}}
 </style>
+
+<script>/* layer26_za (26.3.2): an attack army whose target fell to its OWN alliance (or to the sender itself) while it marched must not fight it, bounce or be silently lost.
+   Before: only computer armies on the Nexus (NXR.coal) turned into guards; a player's army, any army on another land, an army sent at a land that was empty when it left, and the
+   armies of a joint strike (G.acs) still landed as a battle against the ally or turned back.
+   Now (same rule for player and computer): such an army becomes a defender (intent 'garrison'): it keeps its ETA and takes station on arrival, so it helps the holder.
+   A joint strike whose land is held by its own alliance when it lands is dissolved into one guard fleet per member. Runs just before each turn is processed. */
+(function(){
+ if(typeof runTick!=='function'||window.__za)return;window.__za=1;
+ function mine(c,o){return !!(c&&o&&(o.id===c.id||(c.clan!=null&&o.clan===c.clan)));}
+ function sweep(){try{
+  var T=G.tick+1;
+  G.countries.forEach(function(c){if(!c||c.retired)return;(c.fleets||[]).forEach(function(f){
+   if(!f||f.status!=='outbound'||f.intent==='garrison'||f.intent==='reinforce'||f.acs||f._shieldTest)return;
+   var r=_rgId(f.target);if(!r||r.owner==null)return;var o=G.countries[r.owner];if(!o||o.retired||!mine(c,o))return;
+   f.intent='garrison';f._za=1;
+   if(c.isAI===false)try{sitrep(c,'fleet','🛡 '+r.name+' is now held by '+(o.id===c.id?'you':o.name)+'. Your army will take station there and help hold it (lands tick #'+f.eta+').',{coord:r.coord,go:'fleets'});}catch(e){}
+  });});
+  if(!G.acs||!G.acs.length)return;
+  G.acs=G.acs.filter(function(op){
+   if(!op||op.landTick>T)return true;
+   var r=_rgId(op.target);if(!r||r.owner==null)return true;var o=G.countries[r.owner];
+   if(!o||o.retired||!(o.clan!=null&&o.clan===op.clan))return true;
+   (op.fleets||[]).forEach(function(f){var m=G.countries[f.owner];if(!m||m.retired)return;
+    (m.fleets=m.fleets||[]).push({id:G._fid++,owner:m.id,home:f.home,target:op.target,units:Object.assign({},f.units),travel:f.travel||2,eta:T,status:'outbound',intent:'garrison',_za:1});
+    if(m.isAI===false)try{sitrep(m,'fleet','🛡 The joint strike on '+r.name+' is not needed: your own alliance holds it now. Your troops take station there.',{coord:r.coord,go:'fleets'});}catch(e){}});
+   return false;});
+ }catch(e){window.__zaerr=String(e);}}
+ var _rt=runTick;runTick=function(){sweep();return _rt.apply(this,arguments);};
+})();
+</script>
+
+<script>/* layer26_zb (26.3.2): THE NEXUS NEEDS AN ALLIANCE.
+   1. Fortress: on a prize land the garrison and every stationed defender fight x1.6 (battle report phase 'Fortress', regionDef/regionReinforce and so every defence number include it).
+   2. Coalition AI (replaces nxrCoal, same rules for any holder, player or computer): every 3 turns each rival alliance picks MASS (one joint strike when its reachable attack >= 1.2 x the Nexus defence,
+      all fleets land on the same turn), else SPLIT (bribe the holder alliance's least loyal computer member to leave) or SIEGE (hit the weakest land of a holder-alliance member so its guards are recalled).
+      At most 20% of a member's army outside a MASS (50% inside), one strike per alliance per 5 turns, at most 2 launches per turn. No more stream of hundreds of small fights.
+   3. Holder side (replaces nxrHelp / p153NexusGuard): members guard the Nexus but only with what their own home can spare (an estimate of what threatens it), and a member under real attack recalls half of its guards.
+   4. Win rule: hold points as before; whoever holds at the very end gets +10 (5 turns of the final window's 2 points a turn); a holder that is being attacked banks half a point instead of nothing.
+   5. UI: Alliance > Defence tables show the first 8 armies and one summary row (expandable); Fortress note; hold-race texts.
+   Counters in G._zb: mass, joint, siege, split, wait, recall, help, launches, fleets, peakA, peakD, peakR. */
+(function(){
+if(typeof nxrCoal!=='function'||typeof p168Adj!=='function'||window.__zb)return;window.__zb=1;
+var ZB={FORT:2.2,MASSR:1.4,MASSAIM:1.7,GSEND:0.6,MGAP:6,REGEN:0.06,SEND:0.2,MSEND:0.5,WIN:8,CD:5,SGAP:4,EVERY:3,MAXL:2,END:20};window.ZB=ZB;
+function Z(){return G._zb||(G._zb={mass:0,joint:0,siege:0,split:0,wait:0,recall:0,help:0,launches:0,fleets:0,peakA:0,peakD:0,peakR:0});}
+function isNx(r){return !!(r&&r.nexus);}
+/* ---- 1. fortress ---- */
+var _rd=_regionDef;_regionDef=function(r){var v=_rd.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*ZB.FORT:v;};
+var _rr=regionReinforce;regionReinforce=function(r){var v=_rr.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*ZB.FORT:v;};
+var _adj=p168Adj;p168Adj=function(R,lc,lf,defC,r){_adj.apply(this,arguments);
+ try{if(!R||!defC||!isNx(r))return;var F=ZB.FORT;R.ratio=Math.max(0,R.ratio/F);R.success=R.ratio>=1;R.captured=R.ratio>=1.25&&moraleOf(lc)>.3;
+  try{R.defP=Math.round(R.defP*F);if(R.detail){R.detail.dRaw=Math.round(R.detail.dRaw*F);R.detail.needSuccess=R.detail.dRaw;R.detail.needCapture=Math.round(R.detail.dRaw*1.25);R.detail.fortress=F;}}catch(e){}
+  var P=R.phases||[];P.forEach(function(x){if(x.p==='Ground'){x.t=String(x.t).replace(/\(ratio [0-9.]+\)/,'(ratio '+R.ratio.toFixed(2)+')');x.win=R.success;}
+   if(x.p==='Occupation'){x.t=R.captured?'Defence broke, region captured':R.success?'Defence bloodied but held':'Assault repelled';x.win=R.captured;}});
+  var gi=P.findIndex(function(x){return x.p==='Ground';});var ph={p:'Fortress',t:'Fortress bonus ×'+F+': the garrison and every stationed defender fight dug in at '+(r.name||'the Nexus'),win:false};
+  if(gi>=0)P.splice(gi,0,ph);else P.push(ph);R.phases=P;}catch(e){}};
+/* ---- helpers ---- */
+function comOf(m,f){var o={};UNIT.forEach(function(u){if(u.cls==='sam')return;var n=Math.floor((m.units[u.k]||0)*f);if(n>0)o[u.k]=n;});return o;}
+function hash(a,b){return ((((a*2654435761)^(b*40503))>>>0)%1000)/1000;}
+function guardsOf(m,ids){var L=[];(m.fleets||[]).forEach(function(f){if(f&&f.status==='garrison'&&ids.has(f.target))L.push(f);});return L;}
+function anyWave(ids){var e=false;G.countries.forEach(function(o){(o.fleets||[]).forEach(function(f){if(f&&ids.has(f.target)&&f.intent!=='garrison'&&f.intent!=='reinforce'&&(f.status==='outbound'||f.status==='staged'||f.status==='battle'))e=true;});});try{(G.acs||[]).forEach(function(op){if(op&&ids.has(op.target))e=true;});}catch(x){}return e;}
+function engaged(cl,ids){var e=false;clanMembers(cl).forEach(function(m){(m.fleets||[]).forEach(function(f){if(f&&ids.has(f.target)&&f.intent!=='garrison'&&f.intent!=='reinforce'&&(f.status==='outbound'||f.status==='staged'||f.status==='battle'))e=true;});});return e;}
+function eligible(m,lands){if(!m||m.isAI===false||m.retired||m.shield||(m.cp||0)<2||!regionsOf(m).length)return null;
+ try{if(typeof newbieProtected==='function'&&newbieProtected(m))return null;}catch(e){}
+ try{if(incomingTo(m.id).some(function(x){return x.threat>=0.3;}))return null;}catch(e){}
+ var best=null,bt=99;lands.forEach(function(r){if(r.owner===m.id)return;var h=homeFor(m,r);if(!h)return;var t=travelFor(m,h,r);if(t<bt){bt=t;best=r;}});
+ if(!best||bt>ZB.WIN)return null;return {m:m,r:best,t:bt};}
+/* every other computer attack on a prize land (about ten independent AI routines) was a separate stream of small fights: they now must be a real blow (>= 0.5 x the defence) and at most one a turn world-wide; the joint strikes (ACS) of the alliance brain are untouched */
+var _co=cmdOp;cmdOp=function(c,rid,com,opts){try{if(c&&c.isAI!==false&&!globalThis.__zbL){var r=_rgId(rid);if(r&&r.nexus&&r.owner!=null&&r.owner!==c.id){var z=Z();var D=0;try{D=regionDef(r)+regionReinforce(r);}catch(e){}var p=0;try{p=power(c,'atk',com||{});}catch(e){}
+  if(z.stray===G.tick||p<0.5*D){z.blocked=(z.blocked||0)+1;return err('The Nexus is taken by a joint strike, not by a lone army');}z.stray=G.tick;z.strays=(z.strays||0)+1;}}}catch(e){}return _co.apply(this,arguments);};
+function launch(list,r,hold){/* list: [{m,com,t}] land together */
+ globalThis.__zbL=1;var L=Math.max.apply(null,list.map(function(b){return b.t;}));var n=0;var sk=typeof P177_SKIP!=='undefined';if(sk)P177_SKIP=1;
+ globalThis.__r4race=(hold&&hold.isAI===false)?1:0;
+ try{list.forEach(function(b){var q=cmdOp(b.m,r.id,b.com,{departIn:Math.max(0,Math.min(6,L-b.t))});
+  if(q&&q.ok){n++;try{var ff=(b.m.fleets||[])[(b.m.fleets||[]).length-1];if(ff&&ff.target===r.id)ff._nxc=1;}catch(e){}}});}
+ finally{globalThis.__r4race=0;globalThis.__zbL=0;if(sk)P177_SKIP=0;}
+ var z=Z();if(n){z.launches++;z.fleets+=n;}return n;}
+function pickClans(S,lead){var hc=lead.clan;
+ if(!S.pick||G.tick-(S.pickT||0)>=3){var st=(G.clans||[]).filter(function(x){return x&&x.id!==hc&&brainLed(x)&&clanMembers(x).length;}).map(function(x){return {x:x,s:clanMembers(x).filter(function(m){return m.isAI!==false;}).reduce(function(a,m){var p=0;try{p=power(m,'atk');}catch(e){}return a+p;},0)};}).filter(function(o){return o.s>0;});
+  var pact=function(o){return hc!=null&&['nap','allied'].indexOf(dipStatus(o.x.id,hc))>=0;};
+  var top=st.filter(function(o){return !pact(o);}).sort(function(a,b){return b.s-a.s;}).slice(0,4).map(function(o){return o.x.id;});
+  var riv=hc==null?[]:st.filter(function(o){return clanAtWar(o.x.id,hc);}).map(function(o){return o.x.id;});S.pick=top.concat(riv.filter(function(i){return top.indexOf(i)<0;}));S.pickT=G.tick;}
+ return S.pick.map(function(id){return (G.clans||[]).find(function(x){return x&&x.id===id;});}).filter(Boolean);}
+function holderClan(lead){return lead.clan!=null?(G.clans||[]).find(function(x){return x&&x.id===lead.clan;}):null;}
+function defEst(lead,salt){var D=0;lead.lands.forEach(function(r){try{D+=regionDef(r)+regionReinforce(r);}catch(e){}});return D*(0.88+0.24*hash(G.tick>>2,salt||1));}/* no exact read: +-12% scouting noise, steady for 4 turns */
+/* ---- 2. coalition strategy ---- */
+function nxrCoal2(S,lead){var hold=lead.owner;try{if(hold&&typeof newbieProtected==='function'&&newbieProtected(hold))return;}catch(e){}
+ var zb=S.zb=S.zb||{co:{},t:-99,sg:{}};if(G.tick-zb.t<ZB.EVERY)return;zb.t=G.tick;var z=Z();
+ var ids=new Set(lead.lands.map(function(r){return r.id;}));var clans=pickClans(S,lead);var launches=0;var hcl=holderClan(lead);
+ var wave=anyWave(ids)||G.tick-(zb.lm||-99)<ZB.MGAP;var cands=[];clans.forEach(function(cl){var cs=zb.co[cl.id]=zb.co[cl.id]||{cd:-99};if(G.tick<cs.cd||engaged(cl,ids))return;
+  var mem=[];clanMembers(cl).forEach(function(m){var e=eligible(m,lead.lands);if(e)mem.push(e);});if(mem.length)cands.push({cl:cl,cs:cs,mem:mem});});
+ function power1(e,f){var c=comOf(e.m,f);var p=0;try{p=power(e.m,'atk',c)*(1+nxrSiege(e.r,G.tick+e.t+1));}catch(x){}return {c:c,p:p};}
+ function tryMass(group,joint){if(wave||lead.lands.some(function(r){return nxrHeld(r)<3;}))return false;var all=[];group.forEach(function(g){g.mem.forEach(function(e){var f=ZB.MSEND*(0.8+0.4*((e.m.pers&&e.m.pers.aggression)||50)/100);var q=power1(e,f);if(fleetSize(q.c)>=60)all.push({m:e.m,r:e.r,t:e.t,f:f,c:q.c,p:q.p});});});
+  if(!all.length)return false;var D=defEst(lead,group[0].cl.id);var P=all.reduce(function(a,b){return a+b.p;},0);if(D<=0)D=1;
+  if(P<ZB.MASSR*D)return false;
+  var k=Math.min(1,ZB.MASSAIM*D/P);var byR={};all.forEach(function(b){(byR[b.r.id]=byR[b.r.id]||{r:b.r,L:[]}).L.push(b);});
+  var bestG=Object.keys(byR).map(function(i){return byR[i];}).sort(function(a,b){return b.L.length-a.L.length;})[0];
+  var tr=bestG.r;var list=[];var pA=0;all.forEach(function(b){var h=homeFor(b.m,tr);if(!h)return;var t=travelFor(b.m,h,tr);if(t>ZB.WIN)return;var c={};for(var u in b.c){var n=Math.floor(b.c[u]*k);if(n>0)c[u]=n;}if(fleetSize(c)<40)return;list.push({m:b.m,com:c,t:t});try{pA+=power(b.m,'atk',c)*(1+nxrSiege(tr,G.tick+t+1));}catch(e){}});
+  if(!list.length||pA<ZB.MASSR*D)return false;
+  var n=launch(list,tr,hold);if(!n)return false;group.forEach(function(g){g.cs.cd=G.tick+ZB.CD;});zb.lm=G.tick;wave=true;z.mass++;if(joint)z.joint++;if(pA>z.peakA){z.peakA=Math.round(pA);}if(D>z.peakD)z.peakD=Math.round(D);z.peakR=Math.max(z.peakR,+(pA/D).toFixed(2));
+  z.lastMass={t:G.tick,A:Math.round(pA),D:Math.round(D),n:n,clans:group.map(function(g){return g.cl.tag||g.cl.id;})};
+  try{news('war','⚔ '+group.map(function(g){return g.cl.name;}).join(' + ')+' launch a joint strike on '+tr.name+': '+n+' armies, landing together in '+Math.max.apply(null,list.map(function(b){return b.t;}))+' turns.');}catch(e){}return true;}
+ function trySiege(g){if(!hcl||G.tick-(zb.sg[g.cl.id]||-99)<ZB.SGAP)return false;
+  var ml=[];clanMembers(hcl).forEach(function(m){regionsOf(m).forEach(function(r){if(isNx(r)||r.owner==null)return;ml.push({m:m,r:r});});});if(!ml.length)return false;
+  var best=null,bs=1e18;ml.forEach(function(x){var hm=null;try{hm=tcHome(x.m);}catch(e){}var d=0;try{d=regionDef(x.r)+regionReinforce(x.r);}catch(e){}var near=g.mem.filter(function(e){var h=homeFor(e.m,x.r);return h&&travelFor(e.m,h,x.r)<=ZB.WIN;});if(!near.length)return;
+   var sc=d*(hm&&hm.id===x.r.id?0.7:1);if(sc<bs){bs=sc;best={x:x,d:d,near:near};}});
+  if(!best)return false;var need=best.d*1.4,have=0,list=[];
+  best.near.forEach(function(e){if(have>=need)return;var c=comOf(e.m,ZB.SEND);if(fleetSize(c)<40)return;var h=homeFor(e.m,best.x.r),t=travelFor(e.m,h,best.x.r);var p=0;try{p=power(e.m,'atk',c);}catch(x){}have+=p;list.push({m:e.m,com:c,t:t});});
+  if(have<need)return false;var n=launch(list,best.x.r,null);if(!n)return false;zb.sg[g.cl.id]=G.tick;g.cs.cd=G.tick+2;z.siege++;
+  z.lastSiege={t:G.tick,land:best.x.r.name,A:Math.round(have),D:Math.round(best.d)};
+  try{var ow=G.countries[best.x.r.owner];if(ow&&ow.isAI===false)sitrep(ow,'alert','⚔ '+g.cl.name+' ['+g.cl.tag+'] is hitting '+best.x.r.name+', a land of your alliance, to pull your guards off the Nexus.',{coord:best.x.r.coord,sev:3,go:'fleets'});}catch(e){}return true;}
+ function trySplit(g){if(!hcl||G.tick-(zb.sp||-99)<9)return false;var pay=G.countries[g.cl.leader];if(!pay||!pay.isAI||pay.retired)return false;
+  var c=clanMembers(hcl).filter(function(m){return m.isAI&&m.id!==hcl.leader&&m.id!==hold.id&&!m.retired;}).map(function(m){var loy=(m.pers&&m.pers.loyalty!=null)?m.pers.loyalty:50;var pr=0;try{pr=incomingTo(m.id).length?0.15:0;}catch(e){}return {m:m,loy:loy,p:Math.max(0,Math.min(0.8,(60-loy)/70+pr))};}).filter(function(o){return o.p>0.05;}).sort(function(a,b){return b.p-a.p;})[0];
+  if(!c||((pay.res&&pay.res.money)||0)<2e6)return false;zb.sp=G.tick;var bribe=Math.floor(Math.min(pay.res.money*0.04,5e7));
+  if(hash(G.tick,c.m.id)>c.p)return false;/* the offer is refused: the member stays */
+  pay.res.money-=bribe;c.m.res.money=(c.m.res.money||0)+bribe;
+  try{guardsOf(c.m,ids).forEach(function(f){f.status='returning';f.rEta=G.tick+(f.travel||2);});}catch(e){}
+  try{cmdLeaveClan(c.m);}catch(e){return false;}z.split++;g.cs.cd=G.tick+2;
+  try{news('diplomacy','🕊 '+c.m.name+' left '+hcl.name+' ['+hcl.tag+'] after an offer from '+g.cl.name+'. The Nexus holders are one army short.');}catch(e){}return true;}
+ cands.sort(function(a,b){return b.mem.length-a.mem.length;});
+ for(var i=0;i<cands.length&&launches<ZB.MAXL;i++){if(tryMass([cands[i]],false)){launches++;cands[i].done=1;}}
+ var rest=cands.filter(function(g){return !g.done;});
+ if(launches<ZB.MAXL&&rest.length>1&&tryMass(rest,true)){launches++;rest.forEach(function(g){g.done=1;});}
+ cands.forEach(function(g){if(g.done||launches>=ZB.MAXL)return;
+  var order=(hash(G.tick,g.cl.id)<0.5)?['split','siege']:['siege','split'];var did=false;
+  order.forEach(function(s){if(did)return;did=(s==='split'?trySplit(g):trySiege(g));});if(did)launches++;else z.wait++;});}
+nxrCoal=nxrCoal2;
+/* ---- 3. holder side ---- */
+function threatAround(m,S){var t=0;try{incomingTo(m.id).forEach(function(x){if(x.threat>=0.3)t+=(x.atkP||0);});}catch(e){}
+ try{var h=tcHome(m);var rv=0;(S&&S.pick||[]).forEach(function(id){var cl=(G.clans||[]).find(function(x){return x&&x.id===id;});if(!cl)return;clanMembers(cl).forEach(function(o){if(!h||o.isAI===false||!regionsOf(o).length)return;var oh=homeFor(o,h);if(oh&&travelFor(o,oh,h)<=4)rv+=power(o,'atk')*ZB.SEND*0.5;});});t+=rv;}catch(e){}return t;}
+function safeFrac(m,base,S){var own=0;try{own=power(m,'def');}catch(e){}if(own<=0)return 0;var th=threatAround(m,S);var keep=Math.min(0.6,th*1.3/own);return Math.max(0,Math.min(base,1-keep));}
+function recallGuards(m,ids,frac){var L=guardsOf(m,ids);if(!L.length)return 0;var tot=L.reduce(function(a,f){return a+fleetSize(f.units||{});},0),got=0,n=0;L.sort(function(a,b){return fleetSize(b.units)-fleetSize(a.units);});
+ L.forEach(function(f){if(got>=tot*frac)return;got+=fleetSize(f.units||{});f.status='returning';f.rEta=G.tick+(f.travel||2);n++;});return n;}
+function nxrHelp2(S,lead){var hc=lead.clan;var z=Z();var W=z.why||(z.why={});function w(k){W[k]=(W[k]||0)+1;}if(hc==null){w('noclan');return;}var cl=(G.clans||[]).find(function(x){return x&&x.id===hc;});if(!cl){w('nocl');return;}var lands=lead.lands,ids=new Set(lands.map(function(r){return r.id;}));S.zh=S.zh||{};S.hlp=S.hlp||{};
+ clanMembers(cl).forEach(function(m){if(!m||m.isAI===false||m.retired||!regionsOf(m).length){return;}
+  var under=false;try{under=incomingTo(m.id).some(function(x){return x.threat>=0.45&&x.eta>=1;});}catch(e){}
+  if(under){w('under');if(G.tick-(S.zh[m.id]||-99)>=3){var n=recallGuards(m,ids,0.5);if(n){S.zh[m.id]=G.tick;z.recall++;}}return;}
+  if(m.shield){w('shield');return;}if(G.tick-(S.hlp[m.id]||-99)<4){w('gap');return;}
+  var best=null,bt=99;lands.forEach(function(r){if(r.owner===m.id)return;var h=homeFor(m,r);if(!h)return;var t=travelFor(m,h,r);if(t<bt){bt=t;best=r;}});if(!best){w('nobest');return;}
+  if((m.fleets||[]).some(function(f){return f&&f.target===best.id&&(f.intent==='garrison'||f.intent==='reinforce')&&(f.status==='outbound'||f.status==='staged'||f.status==='garrison');})){w('has');return;}
+  var f=safeFrac(m,ZB.GSEND,S);if(f<0.05){w('frac');return;}var com=comOf(m,f);if(fleetSize(com)<60){w('small');return;}
+  S.hlp[m.id]=G.tick;var r;globalThis.__r16go=1;try{r=cmdStation(m,best.id,com);}finally{globalThis.__r16go=0;}if(r&&r.ok){S.h=(S.h||0)+1;z.help++;}else{w('fail:'+String((r&&r.error)||'?').slice(0,30));}});}
+nxrHelp=nxrHelp2;
+if(typeof p153NexusGuard==='function'){p153NexusGuard=function(c){var cl=c&&clanOf(c);if(!cl||cl.leader!==c.id)return;var ph=p153Phase();if(ph!=='nexus'&&ph!=='finale')return;
+ var L=[];try{L=aiNexusList().filter(function(n){return n&&n.owner!=null&&G.countries[n.owner]&&G.countries[n.owner].clan===cl.id;});}catch(e){}if(!L.length)return;var nx=L[0];var S=G._nxr||{};
+ clanMembers(cl).forEach(function(m){if(!m.isAI||G.tick-(m._p153nx||-99)<10)return;if(fleetSize(m.units||{})<150)return;if((m.fleets||[]).filter(function(f){return f&&f.target===nx.id;}).length>=2)return;try{if(incomingTo(m.id).some(function(x){return x.threat>=0.3;}))return;}catch(e){}
+  var h=homeFor(m,nx);if(!h||travelFor(m,h,nx)>(typeof ACS_MAX_WINDOW==='number'?ACS_MAX_WINDOW:12))return;var f=safeFrac(m,ph==='finale'?0.3:0.2,S);if(f<0.05)return;var com=p153ComOf(m,f);if(fleetSize(com)<40)return;
+  try{globalThis.__r16go=1;var r=cmdStation(m,nx.id,com);if(r&&r.ok)m._p153nx=G.tick;}catch(e){}finally{globalThis.__r16go=0;}});};}
+/* ACS joint strikes of the alliance brain on a prize land: sized to ~2x the current defence (incl. fortress), no strike on a Nexus held less than 3 turns, one at a time, one per 8 turns */
+function dNow(r){var D=0;try{D=regionDef(r)+regionReinforce(r);}catch(e){}return D;}
+function scaleTo(c,com,maxP){var p=0;try{p=power(c,'atk',com);}catch(e){}if(p<=maxP||p<=0)return com;var k=Math.max(0,maxP/p),o={};for(var u in com){var n=Math.floor(com[u]*k);if(n>0)o[u]=n;}return o;}
+if(typeof cmdLaunchACS==='function'){var _acs=cmdLaunchACS;cmdLaunchACS=function(c,rid,com,off){try{if(c&&c.isAI!==false){var r=_rgId(rid);if(r&&r.nexus&&r.owner!=null){var z=Z();var ids0=new Set(aiNexusList().map(function(n){return n.id;}));
+  if(nxrHeld(r)<3||G.tick-(z.acsT||-99)<8||anyWave(ids0)||G.tick-((G._nxr&&G._nxr.zb&&G._nxr.zb.lm)||-99)<ZB.MGAP){z.acsBlocked=(z.acsBlocked||0)+1;return err('The Nexus needs a joint strike at the right time: one at a time');}
+  var com2=scaleTo(c,com||{},2*dNow(r));if(fleetSize(com2)<20){z.acsBlocked=(z.acsBlocked||0)+1;return err('Too small');}arguments[2]=com2;
+  var res=_acs.apply(this,arguments);if(res&&res.ok){z.acsT=G.tick;z.acs=(z.acs||0)+1;}return res;}}}catch(e){}return _acs.apply(this,arguments);};}
+if(typeof cmdJoinACS==='function'){var _jacs=cmdJoinACS;cmdJoinACS=function(c,opId,com){try{if(c&&c.isAI!==false){var op=(G.acs||[]).find(function(o){return o&&o.id===opId;});var r=op?_rgId(op.target):null;if(r&&r.nexus){var have=0;(op.fleets||[]).forEach(function(f){var m=G.countries[f.owner];if(m)try{have+=power(m,'atk',f.units);}catch(e){}});var room=2*dNow(r)-have;if(room<=0){var z=Z();z.joinBlocked=(z.joinBlocked||0)+1;return err('The joint strike is big enough');}arguments[2]=scaleTo(c,com||{},room);if(fleetSize(arguments[2])<20)return err('Too small');}}}catch(e){}return _jacs.apply(this,arguments);};}
+/* guard regeneration: troops stationed on a prize land refill a little every turn, up to the size they came with */
+if(typeof runTick==='function'){var _rt=runTick;runTick=function(){try{G.countries.forEach(function(o){if(!o||o.retired)return;(o.fleets||[]).forEach(function(f){if(!f||f.status!=='garrison')return;var r=_rgId(f.target);if(!r||!r.nexus)return;var n=fleetSize(f.units||{});if(!f._z0)f._z0=Object.assign({},f.units);
+  var up=n>(f._z0S||0);if(up){f._z0S=n;}
+  for(var k in f._z0){var cur=f.units[k]||0,want=Math.max(f._z0[k],0);if(cur<want)f.units[k]=cur+Math.max(1,Math.ceil((want-cur)*ZB.REGEN));}
+  for(var k2 in f.units){if((f.units[k2]||0)>(f._z0[k2]||0))f._z0[k2]=f.units[k2];}});});}catch(e){}return _rt.apply(this,arguments);};}
+/* ---- 4. win rule: half points under attack, +END for the holder at the end ---- */
+function inFinale(){try{return !!G._overtime||endgameLeft()<=FINALE_WINDOW;}catch(e){return false;}}
+if(typeof r15Pts==='function'){r15Pts=function(F,T){var seen=new Set();T.forEach(function(r){if(r.owner==null||seen.has(r.owner))return;var pts=1;
+  if(T.every(function(q){return q.owner!==r.owner||r14Contested(q);})){var hold=G.countries[r.owner];if(!shieldActive(hold)){pts=0.5;
+    if(hold&&hold.isAI===false&&G._r14pf!==G.tick){G._r14pf=G.tick;try{sitrep(hold,'alert','You are under attack at '+r.name+': the hold counter banks half a point this turn. Beat the attack off and it counts in full again.',{coord:r.coord,sev:2,go:'map'});}catch(e){}}}}
+  seen.add(r.owner);F.hold[r.owner]=(F.hold[r.owner]||0)+pts;r9HoldClan(F,r.owner);});};}
+if(typeof finaleHoldTable==='function'){var _ft=finaleHoldTable;finaleHoldTable=function(){var T=_ft.apply(this,arguments);try{var F=G._finale;if(F&&!F.done&&inFinale()){var now=new Set(finaleTargets().map(function(r){return r.owner;}).filter(function(x){return x!=null;}));
+  T=T.map(function(x){return now.has(x.id)?Object.assign({},x,{t:x.t+ZB.END,bonus:ZB.END}):x;});
+  now.forEach(function(id){if(!T.some(function(x){return x.id===id;})&&G.countries[id])T.push({id:id,t:ZB.END,bonus:ZB.END,holding:true});});
+  T.sort(function(a,b){return (b.t-a.t)||((b.holding?1:0)-(a.holding?1:0))||(scores(G.countries[b.id]).overall-scores(G.countries[a.id]).overall);});}}catch(e){}return T;};}
+if(typeof finaleClose==='function'){var _fc=finaleClose;finaleClose=function(){try{var F=G._finale;if(F&&!F.done&&!F._eb){F._eb=1;F.hold=F.hold||{};var seen=new Set();finaleTargets().forEach(function(r){if(r.owner==null||seen.has(r.owner))return;seen.add(r.owner);F.hold[r.owner]=(F.hold[r.owner]||0)+ZB.END;try{r9HoldClan(F,r.owner);}catch(e){}});F.endBonus=ZB.END;}}catch(e){}return _fc.apply(this,arguments);};}
+var NOTE='Hold points win. Holding at the end: +'+ZB.END+' bonus. Under attack you bank half.';
+if(typeof finaleLeadLine==='function'){var _fl=finaleLeadLine;finaleLeadLine=function(c){var h=_fl.apply(this,arguments);try{var T=finaleHoldTable(),L=T[0];if(L){h=h.replace(/held the Nexus <b>[^<]*<\/b>/,'has <b>'+L.t+' hold points</b>'+(L.bonus?' (incl. +'+L.bonus+' for holding at the end)':''));}
+  h=h.replace(/<\/div>\s*$/,'<br><span class="muted small">'+NOTE+' Fortress bonus ×'+ZB.FORT+' on the Nexus.</span></div>');}catch(e){}return h;};}
+if(typeof finaleHoldRaceHTML==='function'){var _fh=finaleHoldRaceHTML;finaleHoldRaceHTML=function(c,n){var h=_fh.apply(this,arguments);try{if(h.indexOf('fn-row')>=0){var T=finaleHoldTable();var any=T.some(function(x){return x.bonus;});h+='<div class="muted small" style="margin-top:4px">'+NOTE+(any?' The current holder\'s points already include the +'+ZB.END+'.':'')+'</div>';}}catch(e){}return h;};}
+/* ---- 5. UI: collapse the attack tables, mark the fortress ---- */
+if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'&&!(typeof process!=='undefined'&&process.versions&&process.versions.node)){
+ var KEEP=8;function pv(s){var m=/([0-9.]+)\s*([KMB]?)/.exec(String(s||'').replace(/[≈,]/g,''));if(!m)return 0;return parseFloat(m[1])*({K:1e3,M:1e6,B:1e9}[m[2]]||1);}
+ function fm(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v));}
+ function fix(root){try{root.querySelectorAll('.p280t:not([data-zb])').forEach(function(t){t.setAttribute('data-zb','1');
+  var nm=(t.querySelector('.p280h b')||{}).textContent;try{if(nm&&nexuses().some(function(n){return n&&n.name===nm;})){var sm=t.querySelector('.p280sum');if(sm)sm.insertAdjacentHTML('beforeend',' <span class="muted">· Fortress bonus ×'+ZB.FORT+' (garrison and stationed defenders)</span>');}}catch(e){}
+  var rows=[].slice.call(t.querySelectorAll('.p280r.red'));if(rows.length<=KEEP+2)return;var hid=rows.slice(KEEP);var tags={},sum=0;hid.forEach(function(r){var p=r.querySelector('.p280p'),tg=r.querySelector('.p280i .muted:last-child');sum+=pv(p&&p.textContent);var k=tg?tg.textContent.trim():'?';tags[k]=1;r.style.display='none';});
+  var tr=document.createElement('div');tr.className='p280r red';tr.style.cursor='pointer';tr.innerHTML='<span class="p280e">+</span><span></span><span class="p280p">≈'+fm(sum)+'</span><span class="p280i"><b>+ '+hid.length+' more armies from '+Object.keys(tags).length+' nations</b> <span class="muted">· show all</span></span>';
+  var open=false;tr.onclick=function(){open=!open;hid.forEach(function(r){r.style.display=open?'':'none';});tr.querySelector('.muted').textContent=open?'· hide':'· show all';};hid[0].parentNode.insertBefore(tr,hid[0]);});}catch(e){}}
+ var ICON=/^\s*[×✕✖xX]\s*$/;function icons(){try{document.querySelectorAll('.btn:not(.zbicon)').forEach(function(b){if(ICON.test(b.textContent))b.classList.add('zbicon');});}catch(e){}}
+ new MutationObserver(function(){if(!icons._q)icons._q=requestAnimationFrame(function(){icons._q=0;icons();});}).observe(document.body,{childList:true,subtree:true});
+ var v=document.getElementById('view');if(v)new MutationObserver(function(){if(!fix._q)fix._q=requestAnimationFrame(function(){fix._q=0;fix(v);});}).observe(v,{childList:true,subtree:true});}
+})();
+</script>
 
 </body>
 </html>
