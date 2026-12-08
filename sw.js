@@ -1,6 +1,6 @@
 // Terrastate / Romaterra / Ironfront service worker: makes the site installable and playable offline.
 // Bump VERSION whenever a page changes, so players get the new build.
-const VERSION='terrastate-v26.2.3';
+const VERSION='terrastate-v26.3';
 const FILES=['./','index.html','updates.html','site.css?v=115','play.html','romaterra.html','ironfront.html','ww2-strategy-game.html','privacy.html','presskit.html','terrastate.webmanifest','romaterra.webmanifest','ironfront.webmanifest',
   'icons/terrastate-64.png','icons/terrastate-180.png','icons/terrastate-192.png','icons/terrastate-512.png',
   'icons/romaterra-64.png','icons/romaterra-180.png','icons/romaterra-192.png','icons/romaterra-512.png',
@@ -9,7 +9,8 @@ const FILES=['./','index.html','updates.html','site.css?v=115','play.html','roma
   'fonts/IBMPlexMono-400.woff2','fonts/IBMPlexMono-500.woff2','fonts/IBMPlexMono-600.woff2',
   'fonts/Cinzel-600.woff2','fonts/Cinzel-700.woff2','fonts/Cinzel-800.woff2',
   'img/v2/terrastate-map-crop.jpg','img/v2/terrastate-lastbattle-phone.jpg','img/v2/romaterra-lastbattle-phone.jpg',
-  'img/v1/terrastate-battle-phone.jpg','img/v1/romaterra-battle-phone.jpg'];
+  'img/v1/terrastate-battle-phone.jpg','img/v1/romaterra-battle-phone.jpg',
+  'img/play/embleem.png','img/play/kop-overview.jpg','img/play/kop-army.jpg','img/play/kop-reports.jpg','img/play/kop-research.jpg','img/play/kop-alliance.jpg','img/play/kop-economy.jpg','img/romaterra/embleem.png','img/romaterra/kop-overview.jpg','img/romaterra/kop-army.jpg','img/romaterra/kop-reports.jpg','img/romaterra/kop-research.jpg','img/romaterra/kop-alliance.jpg','img/romaterra/kop-economy.jpg','img/ironfront/embleem.png','img/ironfront/kop-overview.jpg','img/ironfront/kop-army.jpg','img/ironfront/kop-reports.jpg','img/ironfront/kop-research.jpg','img/ironfront/kop-alliance.jpg','img/ironfront/kop-economy.jpg'];
 // 18.7: one missing file no longer blocks the whole update (before, the old version stayed in charge),
 // and the precache always fetches fresh copies instead of what the browser cache still holds.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.allSettled(FILES.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()));});
