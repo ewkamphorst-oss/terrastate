@@ -2790,6 +2790,13 @@ function regionInbound(rid){
 // A target is "already doomed": at least DOGPILE_CAP attackers inbound AND their force overwhelms the defence. No point joining.
 const DOGPILE_CAP=3;
 function regionOverwhelmed(r){const inb=regionInbound(r.id);return inb.n>=DOGPILE_CAP&&inb.ap>=Math.max(1,regionDef(r))*2.5;}
+// 26.3: a target that the asker's own alliance already takes (its members' armies on the way, joint strike included, are enough) is not picked again by another member: no staggered solo attacks on a land the alliance is about to win.
+let _acM={t:-1,m:null};
+function allyDoomed(c,r){try{if(!c||c.clan==null||!r)return false;if(_acM.t!==G.tick||!_acM.m){const m={};const add=(cl,rid,ap)=>{const k=cl+'|'+rid;m[k]=(m[k]||0)+ap;};
+    G.countries.forEach(o=>{if(!o||o.retired||o.clan==null)return;(o.fleets||[]).forEach(f=>{if(f&&f.status==='outbound'&&f.intent!=='garrison'&&f.intent!=='reinforce'&&f.target!=null)add(o.clan,f.target,f._atkP!=null?f._atkP:power(o,'atk',f.units));});});
+    (G.acs||[]).forEach(op=>{if(op.target==null||op.clan==null)return;const lead=G.countries[op.leader];const comb={};(op.fleets||[]).forEach(f=>{for(const k in (f.units||{}))comb[k]=(comb[k]||0)+(f.units[k]||0);});if(lead)add(op.clan,op.target,op._atkP!=null?op._atkP:power(lead,'atk',comb));});
+    _acM={t:G.tick,m};}
+  return (_acM.m[c.clan+'|'+r.id]||0)>=Math.max(1,regionDef(r))*1.3;}catch(e){return false;}}
 function threatBand(t){return t>0.5?{k:'major',pill:'b',label:'MAJOR'}:t>0.2?{k:'moderate',pill:'w',label:'moderate'}:t>=0.02?{k:'minor',pill:'n',label:'minor'}:{k:'skirmish',pill:'n',label:'skirmish'};}
 function hostileSet(cid){const h=new Set();const me=G.countries[cid];(me.fleets||[]).forEach(f=>{const r=_rgId(f.target);if(r&&r.owner!=null)h.add(r.owner);});
   G.countries.forEach(c=>{if(c.id===cid)return;(c.fleets||[]).forEach(f=>{if(f.status==='outbound'){const r=_rgId(f.target);if(r&&r.owner===cid)h.add(c.id);}});});return h;}
@@ -4383,7 +4390,7 @@ function aiDecide(c){
       const nearWin=nxR.commandCenter&&(NEXUS_HOLD-(nxR.ccHeld||0))<=20;
       if(nearWin)return 2;
       return (p.aggression>25||(oc&&warFoes&&warFoes.has(oc.id))||nxR.commandCenter||nxR.ccBuild)?1:0;};
-    let _p6pa;const _dm=new Map();const _cl0=clanOf(c);const _wgC=_cl0?_cl0._wg:null;const _bt=(_cl0&&_cl0._brain)?_cl0._brain.target:null;let _x0=1e9,_x1=-1e9,_y0=1e9,_y1=-1e9;for(const o of rg){if(o.x<_x0)_x0=o.x;if(o.x>_x1)_x1=o.x;if(o.y<_y0)_y0=o.y;if(o.y>_y1)_y1=o.y;}const _sp=r=>{const ow=r.owner;if(ow==null)return false;if(ow===G.you&&grudge>0)return true;if(foc!=null&&ow===foc)return true;if((c._wg&&c._wg[ow])||(_wgC&&_wgC[ow]))return true;const oc=G.countries[ow]?G.countries[ow].clan:null;return oc!=null&&((warFoes&&warFoes.has(oc))||oc===_bt);};const _DT=_aiDist(c,rg);const _r10ls=r10LandShut();const targets=G.regions.filter((r,_i)=>{if(r.owner===c.id)return false;if(_r10ls&&r.owner==null&&!r.nexus)return false;if(r._p183s&&r.owner==null&&G.tick<120)return false;const bx=r.x<_x0?_x0-r.x:r.x>_x1?r.x-_x1:0,by=r.y<_y0?_y0-r.y:r.y>_y1?r.y-_y1:0;const _lim=r.owner===G.you&&r.owner!=null?420:220;if((bx>=_lim||by>=_lim)&&!r.nexus&&!_sp(r))return false;const _m2=_DT.m2[_i];const _bo=_DT.bi[_i]>=0?_DT.rg[_DT.bi[_i]]:null;if(_m2>=_lim*_lim*1.0001&&!r.nexus&&!_sp(r))return false;const d=_bo?Math.hypot(r.x-_bo.x,r.y-_bo.y):1e9;_dm.set(r.id,d);if(d<_lim||r.nexus)return true;return _sp(r);}).filter(r=>r.owner!==c.id&&!(typeof coldPeaceBlocks==='function'&&coldPeaceBlocks(c,r))&&!sameTheaterAlly(c,r)&&!sameAllianceMember(c,r)&&!napActive(c,r.owner)&&!aiPactBlocks(c,r)&&!fledglingHuman(r.owner)&&(r.nexus||!regionOverwhelmed(r))&&!(c._balCool&&c._balCool[r.id]>G.tick)).map(r=>{let d=_dm.get(r.id);const rev=(grudge>0&&r.owner===G.you)?grudge:0;const over=!rev&&(res[r.id]||0)>=regionDef(r)*1.4;const war=isWarFoe(r);
+    let _p6pa;const _dm=new Map();const _cl0=clanOf(c);const _wgC=_cl0?_cl0._wg:null;const _bt=(_cl0&&_cl0._brain)?_cl0._brain.target:null;let _x0=1e9,_x1=-1e9,_y0=1e9,_y1=-1e9;for(const o of rg){if(o.x<_x0)_x0=o.x;if(o.x>_x1)_x1=o.x;if(o.y<_y0)_y0=o.y;if(o.y>_y1)_y1=o.y;}const _sp=r=>{const ow=r.owner;if(ow==null)return false;if(ow===G.you&&grudge>0)return true;if(foc!=null&&ow===foc)return true;if((c._wg&&c._wg[ow])||(_wgC&&_wgC[ow]))return true;const oc=G.countries[ow]?G.countries[ow].clan:null;return oc!=null&&((warFoes&&warFoes.has(oc))||oc===_bt);};const _DT=_aiDist(c,rg);const _r10ls=r10LandShut();const targets=G.regions.filter((r,_i)=>{if(r.owner===c.id)return false;if(_r10ls&&r.owner==null&&!r.nexus)return false;if(r._p183s&&r.owner==null&&G.tick<120)return false;const bx=r.x<_x0?_x0-r.x:r.x>_x1?r.x-_x1:0,by=r.y<_y0?_y0-r.y:r.y>_y1?r.y-_y1:0;const _lim=r.owner===G.you&&r.owner!=null?420:220;if((bx>=_lim||by>=_lim)&&!r.nexus&&!_sp(r))return false;const _m2=_DT.m2[_i];const _bo=_DT.bi[_i]>=0?_DT.rg[_DT.bi[_i]]:null;if(_m2>=_lim*_lim*1.0001&&!r.nexus&&!_sp(r))return false;const d=_bo?Math.hypot(r.x-_bo.x,r.y-_bo.y):1e9;_dm.set(r.id,d);if(d<_lim||r.nexus)return true;return _sp(r);}).filter(r=>r.owner!==c.id&&!(typeof coldPeaceBlocks==='function'&&coldPeaceBlocks(c,r))&&!sameTheaterAlly(c,r)&&!sameAllianceMember(c,r)&&!napActive(c,r.owner)&&!aiPactBlocks(c,r)&&!fledglingHuman(r.owner)&&(r.nexus||!(regionOverwhelmed(r)||allyDoomed(c,r)))&&!(c._balCool&&c._balCool[r.id]>G.tick)).map(r=>{let d=_dm.get(r.id);const rev=(grudge>0&&r.owner===G.you)?grudge:0;const over=!rev&&(res[r.id]||0)>=regionDef(r)*1.4;const war=isWarFoe(r);
       // At war, a warring alliance hunts the enemy's ground first, distance matters far less, so wars are actually fought (beta finding: wars stalemated because members never met).
       const rc=race(r);const hum=((SOLO_DIFF.humBias&&r.owner===G.you&&G.countries[G.you]&&G.countries[G.you].isAI===false)?SOLO_DIFF.humBias:0)+(typeof rivalBias==='function'?rivalBias(c,r):0); // v3.31 solo difficulty
       const _kd=aiKnownDef(c,r);const bf=brainFocusBonus(c,r)+worldBias(c,r);return {r,d:war||rc||bf?d*0.4:d,margin:(_p6pa===undefined?(_p6pa=power(c,'atk')):_p6pa)/Math.max(1,_kd==null?aiGuessDef(c,r):_kd),unk:_kd==null,rev,over:over&&!rc,foc:(foc!=null&&r.owner===foc)?1:0,war,rc,hum,bf};})
@@ -5351,7 +5358,7 @@ function runTick(){
     const combo=nMem>=5?0.15:nMem>=4?0.12:nMem>=3?0.10:nMem>=2?0.06:0.03;
     const coord=(1+combo+seasonBonus().acsAtk)*(cl?bureaucracy(cl):1)*clamp(1-0.04*Math.max(0,nF-4),0.75,1);
     const members=op.fleets.map(f=>({owner:f.owner,home:f.home,travel:f.travel,share:fleetSize(f.units),comp:cleanInts(f.units)}));
-    const bf={id:G._fid++,owner:op.leader,home:(op.fleets[0]||{}).home,target:op.target,units:combined,travel:2,status:'battle',coord,acs:true,acsOp:op.id,acsCombo:combo,acsMembers:nMem,members,
+    const bf={id:G._fid++,owner:op.leader,home:(op.fleets[0]||{}).home,target:op.target,units:combined,travel:2,status:'battle',coord,acs:true,acsOp:op.id,acsCombo:combo,acsMembers:nMem,members,acsBen:(typeof z8Pick==='function'?z8Pick(op,members).id:null),acsWhy:(typeof z8Pick==='function'?z8Pick(op,members).why:''),
       bTick:0,order:(op.leader===G.you?'press':'auto'),bStart:Object.assign({},combined),bLog:[],bDefLost:{},prevOwner,_defShieldedAtLanding:!!(defC&&shieldActive(defC))};
     const pool=defenderPool(r,defC);bf.bDefStart=Object.assign({},pool.units);
     if(defC)op.fleets.forEach(_f=>{const _m=G.countries[_f.owner];if(_m)_m._hasAttacked=true;});
@@ -16523,7 +16530,8 @@ function injectLandmarkUI(){
       const tag=document.createElement('div');
       tag.className='small';tag.style.cssText='margin-top:3px;color:var(--gold)';
       tag.innerHTML=lm.ic+' <b>'+esc(lm.n)+'</b> · '+esc(lm.d);
-      el.appendChild(tag);
+      const _hd=el.classList&&el.classList.contains('p280t')?el.querySelector(':scope>.p280h'):null;/* 26.3: on an Alliance table the line belongs to the target header, not below the buttons */
+      if(_hd){tag.style.cssText='flex-basis:100%;color:var(--gold)';_hd.appendChild(tag);}else el.appendChild(tag);
     });
   }catch(e){}
 }
@@ -25814,7 +25822,7 @@ function F(v){try{return fmt(v);}catch(e){return String(Math.round(v));}}
 function T(n){n=Math.max(0,+n||0);return n+(n===1?' turn':' turns');}
 ['p250a','p250o'].forEach(k=>{const f=VIEWS&&VIEWS[k];if(typeof f!=='function')return;VIEWS[k]=function(v){const r=f.apply(this,arguments);try{if(k==='p250a')attackers(v);}catch(e){}return r;};});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-p278scan]');if(!b)return;e.preventDefault();e.stopPropagation();const c=ME();if(!c)return;let ok=0,msg='';
-  b.dataset.p278scan.split(',').forEach(id=>{try{const r=cmdScan(c,isNaN(+id)?id:+id);if(r&&r.ok)ok++;else if(r&&r.error)msg=r.error;}catch(_){}});
+  b.dataset.p278scan.split(',').forEach(id=>{try{const r=cmdScan(c,isNaN(+id)?id:+id);if(r&&r.ok)ok++;else if(r&&r.error)msg=r.error==='Fleet not found'?'That army has already landed or turned back.':r.error;}catch(_){}});
   try{toast(ok?'Scan sent. The troops show up when the scan lands.':(msg||'Scan failed.'),ok?'':'warn');}catch(_){}try{save();}catch(_){}try{go(view);}catch(_){}},true);
 
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-p278xy]');if(!b)return;e.preventDefault();e.stopPropagation();try{coordMenu(b.dataset.p278xy,e.clientX,e.clientY);}catch(_){try{GOTO_COORD(b.dataset.p278xy);}catch(__){}}},true);
@@ -25896,17 +25904,17 @@ function defData(c){const cl=typeof clanOf==='function'?clanOf(c):null;const ids
     L.forEach(([o,f])=>{const r=_rgId(f.target);if(!r||r.owner!==mid)return;const t=T[r.id]||(T[r.id]={r,m,red:[],green:[]});const eta=Math.max(0,(f.eta||G.tick)-G.tick);const home=f.home!=null?_rgId(f.home):null;
       if(f.intent==='garrison'||f.intent==='reinforce'){if(o.id===mid||(o.clan!=null&&o.clan===m.clan))t.green.push({o,f,eta,home,p:pw(o,'def',f.units)});}
       else{const seen=!!(f.seen||(f._seenBy&&f._seenBy[c.id]));const tp=f._atkP!=null?f._atkP:pw(o,'atk',f.units);let ep=tp;try{if(!seen&&c.isAI===false&&typeof window.__scEst==='function')ep=window.__scEst(typeof fleetCurrentSize==='function'?fleetCurrentSize(f):sz(f.units),f.id);}catch(e){}t.red.push({o,f,eta,home,p:ep,est:ep!==tp,seen});}});});
-  try{(G.acs||[]).forEach(op=>{const r=_rgId(op.target);if(!r||!ids.includes(r.owner))return;const mm=G.countries[r.owner];if(!mm||mm.retired)return;const t=T[r.id]||(T[r.id]={r,m:mm,red:[],green:[]});const lead=G.countries[op.leader]||{id:-1,name:'Coalition',tag:'CLN',color:'#f0625f'};const comb={};(op.fleets||[]).forEach(f=>{for(const k in (f.units||{}))comb[k]=(comb[k]||0)+(f.units[k]||0);});const p=op._atkP!=null?op._atkP:pw(lead,'atk',comb);t.red.push({o:lead,f:{units:comb,id:'acs'+op.id,acs:true,seen:false},eta:Math.max(0,op.landTick-G.tick),home:null,p,est:false,seen:false});});}catch(e){}/* 26.2.4: joint (ACS) strikes count like the red badge */
-  return Object.values(T).filter(t=>t.red.length).map(t=>{t.land=0;try{t.land=regionDef(t.r);}catch(e){}t.A=t.red.reduce((a,x)=>a+x.p,0);t.eta=Math.min.apply(null,t.red.map(x=>x.eta));t.G=t.green.filter(x=>x.eta<=t.eta+2).reduce((a,x)=>a+x.p,0);t.red.sort((a,b)=>a.eta-b.eta||b.p-a.p);t.green.sort((a,b)=>a.eta-b.eta);return t;}).sort((a,b)=>a.eta-b.eta);}
+  try{(G.acs||[]).forEach(op=>{const r=_rgId(op.target);if(!r||!ids.includes(r.owner))return;const mm=G.countries[r.owner];if(!mm||mm.retired)return;const t=T[r.id]||(T[r.id]={r,m:mm,red:[],green:[]});const lead=G.countries[op.leader]||{id:-1,name:'Coalition',tag:'CLN',color:'#f0625f'};const comb={};(op.fleets||[]).forEach(f=>{for(const k in (f.units||{}))comb[k]=(comb[k]||0)+(f.units[k]||0);});const tp=op._atkP!=null?op._atkP:pw(lead,'atk',comb);const _sb=f=>!!(f&&(f.seen||(f._seenBy&&f._seenBy[c.id])));const seenA=(op.fleets||[]).length>0&&(op.fleets||[]).every(_sb);let ep=tp;try{if(!seenA&&c.isAI===false&&typeof window.__scEst==='function')ep=window.__scEst(op._size!=null?op._size:sz(comb),1e6+(op.id||0));}catch(e){}/* 26.3: same estimate as incomingTo (the header); an unscanned joint strike never shows its true power */t.red.push({o:lead,f:{units:comb,id:'acs'+op.id,acs:true,seen:seenA,scanIds:(op.fleets||[]).filter(f=>f&&f.id!=null&&!_sb(f)).map(f=>f.id)},eta:Math.max(0,op.landTick-G.tick),home:null,p:ep,est:ep!==tp,seen:seenA});});}catch(e){}/* 26.2.4: joint (ACS) strikes count like the red badge */
+  return Object.values(T).filter(t=>t.red.length).map(t=>{t.land=0;try{t.land=regionDef(t.r);}catch(e){}t.A=t.red.reduce((a,x)=>a+x.p,0);t.A1=t.red.filter(x=>x.eta<=Math.min.apply(null,t.red.map(y=>y.eta))).reduce((a,x)=>a+x.p,0);t.later=t.red.filter(x=>x.eta>Math.min.apply(null,t.red.map(y=>y.eta))).length;t.eta=Math.min.apply(null,t.red.map(x=>x.eta));t.G=t.green.filter(x=>x.eta<=t.eta).reduce((a,x)=>a+x.p,0);t.red.sort((a,b)=>a.eta-b.eta||b.p-a.p);t.green.sort((a,b)=>a.eta-b.eta);return t;}).sort((a,b)=>a.eta-b.eta);}
 function pw(o,k,u){try{return power(o,k,u||{});}catch(e){return 0;}}
 function sz(u){try{return fleetSize(u||{});}catch(e){return 0;}}
 function defHTML(c){const L=defData(c);
   if(!L.length)return '<div class="p250row"><div class="p250m"><div class="p250t">No attacks on your alliance</div><div class="p250s">When a member is attacked, every incoming army shows here in red with its ETA, the defence on the way in green, and whether the land holds.</div></div><div class="p250b"><button type="button" class="btn sm ghost p250btn" data-p278tab="p250a|Calculator">Calculator</button></div></div>';
   return L.map(t=>{const D=t.land+t.G;const short=t.A-D;const mine=t.m.id===c.id;let can=false;try{can=!mine&&canDefend(c,t.r)&&reinforceTravel(c,homeFor(c,t.r)||regionsOf(c)[0],t.r,c.units)<=t.eta;}catch(e){}
-    const head='<div class="p280h">'+xyBtn(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+(mine?'your land':E(t.m.name))+'</span><span class="p280sum">'+((mine&&window.__p308sum&&window.__p308sum(t.r))||('red <b class="bad">'+(t.red.some(x=>x.est)?'≈':'')+F(t.A)+'</b> · green <b class="good">'+F(D)+'</b> · '+(short>0?'<b class="bad">short '+F(short)+'</b>':'<b class="good">holds by '+F(-short)+'</b>')))+'</span></div>';
+    const head='<div class="p280h">'+xyBtn(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+(mine?'your land':E(t.m.name))+'</span><span class="p280sum">'+((mine&&(()=>{try{const d=window.__p308def&&window.__p308def(t.r);if(!d)return null;const w=t.red.filter(x=>x.eta<=t.eta),hA=t.A1,est=w.some(x=>x.est);/* 26.3: same rule as the rows: the attack wave and the defence that is there when it lands; the verdict is the battle simulation's */return 'attack <b class="bad">'+(est?'≈':'')+F(hA)+'</b> · defence <b class="good">'+F(D)+'</b> · <b class="'+['good','warn','bad'][d.level]+'">'+d.verdict+'</b>'+(d.level===0&&d.protectedBy?' <span class="muted">(protected: '+E(d.protectedBy)+')</span>':'')+(t.later?' <span class="muted">· '+t.later+' more attack'+(t.later>1?'s':'')+' land'+(t.later>1?'':'s')+' later</span>':'')+(est?' · <span class="muted">their attack is an estimate ('+F(hA*0.6)+' to '+F(hA*1.6)+'): scan the army for the exact number</span>':'');}catch(e){return null;}})())||('attack <b class="bad">'+(t.red.some(x=>x.eta<=t.eta&&x.est)?'≈':'')+F(t.A1)+'</b> · defence <b class="good">'+F(D)+'</b> · '+(t.A1-D>0?'<b class="bad">short '+F(t.A1-D)+'</b>':'<b class="good">holds by '+F(D-t.A1)+'</b>')+(t.later?' <span class="muted">· '+t.later+' more attack'+(t.later>1?'s':'')+' land'+(t.later>1?'':'s')+' later</span>':'')))+'</span></div>';
     const btns='<div class="p280b">'+(mine?'<button type="button" class="btn sm p250btn p250main" data-p278def="">Defend</button>':can?'<button type="button" class="btn sm p250btn'+(short>0?' p250main':'')+'" data-p276="help" data-v="'+t.r.id+'">Help with half</button>':'')+'<button type="button" class="btn sm ghost p250btn" data-p278calc="d|'+t.r.id+'">Calculator</button></div>';
-    const red=t.red.map(x=>{const mix=x.seen?(fleetMixText(x.f.units,3)||'troops known'):'';return '<div class="p280r red"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p"'+(x.est?' title="estimate: scan the army for the exact number"':'')+'>'+(x.est?'≈':'')+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops · '+(x.seen?E(mix):'<button type="button" class="p278go" data-p278scan="'+E(x.f.id)+'">Scan ›</button>')+' <span class="muted">'+E(x.o.tag||x.o.name||'')+'</span></span></div>';}).join('');
-    const green='<div class="p280r green"><span class="p280e">0</span><span class="muted">land</span><span class="p280p">'+F(t.land)+'</span><span class="p280i muted">troops and walls on the land</span></div>'+t.green.map(x=>'<div class="p280r green"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p">'+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops <span class="muted">'+E(x.o.id===c.id?'you':(x.o.tag||x.o.name||''))+'</span>'+(x.eta>t.eta+2?' <span class="muted">· after this battle, stays to guard</span>':x.eta>t.eta?' <b class="good">joins the fight</b>':'')+'</span></div>').join('');
+    const red=t.red.map(x=>{const mix=x.seen?(fleetMixText(x.f.units,3)||'troops known'):'';return '<div class="p280r red"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p"'+(x.est?' title="estimate: scan the army for the exact number"':'')+'>'+(x.est?'≈':'')+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops · '+(x.seen?E(mix):'<button type="button" class="p278go" data-p278scan="'+E((x.f.scanIds||[x.f.id]).join(','))+'">Scan ›</button>')+' <span class="muted">'+E(x.o.tag||x.o.name||'')+'</span></span></div>';}).join('');
+    const green='<div class="p280r green"><span class="p280e">0</span><span class="muted">land</span><span class="p280p">'+F(t.land)+'</span><span class="p280i muted">troops and walls on the land</span></div>'+t.green.map(x=>'<div class="p280r green"><span class="p280e">'+x.eta+'</span><span>'+(x.home&&x.home.coord?xyBtn(x.home.coord):'?')+'</span><span class="p280p">'+F(x.p)+'</span><span class="p280i">'+F(sz(x.f.units))+' troops <span class="muted">'+E(x.o.id===c.id?'you':(x.o.tag||x.o.name||''))+'</span>'+(x.eta>t.eta?' <span class="muted">· lands after the attack, not counted above</span>':'')+'</span></div>').join('');
     return '<div class="p280t'+(short>0?' bad':'')+'">'+head+'<div class="p280g"><div class="p280c"><span>ETA</span><span>from</span><span>power</span><span>scout</span></div>'+red+green+'</div>'+btns+'</div>';}).join('');}
 if(VIEWS&&VIEWS.p250al){const _al14=VIEWS.p250al;VIEWS.p250al=function(v){const r=_al14.apply(this,arguments);try{const c=ME();if(!c||c.clan==null)return r;const bar=v.querySelector(':scope>.p250tabs');
     const box=document.createElement('section');box.className='p250box p280';box.innerHTML='<div class="p250h">Defence <span>'+defData(c).length+'</span></div>'+defHTML(c);
@@ -26326,6 +26334,7 @@ function marks(cl){cl._marks=(cl._marks||[]).filter(m=>{const r=_rgId(m.rid);ret
 function mark(c,rid,quiet){const cl=clanOf(c);if(!cl)return {ok:false,error:'Join an alliance first.'};if(!rateOk(c,'r8mark',3,6))return {ok:false,error:'Easy, that is a lot of target marks. Wait a few turns.'};const L=marks(cl);if(L.some(m=>m.rid===rid))return {ok:false,error:'Already marked.'};if(L.length>=8)L.shift();
   const r=_rgId(rid);L.push({rid,by:c.id,tick:G.tick});try{clanPost(cl,c.id,'🎯 Marked '+r.name+' ('+r.coord+') as alliance target.','war');}catch(e){}return {ok:true};}
 function teamIntel(cl,rid){let best=null;clanMembers(cl).forEach(m=>{const it=m._regionIntel&&m._regionIntel[rid];if(it&&!it.miss&&(!best||it.tick>best.tick))best=Object.assign({by:m.id},it);});return best&&G.tick-best.tick<=TTL()?best:null;}
+try{window.teamIntel=teamIntel;}/* 26.3: the layers ask for it (joint-attack sheet, scout lines); it was closed over here, so alliance scouts never reached them */catch(e){}
 if(typeof cmdScoutRegion==='function'){const _sr30=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sr30.apply(this,arguments);try{const it=c&&c._regionIntel&&c._regionIntel[rid];const r=_rgId(rid);if(res&&res.ok&&it&&!it.miss&&r){it.flags=flagsFor(c,r,it).map(f=>f[1]);
     const cl=clanOf(c);if(cl){(cl._scouts=cl._scouts||[]).unshift({rid,by:c.id,tick:G.tick});if(cl._scouts.length>20)cl._scouts.length=20;
       const opp=it.flags.filter(f=>/^(Weak|Army abroad)/.test(f));if(opp.length){if(c.isAI){if(Math.random()<0.5)mark(c,rid,true);}else{try{sitrep(c,'intel','🎯 FOUND IT: '+r.name+' ('+r.coord+'): '+opp.join(', ')+'. Mark it for your alliance.',{coord:r.coord,sev:2,go:'p250a'});}catch(e){}}}}}}catch(e){}return res;};try{window.cmdScoutRegion=cmdScoutRegion;}catch(e){}}
@@ -27224,8 +27233,8 @@ if(typeof VIEWS!=='undefined'&&VIEWS.p250b){const _b69=VIEWS.p250b;VIEWS.p250b=f
     if(VIEWS.p250a){const _a=VIEWS.p250a;VIEWS.p250a=function(v){const r=_a.apply(this,arguments);try{const me=ME();if(!me||v.querySelector('.p72'))return r;const L=fights(me);if(!L.length)return r;const box=[...v.querySelectorAll('.p250box')].find(b=>b.dataset.p268t==='Defend a land'||(b.querySelector('.p250h')&&/^Defend a land/.test(b.querySelector('.p250h').textContent.trim())));if(box){const h=box.querySelector('.p250h');const d=document.createElement('div');d.innerHTML=rowsHTML(L);const nodes=[...d.children];let at=h;nodes.forEach(n=>{if(at)at.after(n);else box.prepend(n);at=n;});}}catch(e){}return r;};}}
   // top bar: a red chip while a battle is fought on your land
   const chip=()=>{try{const me=ME();const t=document.getElementById('topNation');if(!me||!t)return;let el=t.querySelector('.p72chip');const L=fights(me);
-    if(!L.length){if(el)el.remove();return;}const txt='⚔ '+(L.length===1?'battle at '+L[0].r.name+' · round '+L[0].round+'/3':L.length+' battles on your land');
-    if(!el){el=document.createElement('span');el.className='pill p72chip';el.style.cssText='background:rgba(240,98,95,.15);color:#f0625f;border:1px solid #f0625f;cursor:pointer;font-weight:700';el.dataset.p278tab='p250a|Defend a land';t.appendChild(el);}if(el.textContent!==txt)el.textContent=txt;}catch(e){}};
+    if(!L.length){if(el)el.remove();return;}const txt='⚔ '+(L.length===1?'battle at '+L[0].r.coord+' · round '+L[0].round+'/3':L.length+' battles on your land');
+    if(!el){el=document.createElement('span');el.className='pill p72chip';el.style.cssText='background:rgba(240,98,95,.15);color:#f0625f;border:1px solid #f0625f;cursor:pointer;font-weight:700';el.dataset.p278tab='p250a|Defend a land';t.appendChild(el);}if(el.textContent!==txt)el.textContent=txt;el.title=L.map(x=>'Battle at '+x.r.name+' ('+x.r.coord+'), round '+x.round+' of 3').join('\n');}catch(e){}};
   if(typeof drawTop==='function'){const _dt=drawTop;drawTop=function(){const r=_dt.apply(this,arguments);chip();return r;};try{window.drawTop=drawTop;}catch(e){}}
   if(typeof go==='function'){const _g=go;go=function(){const r=_g.apply(this,arguments);try{chip();}catch(e){}return r;};try{window.go=go;}catch(e){}}
 })();
@@ -29093,7 +29102,7 @@ function boxHTML(c){const L=list(c);if(!L.length)return '';
     return '<div class="p250row"><div class="p250m"><div class="p250t">'+E(r?r.name:'Your land')+'</div><div class="p250s">'+who+' · '+parts.join(' · ')+'</div></div><div class="p250b"><button type="button" class="btn sm p250btn alt" data-p309d="'+e.rid+'">Send back</button></div></div>';}).join('');
   return '<section class="p250box p309dbox"><div class="p250h">Allied troops on your land</div>'+rows+(L.length>1?'<div class="p250row"><div class="p250m"><div class="p250s">They go home and stop guarding these lands.</div></div><div class="p250b"><button type="button" class="btn sm p250btn" data-p309d="all">Send all back</button></div></div>':'')+'</section>';}
 function paint(){try{const c=ME_();const v=document.getElementById('view');if(!c||!v)return;const on=typeof view!=='undefined'&&view==='p250al';
-  const ex=v.querySelector('.p309dbox');const tab=(window._p250tab||{}).p250al;const show=on&&(tab==='Defence'||window.__p309dOpen);
+  const ex=v.querySelector('.p309dbox');const tab=(window._p250tab||{}).p250al;const _d280=v.querySelector('.p280');const show=on&&(tab==='Defence'||window.__p309dOpen||!!(_d280&&_d280.style.display!=='none'));/* 26.3: the Defence tab opens by itself when a member is attacked; the box must show then too */
   const html=show?boxHTML(c):'';
   if(!html){if(ex)ex.remove();return;}
   if(ex){if(ex.dataset.h!==String(html.length)+':'+G.tick){ex.outerHTML=html;const n=v.querySelector('.p309dbox');if(n)n.dataset.h=String(html.length)+':'+G.tick;sumNow();}return;}
@@ -34650,7 +34659,7 @@ function sheets(c){const cl=clanOf(c);if(!cl)return [];const ids=new Set();try{c
     (op.fleets||[]).forEach(f=>{const o=G.countries[f.owner];if(!o)return;const h=f.home!=null?_rgId(f.home):null;t.rows.push({o,eta:op.landTick-G.tick,h,u:f.units,p:pw(o,'atk',f.units),k:'joint',lead:op.leader===o.id});});});
   ids.forEach(id=>{const m=G.countries[id];if(!m||m.retired)return;(m.fleets||[]).forEach(f=>{if(!f||f.status!=='outbound'||f.intent==='garrison'||f.intent==='reinforce'||f.target==null)return;const r=_rgId(f.target);
     if(!r||r.owner==null||ids.has(r.owner))return;const h=f.home!=null?_rgId(f.home):null;get(r).rows.push({o:m,eta:Math.max(0,(f.eta||G.tick)-G.tick),h,u:f.units,p:pw(m,'atk',f.units),k:'own'});});});
-  return Object.values(S).filter(t=>t.rows.length).map(t=>{t.rows.sort((a,b)=>a.eta-b.eta||b.p-a.p);t.eta=t.rows[0].eta;const wave=t.rows.filter(x=>x.eta<=t.eta+1);
+  return Object.values(S).filter(t=>t.rows.length).map(t=>{t.rows.sort((a,b)=>a.eta-b.eta||b.p-a.p);t.eta=t.rows[0].eta;const wave=t.rows.filter(x=>x.eta<=t.eta);/* 26.3: one wave = what lands on the first turn; later armies are follow-ups */
     t.A=wave.reduce((a,x)=>a+x.p,0);t.U=wave.reduce((a,x)=>addU(a,x.u),{});t.lead=(wave.find(x=>x.lead)||wave.slice().sort((a,b)=>b.p-a.p)[0]).o;t.n=wave.length;t.K=intel(c,t.r);
     if(t.K&&t.K.comp&&Object.keys(t.K.comp).length){try{const own=t.r.owner!=null?G.countries[t.r.owner]:null;t.B=battleCalc(t.lead,t.U,t.r,own,t.K.comp,{tick0:G.tick+Math.max(0,t.eta-1)});}catch(e){t.B=null;}}
     return t;}).sort((a,b)=>a.eta-b.eta);}
@@ -34660,7 +34669,7 @@ function verdict(t){const K=t.K;if(!K)return '<b class="bad">defence unknown</b>
   else{const q=t.A/Math.max(1,K.d);v+=q>=1.25?'<b class="good">should take it</b>':q>=1?'<b class="bad">close call</b>':'<b class="bad">likely fails</b>';}
   if(age>=3||(t.eta<=3&&age>=1))v+=' · defenders can move in, scout again close to landing';return v;}
 function sheetHTML(c,t){const o=t.r.owner!=null?G.countries[t.r.owner]:null;const age=t.K?G.tick-t.K.t:null;
-  const head='<div class="p280h">'+XY(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+E(o?(o.tag||o.name):'unclaimed')+'</span><span class="p280sum">attack <b>'+F(t.A)+'</b>'+(t.n>1?' ('+t.n+' armies)':'')+' · '+verdict(t)+'</span></div>';
+  const head='<div class="p280h">'+XY(t.r.coord)+' <b>'+E(t.r.name)+'</b> <span class="muted">'+E(o?(o.tag||o.name):'unclaimed')+'</span><span class="p280sum">attack <b>'+F(t.A)+'</b>'+(t.n>1?' ('+t.n+' armies)':'')+' · '+verdict(t)+(t.rows.length>t.n?' <span class="muted">· '+(t.rows.length-t.n)+' more land later</span>':'')+'</span></div>';
   const rows=t.rows.map(x=>'<div class="p280r green"><span class="p280e">'+x.eta+'</span><span>'+(x.h&&x.h.coord?XY(x.h.coord):'?')+'</span><span class="p280p">'+F(x.p)+'</span><span class="p280i">'+F(sz(x.u))+' troops <span class="muted">'+E(x.o.id===c.id?'you':(x.o.tag||x.o.name||''))+(x.k==='joint'?(x.lead?' · leads':' · joint'):' · own attack')+'</span></span></div>').join('');
   const def='<div class="p280r red"><span class="p280e">0</span><span class="muted">land</span><span class="p280p">'+(t.K?F(t.K.d):'?')+'</span><span class="p280i">'+(t.K?'from the newest scout of your alliance':'<span class="muted">not scouted</span>')+'</span></div>';
   const b=[];if(!t.K||age>=2)b.push('<button type="button" class="btn sm p250btn'+(!t.K?' p250main':'')+'" data-av11s="scout|'+t.r.id+'">'+(t.K?'Scout again':'Scout')+'</button>');
@@ -34786,8 +34795,14 @@ if(typeof incomingTo==='function'){const _inc=incomingTo;
     out.forEach(x=>{if(!x||x.est!=null)return;const op=x.op||null;const fl=x.fleet||null;
       let seen=false;if(fl)seen=seenBy(fl,cid);else if(op&&op.fleets)seen=op.fleets.length>0&&op.fleets.every(f=>seenBy(f,cid));
       if(seen){x.est=false;return;}
-      const id=fl?fl.id:(op?1e6+(op.id||0):0);const e=estOf(x.size||0,id);
-      x.trueAtkP=x.atkP;x.atkP=e;x.est=true;x.atkLo=sig2(e*0.6);x.atkHi=sig2(e*1.6);
+      const id=fl?fl.id:(op?1e6+(op.id||0):0);let e=estOf(x.size||0,id);
+      /* 26.3: the battle report shows the battle-adjusted attack (morale, terrain, matchups, tech, combo), not plain power. The estimate is built around that
+         same number (+-35% noise), so the promised range always contains what the report later shows. */
+      let adj=null;try{const lead=op?G.countries[op.leader]:x.from;const un=fl?fl.units:null;const cu={};if(op&&op.fleets)op.fleets.forEach(g=>{for(const k in (g.units||{}))cu[k]=(cu[k]||0)+(g.units[k]||0);});
+        const U=un||cu;const nm=op?(function(){const s={};op.fleets.forEach(g=>{if(g&&g.owner!=null)s[g.owner]=1;});return Object.keys(s).length;})():1;const cd=op?(nm>=5?.15:nm>=4?.12:nm>=3?.10:nm>=2?.06:.03):0;
+        const dc=x.region.owner!=null?G.countries[x.region.owner]:null;const RR=resolveBattle(lead,U,x.region,dc,op?(1+cd):((fl&&fl.coord)||1),defenderPool(x.region,dc).units);if(RR&&RR.atkP>0)adj=RR.atkP;}catch(_e){adj=null;}
+      if(adj>0)e=Math.max(1,sig2(adj*noise(id)));
+      x.trueAtkP=adj>0?adj:x.atkP;x.atkP=e;x.est=true;x.atkLo=sig2(e*0.5);x.atkHi=sig2(e*1.7);
       try{x.threat=e/Math.max(1,regionDef(x.region));}catch(_){} });}catch(e){}return out;};
   incomingTo=w;try{window.incomingTo=w;}catch(e){}}
 
@@ -34799,7 +34814,7 @@ if(typeof window.__p308def==='function'){const _d=window.__p308def;
     const D=d.ratio>0?trueA/d.ratio:(d.defence||0);const R=d.attack/Math.max(1,D);
     let level=R>=1.25?2:(R>=0.85?1:0);if(level===2&&d.protectedBy)level=0;
     let short=Math.max(0,Math.round(d.attack-D));if(level===2&&short<1)short=Math.max(1,Math.round(d.attack*0.1));if(level===0)short=0;
-    return Object.assign({},d,{defence:Math.round(D),ratio:R,level,short,verdict:['holds','close call','will likely fall'][level],est:true,lo:sig2(d.attack*0.6),hi:sig2(d.attack*1.6)});}catch(e){return d;}};}
+    return Object.assign({},d,{defence:Math.round(D),ratio:R,level,short,verdict:['holds','close call','will likely fall'][level],est:true,lo:sig2(d.attack*0.5),hi:sig2(d.attack*1.7)});}catch(e){return d;}};}
 if(typeof window.__p308sum==='function'){const _s=window.__p308sum;
   window.__p308sum=function(r){const h=_s.apply(this,arguments);try{if(!h)return h;const d=window.__p308def(r);if(d&&d.est)return h+' · <span class="muted">their attack is an estimate ('+F(d.lo)+' to '+F(d.hi)+'): scan the army for the exact number</span>';}catch(e){}return h;};}
 
@@ -35361,7 +35376,7 @@ html body[class*="lk-"] .btn.btn.btn:not([disabled]):active{transform:translateY
 /* disabled / dim: no glow, desaturated */
 html body[class*="lk-"] .btn.btn.btn.btn.btn.btn:is([disabled],.dim,:disabled){filter:grayscale(.9) brightness(.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.5)!important}
 /* action chevron (pseudo content is not in innerText) */
-body[class*="lk-"] .btn:not(:has(svg)):not(.gearbtn):not(.p278xy):not(.p311bct)::after{content:'\203A';display:inline-block;margin-left:.55em;font-weight:900;font-size:1.25em;line-height:.8;letter-spacing:0}
+body[class*="lk-"] .btn:not(:has(svg)):not(.gearbtn):not(.p278xy):not(.p311bct):not(.p314done):not([data-p314t]):not([data-p313b]):not([data-p317l])::after{content:'\203A';display:inline-block;margin-left:.55em;font-weight:900;font-size:1.25em;line-height:.8;letter-spacing:0}
 /* END TURN */
 body[class*="lk-"] header.top .tick.p19turn{border-radius:3px!important;border-left-width:1px!important;border-color:rgba(0,0,0,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.4),0 2px 0 rgba(0,0,0,.55)!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 body[class*="lk-"].solo.turnmode .mend{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.4),0 3px 0 rgba(0,0,0,.55)}
@@ -35391,13 +35406,195 @@ body[class*="lk-"] .toast,body[class*="lk-"] #toasts>*{border-radius:var(--r-sm)
 /* phone: keep buttons tidy */
 @media (max-width:480px){
   html body[class*="lk-"] .btn.btn.btn.btn.btn.btn{letter-spacing:.04em!important;font-size:12px;white-space:normal;text-align:center;line-height:1.2}
-  body[class*="lk-"] .btn:not(:has(svg)):not(.gearbtn)::after{margin-left:.3em}
+  body[class*="lk-"] .btn:not(:has(svg)):not(.gearbtn):not(.p314done):not([data-p314t]):not([data-p313b]):not([data-p317l])::after{margin-left:.3em}
   body[class*="lk-"] .p250tab,body[class*="lk-"] #view .p250tabs.p266 .p250tab{letter-spacing:.05em;padding-left:10px;padding-right:10px}
   body[class*="lk-"] .p250row{padding:9px 10px}
   body[class*="lk-"] .modal{padding:16px}
 }
 html body[class*="lk-"] #view.p279c>.card.p286flat,html body[class*="lk-"] #view.p279c>.threatpanel.p286flat{padding:12px 16px!important;border:1px solid var(--lk-edge)!important;background-image:var(--lk-panel)!important;background-color:var(--panel)!important;border-radius:var(--r-sm)!important;box-shadow:inset 0 1px 0 var(--lk-hi),0 2px 0 rgba(0,0,0,.35)!important;margin-bottom:10px}
 html body[class*="lk-"] #view.p279c>.card.p286flat .p250row,html body[class*="lk-"] #view.p279c>.card.p286flat>div{margin-left:0;margin-right:0}
+
+/* ===================== ROUND 4: premium strategy-game HUD ===================== */
+/* palette: desaturated in-game colours per skin (also feeds --ok/--danger/--alert, which the base resolves at :root) */
+body.lk-T{--good:#3fb594;--bad:#d9634f;--warn:#d9a441;--accent2:#3fb594;--lk-end:linear-gradient(180deg,#4cbfa0,#25725e);--lk-endc:#04150f;--lk-sans:'Archivo',system-ui,sans-serif;--lk-head:'Archivo',system-ui,sans-serif;--lk-hls:.12em;--lk-hw:800;--lk-lab:.18em;--lk-fr:rgba(0,0,0,.7);--lk-fl:rgba(120,200,255,.09);--lk-orn:#2bd9ee}
+body.lk-R{--good:#8fa84e;--bad:#b0413a;--warn:#c9a24a;--lk-end:linear-gradient(180deg,#efcb64,#b78a25);--lk-sans:'Archivo',system-ui,sans-serif;--lk-head:'Cinzel',Georgia,'Times New Roman',serif;--lk-hls:.14em;--lk-hw:700;--lk-lab:.18em;--lk-fr:rgba(0,0,0,.75);--lk-fl:rgba(227,179,65,.12);--lk-orn:#e3b341}
+body.lk-I{--good:#7f9a45;--bad:#b4553a;--warn:#c49a3c;--lk-sans:'Archivo',system-ui,sans-serif;--lk-head:Georgia,'Times New Roman',Times,serif;--lk-hls:.08em;--lk-hw:700;--lk-lab:.18em;--lk-fr:rgba(0,0,0,.7);--lk-fl:rgba(220,205,140,.09);--lk-orn:#b8975a}
+body[class*="lk-"]{--ok:var(--good);--danger:var(--bad);--alert:var(--warn);--lk-mono:'IBM Plex Mono',ui-monospace,monospace;--mono:'Archivo',system-ui,sans-serif;--display:var(--lk-head);font-family:'Archivo',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body[class*="lk-"] #view{font-size:13.5px}
+/* monospace only for numbers, coordinates, badges */
+body[class*="lk-"] :is(.res .v,.res .d,.tag,.pill,.p-coord,.mono,.p250badge,.cbadge,.gv,.opsalert b,.tick .v,.p291s b,.tspeed button,.p289qb b,.p250c .tag,td.r,.num){font-family:var(--lk-mono);font-variant-numeric:tabular-nums}
+/* heading scale */
+html body[class*="lk-"] #view .card h3,html body[class*="lk-"] #view .p250box>h3{font-size:16.5px;text-transform:uppercase}
+html body[class*="lk-"] #view .p250top h2,html body[class*="lk-"] .modal h2{text-transform:uppercase;font-variant-caps:normal}
+body.lk-I #view .p250top h2{font-variant-caps:all-small-caps;text-transform:none}
+body[class*="lk-"] #view .p250sub{font-family:var(--lk-head);font-style:normal;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:600;color:var(--muted)}
+
+/* background texture per skin (+ optional img/<game>/textuur.jpg under the gradients) */
+body.lk-T{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),var(--lk-appbg),url(img/play/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
+body.lk-R{background:radial-gradient(130% 100% at 50% 40%,transparent 40%,rgba(0,0,0,.6) 100%),radial-gradient(45% 35% at 18% 22%,rgba(120,36,48,.16),transparent 70%),radial-gradient(40% 40% at 82% 68%,rgba(227,179,65,.05),transparent 70%),radial-gradient(30% 25% at 60% 12%,rgba(255,255,255,.025),transparent 70%),var(--lk-appbg),url(img/romaterra/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
+body.lk-I{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 59%,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),var(--lk-appbg),url(img/ironfront/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
+
+/* top bar: resource tiles */
+html body[class*="lk-"] .strip{border:0;background:none;box-shadow:none;gap:5px;align-items:stretch}
+html body[class*="lk-"] .strip .res,html body[class*="lk-"] .strip .res:first-child{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;min-height:56px;padding:5px 12px 6px;border:1px solid var(--border2);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.28) 90%),var(--panel);box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px rgba(0,0,0,.45),inset 0 1px 0 var(--lk-hi)}
+html body[class*="lk-"] .strip .res.p188h{display:none}
+html body[class*="lk-"] .res .k{font-family:var(--lk-sans);font-size:9.5px;letter-spacing:.18em;font-weight:700;color:var(--muted);text-transform:uppercase}
+html body[class*="lk-"] .res .v{font-size:17px;font-weight:700;line-height:1.1;letter-spacing:0}
+html body[class*="lk-"] .res .d{font-size:10.5px;letter-spacing:0;line-height:1.1}
+html body[class*="lk-"] .res .d.pos{color:var(--good)}html body[class*="lk-"] .res .d.neg{color:var(--bad)}
+/* quick links: flat segmented command bar */
+html body[class*="lk-"] .strip .p277b,html body[class*="lk-"] .strip .p278b,html body[class*="lk-"] .strip .p289qb{align-self:center;height:34px;margin:0 0 0 -1px;padding:0 13px;border:1px solid var(--border2);border-radius:0;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.3));color:var(--muted);font:700 11px/1 var(--lk-sans);letter-spacing:.14em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 var(--lk-hi)}
+html body[class*="lk-"] header.top .strip .p277b,html body[class*="lk-"] header.top .strip .p278b,html body[class*="lk-"] header.top .strip .p289qb{border-radius:0!important;height:34px;padding:0 13px;border:1px solid var(--border2)!important;margin-left:-1px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.3))!important;color:var(--muted)}
+html body[class*="lk-"] header.top .strip .p277b{margin-left:10px;border-radius:2px 0 0 2px!important}
+html body[class*="lk-"] header.top .strip .p289qb:last-child{border-radius:0 2px 2px 0!important}
+html body[class*="lk-"] .strip .p289q{gap:0;margin-left:-1px}
+html body[class*="lk-"] .strip .p289qb:last-child{border-radius:0 2px 2px 0}
+html body[class*="lk-"] .strip .p277b:hover,html body[class*="lk-"] .strip .p278b:hover,html body[class*="lk-"] .strip .p289qb:hover{color:var(--text);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 22%,transparent),rgba(0,0,0,.2));box-shadow:inset 0 -2px 0 var(--accent)}
+html body[class*="lk-"] .strip :is(.on,.active,[aria-pressed=true]):is(.p277b,.p278b,.p289qb){color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+/* status badges, one style */
+html body[class*="lk-"] header.top :is(.tag,.pill,.gtension,.opsalert){display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:1px solid var(--border2);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.35));box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);font-size:11px;letter-spacing:.06em;text-transform:none;white-space:nowrap}
+html body[class*="lk-"] header.top .gtension{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+html body[class*="lk-"] header.top .gtension.war,html body[class*="lk-"] header.top .opsalert{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+html body[class*="lk-"] header.top .pill.a{color:var(--accent2)}
+
+/* panel header strip + emblem + fading rule */
+html body[class*="lk-"] #view :is(.p250h,.p278wh),html body[class*="lk-"] .p289mh{position:relative;display:flex;align-items:center;gap:8px;font:800 11px/1.2 var(--lk-head)!important;text-transform:uppercase;letter-spacing:var(--lk-lab)!important;color:var(--accent)!important;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.26));padding:9px 14px 9px 32px!important;border-bottom:0!important;margin:0}
+html body[class*="lk-"] #view .p278wh{padding-top:9px!important}
+html body[class*="lk-"] #view :is(.p250h,.p278wh)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 25%,transparent) 55%,transparent)}
+html body[class*="lk-"] #view :is(.p250h,.p278wh)::before{content:'';position:absolute;left:14px;top:50%;width:7px;height:7px;margin-top:-4px;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+body.lk-T #view :is(.p250h,.p278wh)::before{background:none;border:2px solid var(--tech);width:6px;height:6px;box-shadow:none}
+body.lk-R #view :is(.p250h,.p278wh)::before{background:linear-gradient(135deg,#f6dc8a,#b78a25);box-shadow:0 0 0 2px #1b0d10,0 0 0 3px var(--gold)}
+body.lk-I #view :is(.p250h,.p278wh)::before{background:var(--accent2);transform:none;width:10px;height:10px;margin-top:-5px;box-shadow:none;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+body[class*="lk-"] :is(.p278wh,.p250h) *{letter-spacing:inherit}
+
+/* double-frame panels */
+html body[class*="lk-"] :is(#view .card,#view .p250box,#view .p261bar,#view .p294c,#view .threatpanel,#view .pbt9c,.modal){position:relative;box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl),inset 0 1px 0 var(--lk-hi)}
+/* corner ornaments: T ticks, I brass plates (R keeps the gold brackets) */
+body.lk-T :is(#view .card,#view .p250box,#view .p261bar,#view .p250top)::before{content:'';position:absolute;inset:3px;pointer-events:none;z-index:1;background:linear-gradient(var(--lk-orn),var(--lk-orn)) 0 0/10px 1px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 0 0/1px 10px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 100% 0/10px 1px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 100% 0/1px 10px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 0 100%/10px 1px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 0 100%/1px 10px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 100% 100%/10px 1px no-repeat,linear-gradient(var(--lk-orn),var(--lk-orn)) 100% 100%/1px 10px no-repeat;opacity:.75}
+body.lk-I :is(#view .card,#view .p250box,#view .p261bar,#view .p250top)::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 7px 7px,#e6cf94 0 1px,#8a6d34 2px,#3a2c12 3.5px,transparent 4px),radial-gradient(circle at calc(100% - 7px) 7px,#e6cf94 0 1px,#8a6d34 2px,#3a2c12 3.5px,transparent 4px),radial-gradient(circle at 7px calc(100% - 7px),#e6cf94 0 1px,#8a6d34 2px,#3a2c12 3.5px,transparent 4px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#e6cf94 0 1px,#8a6d34 2px,#3a2c12 3.5px,transparent 4px)}
+body.lk-T #view .p250top,body.lk-I #view .p250top{position:relative}
+
+/* battle / progress bars */
+html body[class*="lk-"] :is(.bar,.pbt9bar){height:12px;border-radius:2px;background:rgba(0,0,0,.6);border:1px solid var(--border);box-shadow:inset 0 2px 3px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+html body[class*="lk-"] .bar>span,html body[class*="lk-"] .pbt9bar i{border-radius:1px;background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 52%,rgba(0,0,0,.3));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html body[class*="lk-"] .pbt9sd .pbt9bar i{background-color:var(--good)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 52%,rgba(0,0,0,.3))!important;border-radius:1px}
+html body[class*="lk-"] .pbt9sd.foe .pbt9bar i,html body[class*="lk-"] .pbt9vs>.pbt9sd:first-child .pbt9bar i{background-color:var(--bad)!important}
+html body[class*="lk-"] .pbt9vs>.pbt9sd .pbt9bar.unk i{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.13) 0 6px,transparent 6px 12px),linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 48%,rgba(0,0,0,.14) 52%,rgba(0,0,0,.3))!important}
+
+/* side menu: plates + icon tiles */
+html body[class*="lk-"] .p250n2{display:flex;align-items:center;gap:11px;padding:6px 10px 6px 8px;margin-bottom:4px;border:1px solid var(--border);border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.22));font-size:14px;overflow:hidden}
+html body[class*="lk-"] .p250n2 .ic{box-sizing:content-box;flex:0 0 auto;width:18px;height:18px;padding:6px;border:1px solid var(--border2);border-radius:3px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.2));box-shadow:inset 0 1px 0 var(--lk-hi)}
+html body[class*="lk-"] .p250n2::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--accent);opacity:0;border-radius:0 2px 2px 0}
+html body[class*="lk-"] .p250n2.on{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,var(--panel2)),color-mix(in srgb,var(--accent) 6%,var(--panel)));border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:inset 0 0 0 1px var(--lk-fl)}
+html body[class*="lk-"] .p250n2.on::before{opacity:1}
+html body[class*="lk-"] .p250n2.on .ic{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,rgba(0,0,0,.4))}
+html body[class*="lk-"] .p250n2:hover .ic{border-color:var(--accent)}
+/* MORE groups */
+html body[class*="lk-"] .p289mh{margin:12px 0 2px;padding:6px 8px 6px 4px!important;background:none;border-bottom:1px solid var(--border2)!important;font-size:10.5px!important;color:var(--accent)!important}
+html body[class*="lk-"] .p289mh::before,html body[class*="lk-"] .p289mh::after{content:none}
+html body[class*="lk-"] .p289mh .ic{width:14px;height:14px}
+html body[class*="lk-"] .p250more>a{display:flex;align-items:center;padding:7px 10px 7px 14px;margin:1px 0;border:1px solid transparent;border-left:2px solid transparent;border-radius:2px;font-size:13.5px;color:var(--muted);text-decoration:none;cursor:pointer}
+html body[class*="lk-"] .p250more>a::after{content:'\203A';margin-left:auto;font-size:16px;line-height:1;opacity:.45}
+html body[class*="lk-"] .p250more>a:hover{color:var(--text);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent);border-left-color:var(--accent)}
+html body[class*="lk-"] .p250more>a:hover::after{opacity:1;color:var(--accent)}
+html body[class*="lk-"] .p250more>a.on,html body[class*="lk-"] .p250more>a.p314on{color:var(--text);border-left-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 24%,transparent),transparent)}
+
+/* extra header art (gradient fallback when the file is missing) */
+body.lk-T:has(#view[data-v=p250l]) #view .p250top,body.lk-T:has(#view[data-v=p250b]) #view .p250top,body.lk-T:has(#view[data-v=p250k]) #view .p250top,body.lk-T:has(#view[data-v=p250c]) #view .p250top,body.lk-T:has(#view[data-v=p250s]) #view .p250top,body.lk-T:has(#view[data-v=p250d]) #view .p250top,body.lk-T:has(#view[data-v=diplomacy]) #view .p250top,body.lk-T:has(#view[data-v=staff]) #view .p250top,body.lk-T:has(#view[data-v=codex]) #view .p250top,body.lk-T:has(#view[data-v=market]) #view .p250top{background-size:cover,cover;background-position:center;background-repeat:no-repeat}
+body.lk-T:has(#view[data-v=p250l]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-lands.jpg)}
+body.lk-T:has(#view[data-v=p250b]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-build.jpg)}
+body.lk-T:has(#view[data-v=p250k]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-rankings.jpg)}
+body.lk-T:has(#view[data-v=p250c]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-messages.jpg)}
+body.lk-T:has(#view[data-v=p250s]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-scouting.jpg)}
+body.lk-T:has(#view[data-v=p250d]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-diplomacy.jpg)}
+body.lk-T:has(#view[data-v=diplomacy]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-diplomacy.jpg)}
+body.lk-T:has(#view[data-v=rankings]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-rankings.jpg)}
+body.lk-T:has(#view[data-v=mail]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-messages.jpg)}
+body.lk-T:has(#view[data-v=production]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-build.jpg)}
+body.lk-T:has(#view[data-v=market]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-economy.jpg)}
+body.lk-T:has(#view[data-v=p250m]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-economy.jpg)}
+body.lk-T:has(#view[data-v=staff]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-army.jpg)}
+body.lk-T:has(#view[data-v=military]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-army.jpg)}
+body.lk-T:has(#view[data-v=codex]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-research.jpg)}
+body.lk-T:has(#view[data-v=research]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-research.jpg)}
+body.lk-T:has(#side a[data-id=p250s].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-scouting.jpg)}
+body.lk-T:has(#side a[data-id=p250c].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/play/kop-messages.jpg)}
+body.lk-R:has(#view[data-v=p250l]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-lands.jpg)}
+body.lk-R:has(#view[data-v=p250b]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-build.jpg)}
+body.lk-R:has(#view[data-v=p250k]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-rankings.jpg)}
+body.lk-R:has(#view[data-v=p250c]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-messages.jpg)}
+body.lk-R:has(#view[data-v=p250s]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-scouting.jpg)}
+body.lk-R:has(#view[data-v=p250d]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-diplomacy.jpg)}
+body.lk-R:has(#view[data-v=diplomacy]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-diplomacy.jpg)}
+body.lk-R:has(#view[data-v=rankings]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-rankings.jpg)}
+body.lk-R:has(#view[data-v=mail]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-messages.jpg)}
+body.lk-R:has(#view[data-v=production]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-build.jpg)}
+body.lk-R:has(#view[data-v=market]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-economy.jpg)}
+body.lk-R:has(#view[data-v=p250m]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-economy.jpg)}
+body.lk-R:has(#view[data-v=staff]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-army.jpg)}
+body.lk-R:has(#view[data-v=military]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-army.jpg)}
+body.lk-R:has(#view[data-v=codex]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-research.jpg)}
+body.lk-R:has(#view[data-v=research]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-research.jpg)}
+body.lk-R:has(#side a[data-id=p250s].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-scouting.jpg)}
+body.lk-R:has(#side a[data-id=p250c].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/romaterra/kop-messages.jpg)}
+body.lk-I:has(#view[data-v=p250l]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-lands.jpg)}
+body.lk-I:has(#view[data-v=p250b]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-build.jpg)}
+body.lk-I:has(#view[data-v=p250k]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-rankings.jpg)}
+body.lk-I:has(#view[data-v=p250c]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-messages.jpg)}
+body.lk-I:has(#view[data-v=p250s]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-scouting.jpg)}
+body.lk-I:has(#view[data-v=p250d]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-diplomacy.jpg)}
+body.lk-I:has(#view[data-v=diplomacy]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-diplomacy.jpg)}
+body.lk-I:has(#view[data-v=rankings]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-rankings.jpg)}
+body.lk-I:has(#view[data-v=mail]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-messages.jpg)}
+body.lk-I:has(#view[data-v=production]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-build.jpg)}
+body.lk-I:has(#view[data-v=market]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-economy.jpg)}
+body.lk-I:has(#view[data-v=p250m]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-economy.jpg)}
+body.lk-I:has(#view[data-v=staff]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-army.jpg)}
+body.lk-I:has(#view[data-v=military]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-army.jpg)}
+body.lk-I:has(#view[data-v=codex]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-research.jpg)}
+body.lk-I:has(#view[data-v=research]) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-research.jpg)}
+body.lk-I:has(#side a[data-id=p250s].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-scouting.jpg)}
+body.lk-I:has(#side a[data-id=p250c].p314on) #view .p250top{background-image:linear-gradient(90deg,var(--lk-ov1) 0%,var(--lk-ov2) 42%,var(--lk-ov3) 100%),url(img/ironfront/kop-messages.jpg)}
+
+/* palette: candles, siege banner, hard-coded greens/reds */
+body[class*="lk-"] svg rect[fill="var(--good)"]{fill:color-mix(in srgb,var(--good) 70%,#000);stroke:color-mix(in srgb,var(--good) 70%,#fff);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-opacity:.8}
+body[class*="lk-"] svg rect[fill="var(--bad)"]{fill:color-mix(in srgb,var(--bad) 70%,#000);stroke:color-mix(in srgb,var(--bad) 70%,#fff);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-opacity:.8}
+body[class*="lk-"] svg line[stroke="var(--good)"]{stroke:color-mix(in srgb,var(--good) 85%,#000)}
+body[class*="lk-"] svg line[stroke="var(--bad)"]{stroke:color-mix(in srgb,var(--bad) 85%,#000)}
+body[class*="lk-"] #view :is([style*="color:#f0625f" i],[style*="color:#ef4444" i],[style*="color:#f87171" i]){color:var(--bad)!important}
+body[class*="lk-"] #view :is([style*="color:#37d9a9" i],[style*="color:#22c55e" i],[style*="color:#4ade80" i]){color:var(--good)!important}
+body[class*="lk-"] [stroke="#f0625f"]{stroke:var(--bad)}body[class*="lk-"] [fill="#37d9a9"]{fill:var(--good)}
+body[class*="lk-"] .strip .res>div>span,body[class*="lk-"] .res .bar>span{background:var(--lk-bar)}
+html body[class*="lk-"] #view :is(.card,.p250box,.p261bar,.threatpanel,div)[class*="besieg"],html body[class*="lk-"] #view :is(.card,.p250box,.p261bar,.threatpanel).bad,html body[class*="lk-"] #view .card.danger{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 22%,#120709),#120a0c 70%)!important;border-color:color-mix(in srgb,var(--bad) 60%,#000)!important;border-left:3px solid var(--bad)!important;color:#ecd2cb}
+/* game feedback overlay (SENT): hide our label text so the game's own pseudo text reads alone */
+html body[class*="lk-"] .btn.btn.btn.btn.btn.btn.btn.btn.btn.btn.p314done,html body[class*="lk-"] button.p314done{color:transparent!important;text-shadow:none!important}
+/* top bar never wraps: nation name compact + ellipsis; Stock/Advisor square */
+html body[class*="lk-"] header.top .nation,html body[class*="lk-"] #topNation{font-family:'Archivo',system-ui,sans-serif!important;letter-spacing:.04em!important;font-size:14px;font-weight:700;min-width:0;max-width:19vw;flex:0 1 auto}
+html body[class*="lk-"] header.top .nation>span:nth-child(2){min-width:0;max-width:11vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body[class*="lk-"] header.top .strip :is(.p277b,.p278b,.p289qb),html body[class*="lk-"] .strip .p277b.p277b,html body[class*="lk-"] .strip .p278b.p278b{border-radius:0!important}
+
+/* ===== Alliance HQ: tug-of-war bars, stat tiles, member plates, heraldic tags ===== */
+html body[class*="lk-"] #view .p309bt{height:22px;border-radius:2px;background:rgba(0,0,0,.6);border:1px solid var(--border2);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.05),0 0 0 1px var(--lk-fr);overflow:hidden}
+html body[class*="lk-"] #view .p309bt i{opacity:1;background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 48%,rgba(0,0,0,.16) 52%,rgba(0,0,0,.34))}
+html body[class*="lk-"] #view .p309bt i.us{background-color:color-mix(in srgb,var(--accent) 62%,#0a0f14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset -2px 0 0 rgba(0,0,0,.65),1px 0 0 rgba(255,255,255,.22);position:relative;z-index:1}
+html body[class*="lk-"] #view .p309bt i.them{background-color:color-mix(in srgb,var(--bad) 66%,#0a0608);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+html body[class*="lk-"] #view .p309bt b{font-family:var(--lk-mono);font-variant-numeric:tabular-nums;font-size:12px;z-index:2;color:#f4efe2;text-shadow:0 1px 0 rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6)}
+html body[class*="lk-"] #view .p309bl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+html body[class*="lk-"] #view .p309x{font-family:var(--lk-sans);letter-spacing:.2em;color:var(--bad)}
+html body[class*="lk-"] #view .p309d b.good{color:var(--good)}html body[class*="lk-"] #view .p309d b.bad{color:var(--bad)}
+/* heraldic tag plates */
+html body[class*="lk-"] #view .p309side{display:inline-flex;align-items:center;padding:4px 12px 4px 8px;border:1px solid var(--border2);border-top-color:var(--lk-edge);border-radius:2px 2px 10px 10px/2px 2px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.4));box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl),inset 0 -2px 0 color-mix(in srgb,var(--accent) 40%,transparent);font-family:var(--lk-head);letter-spacing:.06em}
+/* top stat tiles */
+html body[class*="lk-"] #view .p291s{position:relative;border:1px solid var(--border2);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3)),var(--panel);box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl),inset 0 1px 0 var(--lk-hi)}
+html body[class*="lk-"] #view .p291s b{font-family:var(--lk-mono);font-variant-numeric:tabular-nums}
+html body[class*="lk-"] #view .p291s span{font-size:9.5px;letter-spacing:.16em;font-weight:700}
+html body[class*="lk-"] #view .p291nm{font-family:var(--lk-head);text-transform:uppercase;letter-spacing:var(--lk-hls);font-size:20px}
+/* member plates */
+html body[class*="lk-"] #view .p309t{border:1px solid var(--border2);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.3)),var(--panel);box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl),inset 0 1px 0 var(--lk-hi)}
+html body[class*="lk-"] #view .p309t.good{border-color:var(--border2);border-left:3px solid var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--panel)}
+html body[class*="lk-"] #view .p309t.bad{border-color:color-mix(in srgb,var(--bad) 55%,#000);border-left:3px solid var(--bad)}
+html body[class*="lk-"] #view .p309t.warn{border-color:var(--border2);border-left:3px solid var(--warn)}
+@media (max-width:880px){html body[class*="lk-"] header.top .nation,html body[class*="lk-"] #topNation{max-width:none;flex:1 1 auto}html body[class*="lk-"] header.top .nation>span:nth-child(2){max-width:46vw}}
 </style>
 <script>(function(){try{var t=(document.title||'').toLowerCase(),c=/romaterra/.test(t)?'lk-R':/ironfront/.test(t)?'lk-I':'lk-T';document.body.classList.add(c);}catch(e){}})();</script>
 
@@ -35410,7 +35607,8 @@ cmdStation=function(c,rid,com){
   try{
     if(c&&c.isAI!==false){
       var r=_rgId(rid),o=r&&r.owner!=null?G.countries[r.owner]:null;
-      if(r&&o&&o.id!==c.id&&o.clan!=null&&o.clan===c.clan){
+      var _nx=false;try{_nx=typeof finaleTargets==='function'&&r&&finaleTargets().some(function(t){return t&&t.id===r.id;});}catch(e){}
+      if(r&&o&&!_nx&&o.id!==c.id&&o.clan!=null&&o.clan===c.clan){
         var cnt=0;
         G.countries.forEach(function(x){if(!x||x.retired||x.clan!==o.clan||x.id===o.id)return;(x.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&(f.intent==='garrison'||f.intent==='reinforce'||f.status==='garrison')&&(f.status==='outbound'||f.status==='garrison'))cnt++;});});
         if(cnt>=GUARD_MAX)return err('Enough allied armies are already guarding that land');
@@ -35425,6 +35623,295 @@ cmdStation=function(c,rid,com){
 var st=document.createElement('style');st.textContent='.p315ds{padding:6px 14px}html body .p309dbox .p250b .btn.p250btn[data-p309d]:not([data-p309d="all"]){--btn:transparent;--btnfg:var(--text);background:transparent!important;background-image:none!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--border2)!important}';document.head.appendChild(st);
 }catch(e){}})();
 </script>
+
+<script>/* 26.3 alliance defence, round 2: the Defence table says why its allied rows differ from the top bar count. (The other fixes of this round are in the shared bases: ACS rows use the same estimate as the header and can be scanned, the header uses the table's rule, the allied-troops box shows whenever the Defence tab shows, the landmark line sits in the target header.) */
+(function(){try{
+function note(){try{
+  var v=document.getElementById('view');if(!v||typeof G==='undefined'||typeof myAlliedInbound!=='function')return;
+  var box=v.querySelector('.p250box.p280');if(!box)return;
+  var old=box.querySelector('.p326cnt');
+  if(box.style.display==='none'){if(old)old.remove();return;}
+  var me=G.countries[G.you];var n=(myAlliedInbound(me)||{}).n||0;var k=0;
+  box.querySelectorAll('.p280t').forEach(function(t){var h=t.querySelector('.p280h .muted');if(!h||!/your land/.test(h.textContent))return;
+    t.querySelectorAll('.p280r.green').forEach(function(r){var s=r.children;if(s.length>1&&!/^land$/.test((s[1].textContent||'').trim())&&(+s[0].textContent||0)>0)k++;});});
+  if(!n||n===k){if(old)old.remove();return;}
+  var tx='The top bar counts all '+n+' allied armies on the way to your lands. This table only lists the '+k+' heading for lands that are under attack. The others are in the box "Allied troops on your land".';
+  if(!old){old=document.createElement('div');old.className='p250s p326cnt muted';old.style.cssText='padding:6px 14px';box.appendChild(old);}
+  if(old.textContent!==tx)old.textContent=tx;
+}catch(e){}}
+function join(){try{if(window.__p316&&window.__p316.add){window.__p316.add(note,'p326cnt');note();return true;}}catch(e){}return false;}
+if(!join()){try{document.addEventListener('DOMContentLoaded',join);}catch(e){}}
+}catch(e){}})();
+/* 26.3: 'Ask alliance to scout' on a joint-attack target whose defence is unknown. One computer ally with spare command points and influence runs the normal scout (its own costs); like any ally scout the report is shared through the alliance (teamIntel), nothing else is given. */
+(function(){try{
+var SC=typeof SCOUT_COST!=='undefined'?SCOUT_COST:200;
+function cmdAskScout(c,rid){
+  var cl=clanOf(c);if(!cl)return err('Join an alliance to ask for a scout');
+  var r=_rgId(rid);if(!r)return err('Region not found');
+  if(r.owner===c.id)return err('That is your own land');
+  if(typeof rateOk==='function'&&!rateOk(c,'askscout',3,3))return err('You just asked your allies to scout, give them a moment.');
+  var mates=clanMembers(cl).filter(function(m){return m&&m.id!==c.id&&m.id!==r.owner&&m.isAI!==false&&!m.retired&&(m.res&&m.res.influence>=SC)&&m.cp>=2;}).sort(function(a,b){return reconLevel(b)-reconLevel(a);});
+  try{clanPost(cl,c.id,'🔍 SCOUT REQUEST: please scout '+r.name+' ('+r.coord+') before our joint attack lands.','war');}catch(e){}
+  if(!mates.length)return err('No computer ally has spare scouting right now. The request is in the alliance chat for your members.');
+  var m=mates[0],res=cmdScoutRegion(m,rid);
+  if(!res||!res.ok)return err((res&&res.error)||'The scout failed');
+  var it=m._regionIntel&&m._regionIntel[rid];
+  try{sitrep(c,'intel','🔭 '+leaderName(m)+' ['+(m.tag||cl.tag||'ally')+'] '+((it&&!it.miss)?'scouted '+r.name+' for the alliance: the report is shared.':'tried to scout '+r.name+' but its radar held. Try again.'),{coord:r.coord,go:'p250al'});}catch(e){}
+  return ok({by:m.id,miss:!!(it&&it.miss)});}
+window.cmdAskScout=cmdAskScout;
+function addBtn(){try{
+  var me=G.countries[G.you];if(!me||me.clan==null)return;
+  document.querySelectorAll('#view .av11sh').forEach(function(sh){var b=sh.querySelector('.av11b');if(!b||b.querySelector('.p326ask'))return;
+    var sc=b.querySelector('[data-av11s^="scout|"]');if(!sc||/again/i.test(sc.textContent))return;
+    var rid=+sh.getAttribute('data-rid');if(!rid)return;
+    var n=document.createElement('button');n.type='button';n.className='btn sm ghost p250btn p326ask';n.setAttribute('data-p326ask',rid);n.title='A computer ally with spare scouting scouts it for the alliance (it pays the cost)';n.textContent='Ask alliance to scout';
+    sc.insertAdjacentElement('afterend',n);});
+}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-p326ask]');if(!b)return;e.preventDefault();e.stopPropagation();
+  try{var c=G.countries[G.you];var r=cmdAskScout(c,+b.getAttribute('data-p326ask'));toast(r&&r.ok?(r.data&&r.data.miss?'Their radar held. Try again later.':'An ally scouted it. The report is shared.'):((r&&r.error)||'Not possible right now.'),r&&r.ok?'good':'warn');try{save();}catch(x){}try{go(view);}catch(x){}}catch(x){try{toast('Not possible right now.','warn');}catch(_){}}},true);
+function join2(){try{if(window.__p316&&window.__p316.add){window.__p316.add(addBtn,'p326ask');addBtn();return true;}}catch(e){}return false;}
+if(!join2()){try{document.addEventListener('DOMContentLoaded',join2);}catch(e){}}
+}catch(e){}})();
+</script>
+
+<style id="k7css">
+/* 26.3 K: world map polish. CSS for skins/routes/legend pill; script below post-processes after each map draw. */
+/* ---- 4. legend / mode line: compact pill, text on hover/tap ---- */
+#view .wmap .p310mode{font-size:0!important;line-height:1.2;padding:5px 11px!important;border-radius:999px!important;text-align:left!important;cursor:pointer;white-space:normal;transition:none}
+#view .wmap .p310mode>b:first-child{font-size:12px;letter-spacing:.02em}
+#view .wmap .p310mode>b:first-child::after{content:"  i";font-size:10px;opacity:.6;margin-left:2px;border:1px solid currentColor;border-radius:50%;padding:0 4px}
+#view .wmap .p310mode>b:not(:first-child),#view .wmap .p310mode .btn{font-size:11px}
+#view .wmap .p310mode:hover,#view .wmap .p310mode.k7open{font-size:12px!important;border-radius:12px!important;z-index:9}
+@media(min-width:761px){#view .wmap .p310mode{left:64px!important;top:8px!important;transform:none!important;max-width:min(330px,calc(100% - 330px))!important}
+ #view .wmap.sheet-on .p310mode{left:64px!important;max-width:min(330px,calc(100% - 390px))!important}}
+@media(max-width:760px){#view .wmap .p310mode{right:auto!important;max-width:calc(100% - 120px)!important}}
+/* ---- 3. routes by importance ---- */
+#wmfleets path.wm-fl.wm-ally{stroke-width:1px;opacity:.24;stroke-dasharray:2 5;animation:none}
+#wmfleets path.wm-fl.wm-acs{stroke-width:1.4px;opacity:.5}
+#wmfleets path.wm-fl.wm-own{stroke-width:2px}
+#wmfleets path.wm-fl.wm-inc{stroke-width:3.6px;opacity:1;stroke-dasharray:14 4;stroke:#ff4a44;paint-order:stroke}
+#wmfleets path.wm-fl.wm-inc,#wmfleets path.wm-fl.wm-inc~*{}
+#wmfleets .k7dim{opacity:.22}
+#wmfleets .k7inc{opacity:1}
+#wmfleets rect{fill-opacity:.94}
+#wmfleets text.p221eta,#wmfleets .wm-fl~g text{paint-order:stroke;stroke:#050d17;stroke-width:3px;stroke-linejoin:round}
+/* ---- 2. labels above everything, heavy halo ---- */
+#k7top text{paint-order:stroke;stroke-linejoin:round}
+#k7top .k7n{font-size:12px;font-weight:700;fill:#eef5ff;stroke:#050d17;stroke-width:4.2px}
+/* ---- 1. nodes ---- */
+#wmnodes .k7core{stroke-width:1.6}
+#wmnodes .k7mine>.k7core{stroke:#fff3c4;stroke-width:2.2}
+/* ---- 5. skins ---- */
+body.lk-T #wsvg #wmlandfill stop:nth-child(1){stop-color:#1b5f93}
+body.lk-T #wsvg path[filter="url(#wmcoast)"]{fill:#33b4ff;fill-opacity:.42}
+body.lk-T #wsvg #wmgrid path{stroke:#2a7fb0;stroke-opacity:.4}
+body.lk-T #wsvg path[fill="url(#wmlandfill)"]{stroke:#c4ecff;stroke-width:1.25px}
+/* parchment */
+body.lk-R #wsvg #wmocean stop:nth-child(1){stop-color:#1d3b3b}
+body.lk-R #wsvg #wmocean stop:nth-child(2){stop-color:#12292b}
+body.lk-R #wsvg #wmocean stop:nth-child(3){stop-color:#0a181a}
+body.lk-R #wsvg #wmvig stop:nth-child(2){stop-color:#1a0f05;stop-opacity:.4}
+body.lk-R #wsvg #wmlandfill stop:nth-child(1){stop-color:#dcc08a}
+body.lk-R #wsvg #wmlandfill stop:nth-child(2){stop-color:#c9a86e}
+body.lk-R #wsvg #wmlandfill stop:nth-child(3){stop-color:#d8bb82}
+body.lk-R #wsvg path[filter="url(#wmcoast)"]{fill:#b98b45;fill-opacity:.45}
+body.lk-R #wsvg path[fill="url(#wmlandfill)"]{stroke:#3d2410;stroke-width:1.5px}
+body.lk-R #wsvg #wmgrid path{stroke:#c9a86e;stroke-opacity:.16}
+body.lk-R #wsvg .wm-hex{stroke-opacity:.8}
+body.lk-R #k7top .k7n{fill:#fbefd0;stroke:#1c1006}
+body.lk-R .wmap .p310mode,body.lk-R .wmap .p310key>button{background:rgba(30,18,8,.94);border-color:#a8832f;color:#f0dfb4}
+body.lk-R #wmmini path{fill:#c9a86e;stroke:#3d2410}
+/* staff map */
+body.lk-I #wsvg #wmocean stop:nth-child(1){stop-color:#6d7c76}
+body.lk-I #wsvg #wmocean stop:nth-child(2){stop-color:#59675f}
+body.lk-I #wsvg #wmocean stop:nth-child(3){stop-color:#47524b}
+body.lk-I #wsvg #wmvig stop:nth-child(2){stop-color:#1c2118;stop-opacity:.35}
+body.lk-I #wsvg #wmlandfill stop:nth-child(1){stop-color:#9fa069}
+body.lk-I #wsvg #wmlandfill stop:nth-child(2){stop-color:#8a8d58}
+body.lk-I #wsvg #wmlandfill stop:nth-child(3){stop-color:#a6a770}
+body.lk-I #wsvg path[filter="url(#wmcoast)"]{fill:#3a4128;fill-opacity:.3}
+body.lk-I #wsvg path[fill="url(#wmlandfill)"]{stroke:#262b1a;stroke-width:.8px}
+body.lk-I #wsvg #wmgrid path{stroke:#2b352d;stroke-opacity:.45}
+body.lk-I #wsvg .wm-hex{stroke-opacity:.75}
+body.lk-I #k7top .k7n{fill:#f1f2dc;stroke:#1b2014}
+body.lk-I #wmmini path{fill:#8a8d58;stroke:#262b1a}
+</style>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',SELF='#e3b341',ALLY='#4f8cff',FOE='#f0625f',O1='#9a7bd6',O2='#2fb3a3',OPEN='#3b5a85';
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function skinLine(){var b=document.body.classList;return b.contains('lk-R')?'R':b.contains('lk-I')?'I':'T';}
+function compose(c){/* one pass over regions: per cluster counts by relation */
+  var host;try{host=hostileSet(c.id);}catch(e){host=new Set();}
+  var rel=new Map(),by=new Map(),clr=function(o){var v=rel.get(o);if(v!==undefined)return v;var oc=G.countries[o];
+    v=!oc||oc.retired?'x':o===c.id?'m':(c.clan!=null&&oc.clan===c.clan)?'a':host.has(o)?'f':(o%2?'p':'t');rel.set(o,v);return v;};
+  G.regions.forEach(function(r){var a=by.get(r.cluster);if(!a){a={m:0,a:0,f:0,p:0,t:0,o:0,n:0};by.set(r.cluster,a);}a.n++;
+    if(r.owner==null){a.o++;return;}var k=clr(r.owner);if(k==='x')a.o++;else a[k]++;});
+  return by;}
+var COL={m:SELF,a:ALLY,f:FOE,p:O1,t:O2,o:OPEN};
+function run(){try{
+  var box=document.getElementById('wmap');if(!box)return;var svg=box.querySelector('#wsvg');if(!svg)return;
+  var cam=svg.querySelector('#wmcam'),nodes=svg.querySelector('#wmnodes');if(!cam||!nodes||nodes.dataset.k7)return;nodes.dataset.k7='1';
+  var c=G.countries[G.you];if(!c||typeof WM==='undefined'||!WM.cam)return;
+  var far=WM.cam.k<WM.HEXK,mode=(typeof mapView!=='undefined'&&mapView.mode)||'political';
+  var top=el('g',{id:'k7top','pointer-events':'none'});
+  var nx=null;try{nx=nexus();}catch(e){}
+  /* routes by importance: dim non-player routes, bring attacks on you to the front */
+  var fl=svg.querySelector('#wmfleets'),arrows=svg.querySelectorAll('#p310ov > g > path[d^="M-8-5.5"]');
+  if(fl){var paths=fl.querySelectorAll('path.wm-fl'),front=[];
+    paths.forEach(function(p,i){var ally=p.classList.contains('wm-ally'),inc=p.classList.contains('wm-inc'),dot=p.nextElementSibling;
+      if(ally){if(dot&&dot.tagName==='circle')dot.setAttribute('fill-opacity','.25');var ar=arrows[i];if(ar&&i<=60)ar.parentNode.setAttribute('opacity','.25');}
+      if(inc){front.push(p);if(dot&&dot.tagName==='circle'){front.push(dot);var l=dot.nextElementSibling;if(l&&l.tagName==='g'&&l.querySelector('rect'))front.push(l);}
+        var ar2=arrows[i];if(ar2&&ar2.parentNode.parentNode)ar2.parentNode.parentNode.appendChild(ar2.parentNode);}});
+    front.forEach(function(e){fl.appendChild(e);});}
+  /* nodes */
+  if(far){var comp=mode==='political'?compose(c):null;
+    nodes.querySelectorAll(':scope > g[data-blob]').forEach(function(g){
+      var ids=g.getAttribute('data-blob').split(',').map(Number),tf=g.getAttribute('transform')||'',txt=g.querySelector('text[y="26"]');
+      var core=g.querySelector('circle[stroke="#0a1420"]'),hit=g.querySelector('circle[r="26"]');
+      var multi=ids.length>1,R=multi?19:15,tot={m:0,a:0,f:0,p:0,t:0,o:0,n:0};
+      if(core)core.setAttribute('class','k7core');
+      if(comp){ids.forEach(function(i){var a=comp.get(i);if(a)for(var k in tot)tot[k]+=a[k];});
+        var mine=tot.m>0,Cc=2*Math.PI*R,off=0,ring='';
+        if(tot.n){['m','a','f','p','t','o'].forEach(function(k){if(!tot[k])return;var len=tot[k]/tot.n*Cc;
+          ring+='<circle r="'+R+'" fill="none" stroke="'+COL[k]+'" stroke-width="'+(k==='o'?3:5.5)+'"'+(k==='o'?' stroke-opacity=".75"':'')+' stroke-dasharray="'+Math.max(0,len-(tot.n&&len<Cc?1.2:0)).toFixed(2)+' '+(Cc-len+(len<Cc?1.2:0)).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90)"/>';off+=len;});}
+        var h='<circle r="'+(R+3.5)+'" fill="#050d17" fill-opacity=".72"/>'+ring;
+        if(mine&&!multi)h='<circle r="34" fill="'+SELF+'" fill-opacity=".10"/><circle r="27" fill="'+SELF+'" fill-opacity=".16"/>'+h;
+        if(nx&&ids.indexOf(nx.cluster)>=0)h='<path d="M0-30L30 0 0 30-30 0Z" fill="#ffd34d" fill-opacity=".14" stroke="#ffd34d" stroke-width="1.8"/>'+h;
+        var wrap=el('g',{'pointer-events':'none'});wrap.innerHTML=h;var first=hit?hit.nextSibling:g.firstChild;g.insertBefore(wrap,first);
+        if(core&&!multi&&core.getAttribute('fill')==='#3c6e96'){var d=Math.max(tot.p,tot.t,tot.o);core.setAttribute('fill',d===tot.o?'#16263c':tot.p>=tot.t?O1:O2);}
+        if(mine){g.classList.add('k7mine');if(!multi&&core)core.setAttribute('r','12.5');}
+        if(mine&&!multi)g.setAttribute('transform',tf+' scale(1.25)');}
+      if(txt){var lg=el('g',{transform:tf});txt.removeAttribute('stroke');txt.removeAttribute('stroke-width');txt.removeAttribute('fill');txt.setAttribute('class','k7n');lg.appendChild(txt);top.appendChild(lg);}});}
+  else{nodes.querySelectorAll('text').forEach(function(t){});}
+  cam.appendChild(top);
+  /* badges beside the node/label instead of on top of it */
+  if(fl&&far){var L=[].map.call(top.querySelectorAll('text'),function(t){return t.getBoundingClientRect();}),placed=[];
+    var hit=function(r){return L.concat(placed).some(function(q){return r.left<q.right+2&&r.right>q.left-2&&r.top<q.bottom+4&&r.bottom>q.top-3;});};
+    var OFS=[[0,0],[0,-18],[0,18],[44,-4],[-44,-4],[44,-22],[-44,-22],[0,-36],[0,36],[70,-12],[-70,-12]];
+    var items=[];fl.querySelectorAll('rect').forEach(function(rc){var tx=rc.nextElementSibling;if(tx&&tx.tagName==='text')items.push([rc,tx]);});
+    fl.querySelectorAll('text.p221eta').forEach(function(tx){items.push([tx,tx]);});
+    items.forEach(function(it){var rc=it[0],tx=it[1],g=rc.parentNode;if(g.style&&g.style.display==='none')return;if(g.parentNode&&g.parentNode.style&&g.parentNode.style.display==='none')return;
+      var base=rc.getBoundingClientRect();if(!(base.width>0))return;var done=0;
+      for(var i=0;i<OFS.length&&!done;i++){var o=OFS[i],r={left:base.left+o[0],right:base.right+o[0],top:base.top+o[1],bottom:base.bottom+o[1]};
+        if(!hit(r)){if(i){var s='translate('+o[0]+' '+o[1]+')';rc.setAttribute('transform',s);if(tx!==rc)tx.setAttribute('transform',s);}placed.push(r);done=1;}}
+      if(!done)placed.push(base);});}
+  }catch(e){window.__k7err=e;}}
+(window.__wmAfter=window.__wmAfter||[]).push(run);
+/* mode pill: tap to open/close the explanation (phones have no hover) */
+document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('.p310mode');var all=document.querySelectorAll('.p310mode.k7open');
+  all.forEach(function(x){if(x!==p)x.classList.remove('k7open');});if(p&&!e.target.closest('.btn'))p.classList.toggle('k7open');},true);
+})();
+</script>
+
+<script>/* z8: who gets the land after a joint attack. Default = largest share (attack power); leader may choose (op.beneficiary); computer leaders pick the member next to the target. Only the owner after capture changes. */
+(function(){
+ function C(i){try{return G.countries[i];}catch(e){return null;}}
+ function pw(o,u){try{return Math.max(0,power(o,'atk',u||{}));}catch(e){var n=0;for(var k in (u||{}))n+=u[k]||0;return n;}}
+ function parts(x){var a=x.fleets||x.members||[];return a.map(function(p){return {owner:p.owner,units:p.units||p.comp||{},travel:p.travel||2,share:p.share};});}
+ function pick(op,pl,leaderId,tgt){
+  var by={},tr={};pl.forEach(function(p){var o=C(p.owner);if(!o||o.retired)return;by[p.owner]=(by[p.owner]||0)+pw(o,p.units)+1e-6*(p.share||0);tr[p.owner]=Math.min(tr[p.owner]==null?99:tr[p.owner],p.travel);});
+  var ids=Object.keys(by).map(Number);if(!ids.length)return {id:leaderId,why:'largest share'};
+  function largest(){var b=null;ids.forEach(function(i){if(b==null||by[i]>by[b]+1e-9||(Math.abs(by[i]-by[b])<=1e-9&&i===leaderId))b=i;});return b;}
+  var L=C(leaderId);
+  if(op.beneficiary!=null&&by[op.beneficiary]!=null)return {id:op.beneficiary,why:op.beneficiary===leaderId?'leader keeps it':'chosen by the leader'};
+  if(L&&L.isAI!==false&&ids.length>1&&tgt){
+   var adj=ids.filter(function(i){try{return regionsOf(C(i)).some(function(x){return x.cluster===tgt.cluster;});}catch(e){return false;}});
+   if(adj.length){adj.sort(function(a,b){return (tr[a]-tr[b])||(by[b]-by[a]);});return {id:adj[0],why:'next to the target'};}
+   var sm=ids.slice().sort(function(a,b){var la=0,lb=0;try{la=regionsOf(C(a)).length;lb=regionsOf(C(b)).length;}catch(e){}return (la-lb)||(by[b]-by[a]);});
+   return {id:sm[0],why:'smallest realm'};}
+  return {id:largest(),why:'largest share'};}
+ window.z8Pick=function(op,members){try{return pick(op,parts({members:members}),op.leader,_rgId(op.target));}catch(e){return {id:null,why:''};}};
+ window.z8OpPick=function(op){try{return pick(op,parts(op),op.leader,_rgId(op.target));}catch(e){return null;}};
+ function willCapture(b,f,r,defC,R,retreated){
+  if(retreated||!R||!(R.ratio>=1.25)||f._captor===false||fleetSize(f.units)<1)return false;
+  if(typeof moraleOf==='function'&&!(moraleOf(b)>.3))return false;
+  if(f._p18raid)return false;
+  if(defC){var sh=(f._defShieldedAtLanding!=null)?f._defShieldedAtLanding:(typeof shieldActive==='function'&&shieldActive(defC));
+   if(sh&&!r.nexus)return false;if(typeof newbieProtected==='function'&&newbieProtected(defC))return false;if((defC._adminProtect||0)>G.tick)return false;
+   if(regionsOf(defC).length<=1&&((defC._capShieldUntil||0)>G.tick||!defC._capShieldUsed))return false;}
+  return true;}
+ function install(){
+  if(typeof finalizeBattle!=='function'||finalizeBattle.__z8)return;var _f=finalizeBattle;
+  var w=function(c,f,r,defC,R,retreated){var cc=c,sw=null,b0=null;
+   try{if(f&&f.acs&&f.acsBen!=null&&c&&f.acsBen!==c.id){var b=C(f.acsBen);if(b&&!b.retired&&willCapture(b,f,r,defC,R,retreated)){cc=b;sw=b;}}b0=G.battles&&G.battles[0];}catch(e){}
+   var out=_f.call(this,cc,f,r,defC,R,retreated);
+   if(sw){try{var why=f.acsWhy||'largest share';var txt='Joint attack: the land went to '+sw.name+' ('+why+'), not to the leader '+c.name+'.';
+     var bt=G.battles&&G.battles[0];if(bt&&bt!==b0){bt.landsTo=sw.name;bt.landsWhy=why;bt.why=(bt.why?bt.why+' ':'')+txt;}
+     (f.members||[]).forEach(function(m){var o=C(m.owner);if(o&&o.isAI===false&&o.id!==sw.id){try{sitrep(o,'battle','🤝 '+r.name+' taken. '+txt,{coord:r.coord,sev:0,go:'reports'});}catch(e){}}});
+     if(sw.isAI!==false||true){try{chronicle('🤝 '+sw.name+' received '+r.name+' from the joint attack ('+why+').','war');}catch(e){}}}catch(e){}}
+   return out;};w.__z8=1;for(var p in _f)try{w[p]=_f[p];}catch(e){}w.__z8=1;finalizeBattle=w;try{window.finalizeBattle=w;}catch(e){}}
+ install();
+ // UI: 'Land goes to' line + leader selector in every joint-attack row (Call off / Leave button rows)
+ function label(op){var p=window.z8OpPick(op);var o=p?C(p.id):null;return 'Land goes to: '+(o?o.name:'?')+' ('+(p?p.why:'largest share')+')';}
+ function decorate(){try{var me=C(G.you);if(!me)return;document.querySelectorAll('button[data-p250="calloff"],button[data-p250="leave"],button[data-a="calloff"],button[data-a="leave"]').forEach(function(b){
+   var id=b.dataset.id||b.dataset.p250id||b.getAttribute('data-id');var op=(G.acs||[]).find(function(o){return String(o.id)===String(id);});if(!op)return;
+   var row=b.closest('.p250row')||b.parentElement&&b.parentElement.parentElement||b.parentElement;if(!row||row.querySelector('.z8ben[data-op="'+op.id+'"]'))return;
+   var d=document.createElement('div');d.className='z8ben p250s';d.dataset.op=op.id;d.style.cssText='font-size:12px;opacity:.85;margin-top:4px';
+   var t=document.createElement('span');t.textContent=label(op);d.appendChild(t);
+   if(op.leader===G.you&&op.landTick>G.tick){var s=document.createElement('select');s.style.cssText='margin-left:8px;font-size:12px';
+    var opts=[['','largest share'],[String(me.id),'me']];(op.fleets||[]).forEach(function(f){if(f.owner!==me.id&&!opts.some(function(x){return x[0]==String(f.owner);})){var o=C(f.owner);opts.push([String(f.owner),o?o.name:'?']);}});
+    opts.forEach(function(x){var e=document.createElement('option');e.value=x[0];e.textContent=x[1];if((op.beneficiary==null?'':String(op.beneficiary))===x[0])e.selected=true;s.appendChild(e);});
+    s.addEventListener('change',function(){op.beneficiary=s.value===''?null:+s.value;t.textContent=label(op);});d.appendChild(s);}
+   row.appendChild(d);});}catch(e){}}
+ try{var q=0;function hook(){var v=document.body;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;decorate();});}).observe(v,{childList:true,subtree:true});}
+  if(document.body)hook();else document.addEventListener('DOMContentLoaded',hook);}catch(e){}
+ window.z8Decorate=decorate;
+})();
+</script>
+
+<style id="lk-z9">
+/* 26.3 L4 z9: battle result modal as a war dispatch. CSS only; skins via body.lk-T / lk-R / lk-I. */
+/* (1) icon-only buttons: never a chevron, square framed */
+html body[class*="lk-"] .btn[aria-label]::after,html body[class*="lk-"] .btn[data-x][aria-label]::after,html body[class*="lk-"] .gearbtn::after{content:none!important;display:none!important}
+html body[class*="lk-"] .btn[aria-label="Close"],html body[class*="lk-"] .p13box .btn[data-x][aria-label]{width:34px;min-width:34px;height:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border-radius:2px!important;letter-spacing:0!important;flex:0 0 34px}
+/* (2) sticky header, solid, cuts nothing */
+html body[class*="lk-"] .p13box{padding-top:0!important;font-family:'Archivo',system-ui,sans-serif}
+html body[class*="lk-"] .p13box>.row.between:first-child{position:sticky;top:0;z-index:5;margin:0 -22px 14px;padding:10px 22px;background:var(--panel2)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25))!important;border-bottom:1px solid var(--accent);box-shadow:0 6px 0 -3px var(--panel2),0 1px 0 var(--lk-fr)}
+html body[class*="lk-"] .p13box>.row.between:first-child .mono{font-family:var(--lk-head);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+html body[class*="lk-"] .p13box>.row.between:first-child .mono::before{content:'';display:inline-block;width:7px;height:7px;margin-right:9px;background:var(--accent);transform:rotate(45deg);vertical-align:1px}
+/* (3) result banner */
+body[class*="lk-"] .p13box .br-hero{--tn:var(--good);background:linear-gradient(180deg,color-mix(in srgb,var(--tn) 9%,#0b1018),#0a0e14)!important;background-image:linear-gradient(180deg,color-mix(in srgb,var(--tn) 9%,#0b1018),#0a0e14)!important;border:1px solid color-mix(in srgb,var(--tn) 45%,#000);border-radius:2px;box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl),inset 0 -3px 0 color-mix(in srgb,var(--tn) 50%,transparent);animation:none}
+body[class*="lk-"] .p13box .br-hero.bad{--tn:var(--bad)}body[class*="lk-"] .p13box .br-hero.warn{--tn:var(--warn)}body[class*="lk-"] .p13box .br-hero.gold{--tn:var(--warn)}
+body[class*="lk-"] .p13box .br-badge{font-family:var(--lk-head);font-weight:var(--lk-hw);text-transform:uppercase;letter-spacing:.14em;font-size:26px;color:var(--tn);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+body[class*="lk-"] .p13box .br-badge::before,body[class*="lk-"] .p13box .br-badge::after{content:'';display:inline-block;width:44px;height:7px;margin:0 14px;vertical-align:middle;background:linear-gradient(90deg,transparent,var(--tn)) 0 50%/100% 1px no-repeat,linear-gradient(135deg,var(--tn),var(--tn)) 100% 50%/7px 7px no-repeat;clip-path:none}
+body[class*="lk-"] .p13box .br-badge::after{transform:scaleX(-1)}
+body.lk-R .p13box .br-badge::before,body.lk-R .p13box .br-badge::after{width:52px;height:12px;background:linear-gradient(90deg,transparent,var(--tn)) 0 50%/100% 1px no-repeat,radial-gradient(circle at 100% 50%,var(--tn) 0 3px,transparent 3.5px),radial-gradient(ellipse 7px 3px at 70% 20%,var(--tn) 0 90%,transparent),radial-gradient(ellipse 7px 3px at 70% 80%,var(--tn) 0 90%,transparent)}
+body[class*="lk-"] .p13box .br-badge{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap}
+body[class*="lk-"] .p13box .br-badge::before,body[class*="lk-"] .p13box .br-badge::after{flex:0 0 44px;margin:0 10px}
+body[class*="lk-"] .p13box .br-reg{font-family:var(--lk-head);letter-spacing:.14em;font-size:14px;text-transform:uppercase}
+/* loss tiles */
+body[class*="lk-"] .p13box .br-big{gap:10px;align-items:stretch;margin:14px 0 8px}
+body[class*="lk-"] .p13box .br-big>div:not(.br-vs){position:relative;flex:1 1 0;max-width:210px;padding:12px 14px 9px 34px;border:1px solid var(--border2);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.3)),var(--panel);box-shadow:0 0 0 1px var(--lk-fr),inset 0 0 0 1px var(--lk-fl);text-align:left}
+body[class*="lk-"] .p13box .br-big>div:not(.br-vs)::before{content:'';position:absolute;left:12px;top:15px;width:13px;height:15px;background:var(--good);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+body[class*="lk-"] .p13box .br-big>div:not(.br-vs):last-child::before{background:var(--bad);clip-path:polygon(50% 0,100% 40%,80% 100%,20% 100%,0 40%)}
+body[class*="lk-"] .p13box .br-big .n{font-family:var(--lk-mono);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700}
+body[class*="lk-"] .p13box .br-big .l{font-family:var(--lk-sans);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
+body[class*="lk-"] .p13box .br-vs{align-self:center;font-family:var(--lk-sans);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+/* advantage gauge row + bevelled tug bar */
+body[class*="lk-"] .p13box .br-adv{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 10px;margin:10px auto 0;max-width:560px;padding:8px 12px;border:1px solid var(--border2);border-radius:2px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--lk-fl);font-family:var(--lk-sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+body[class*="lk-"] .p13box .br-adv b{font-family:var(--lk-mono);font-size:16px}
+body[class*="lk-"] .p13box .br-tug{height:14px;border-radius:2px;margin-top:8px;background:rgba(0,0,0,.6);border:1px solid var(--border2);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.05);overflow:visible}
+body[class*="lk-"] .p13box .br-tug span{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 48%,rgba(0,0,0,.16) 52%,rgba(0,0,0,.34))}
+body[class*="lk-"] .p13box .br-tug span.you{background-color:color-mix(in srgb,var(--good) 68%,#05080a)}
+body[class*="lk-"] .p13box .br-tug span.foe{background-color:color-mix(in srgb,var(--bad) 68%,#0a0506)}
+body[class*="lk-"] .p13box .br-tug i{width:3px;top:-3px;bottom:-3px;background:#e8e0c8;box-shadow:0 0 0 1px rgba(0,0,0,.7)}
+/* prose: readable sans, calm backgrounds */
+body[class*="lk-"] .p13box .br-wrap,body[class*="lk-"] .p13box .br-sec,body[class*="lk-"] .p13box details{background-image:none!important}
+body[class*="lk-"] .p13box .br-story,body[class*="lk-"] .p13box .p314rs{font-family:var(--lk-sans);font-size:13.5px;line-height:1.55;color:var(--text)}
+body[class*="lk-"] .p13box .br-concl{font-family:var(--lk-head);font-weight:var(--lk-hw);letter-spacing:.14em;text-transform:uppercase;font-size:17px}
+body[class*="lk-"] .p13box .br-h{font-family:var(--lk-sans);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+body[class*="lk-"] .p13box .br-sec{border-radius:2px;background:rgba(0,0,0,.25);border-color:var(--border2)}
+body[class*="lk-"] .p13box summary{font-family:var(--lk-head);font-size:12px;font-weight:800!important;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);padding:8px 0;border-bottom:1px solid var(--border2)}
+/* action bar */
+body[class*="lk-"] .p13box .p314more .p314ra{display:flex;flex-wrap:nowrap;gap:0;margin:10px 0;padding:6px;border:1px solid var(--border2);border-radius:2px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--lk-fl)}
+body[class*="lk-"] .p13box .p314more .p314ra .btn{flex:1 1 0;margin:0 3px;min-width:0;white-space:normal;text-align:center;justify-content:center}
+/* footer row */
+body[class*="lk-"] .p13box .p314more>.row.wrap:last-child{flex-wrap:nowrap!important;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border2);box-shadow:0 -1px 0 var(--lk-fl)}
+body[class*="lk-"] .p13box .p314more>.row.wrap:last-child label{font-family:var(--lk-sans);font-size:12px}
+body[class*="lk-"] .p13box .p314more>.row.wrap:last-child>span{display:flex;gap:6px;flex:0 0 auto}
+@media (max-width:480px){body[class*="lk-"] .p13box .p314more>.row.wrap:last-child{flex-wrap:wrap!important}body[class*="lk-"] .p13box .br-big>div:not(.br-vs){padding-left:30px}body[class*="lk-"] .p13box .br-badge::before,body[class*="lk-"] .p13box .br-badge::after{flex-basis:16px;width:16px;margin:0 5px}body[class*="lk-"] .p13box .br-badge{font-size:21px}}
+</style>
 
 </body>
 </html>
