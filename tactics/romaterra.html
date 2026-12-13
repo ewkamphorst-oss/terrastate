@@ -280,6 +280,7 @@
   <div class="knoppen">
     <button id="eindig" class="groot">Beëindig beurt</button>
     <button id="volgende" title="Tab">Volgende eenheid</button>
+    <button id="linie" title="V">Linie vooruit</button>
     <div id="cpBadge"><i></i><span id="cpBadgeTekst"></span></div>
   </div>
   <div id="advies"><div class="kop">Wat nu?</div><div id="adviesTekst"></div><button id="adviesUit" title="Raadgever verbergen">verberg</button></div>
@@ -1017,7 +1018,12 @@ const EN = {
   'Onbekend eenheidstype: {0}': 'Unknown unit type: {0}', 'AI neemt waar': 'AI in charge', 'laatst gezien, {0}': 'last seen, {0}',
   // Pagina (shell.html)
   'Beurt': 'Turn', 'van 20': 'of 20', 'Zetten': 'Moves', 'Stand': 'Score', 'tegen': 'vs', 'Handleiding': 'Manual', 'Menu': 'Menu',
-  'Volgende eenheid': 'Next unit', 'Wat nu?': 'What now?', 'verberg': 'hide', 'Geplande bevelen': 'Planned orders', 'Mijn leger': 'My army',
+  'Volgende eenheid': 'Next unit', 'Linie vooruit': 'Line forward',
+  '{0} eenheden schuiven een hex op ({1} zetten). Klik daarna een eenheid aan om af te wijken.': '{0} units step one hex forward ({1} moves). Click a unit afterwards to change its order.',
+  'Niet genoeg zetten om de linie op te schuiven.': 'Not enough moves to advance the line.',
+  'Geen eenheid kan nu een hex vooruit: ze vechten al, houden een vlag of hebben een bevel.': 'No unit can step forward now: they are fighting, holding a flag or already have an order.',
+  '{0} kan op {1} richten. Tik nog eens om het doelwit te kiezen.': '{0} can aim at {1}. Tap again to pick this target.',
+  '{0} tegen {1}: verwacht jij ongeveer -{2}, hij ongeveer -{3}. Tik nog eens om aan te vallen.': '{0} against {1}: you expect about -{2}, they about -{3}. Tap again to attack.', 'Wat nu?': 'What now?', 'verberg': 'hide', 'Geplande bevelen': 'Planned orders', 'Mijn leger': 'My army',
   'Veldtekens en dreiging': 'Standards and threats', 'Verslag van de vorige beurt': 'Report of the last turn',
   'Vaandel: groen rustig, geel wankel, rood op breken': 'Banner: green steady, yellow shaky, red about to break',
   'Tactische veldslagen in de wereld van Romaterra. Bezet de veldtekens, breek de linie, win de veldtocht.': 'Tactical battles in the world of Romaterra. Hold the standards, break the line, win the campaign.',
@@ -5704,6 +5710,7 @@ function localizeUnitNames(state) {
   }
 }
 
+let quietQueue = false;
 function queueOrder(order) {
   const s = game.state;
   const u = aliveUnits(s).find((x) => x.id === order.unitId);
@@ -5729,7 +5736,11 @@ function queueOrder(order) {
   let reason = '';
   if (order.type === 'move') {
     const ex = explainMove(s, u, order.q, order.r);
-    if (!ex.ok) reason = `${u.name}: ${ex.reason}`;
+    // Een eigen eenheid die deze beurt zelf wegmarcheert, maakt haar tegel vrij: daar mag je achteraan.
+    const occ = unitAt(s, order.q, order.r);
+    const follows = occ && occ.owner === u.owner && occ.id !== u.id && game.queued.some((o) => o.type === 'move' && o.unitId === occ.id)
+      && reachable(s, u).has(keyOf(order.q, order.r));
+    if (!ex.ok && !follows) reason = `${u.name}: ${ex.reason}`;
     else if (game.queued.some((o) => o.type === 'move' && o.q === order.q && o.r === order.r && o.unitId !== order.unitId)) {
       reason = tl('Die tegel is al gekozen door een andere eenheid');
     }
@@ -5745,14 +5756,13 @@ function queueOrder(order) {
   if (!reason && s.cp[key] < cost) reason = tl`Niet genoeg bevelpunten (${cost} nodig, ${s.cp[key]} over)`;
   if (reason) {
     if (prev) { game.queued.splice(i, 0, prev); s.cp[key] -= COST[prev.type]; }
-    note(reason);
-    play('fout');
+    if (!quietQueue) { note(reason); play('fout'); }
     return false;
   }
   s.cp[key] -= cost;
   if (order.type === 'speciaal' && order.kind === 'mars') s.cp[key] = Math.min(cpMax(s) + 3, s.cp[key] + 3); // meteen te besteden
   game.queued.push(order);
-  play('klik');
+  if (!quietQueue) play('klik');
   tutorialCheck(order.type === 'move' ? 'move' : order.type, order.unitId, order);
   return true;
 }
@@ -5779,6 +5789,55 @@ function selectNextUnit() {
   game.selectedId = u.id;
   const c = centerOf(getTile(game.state.map, u.q, u.r));
   panCamera(c.x, c.y, 250);
+  updateAll();
+}
+
+// Linie vooruit: elke eenheid zonder bevel schuift één hex op richting het dichtstbijzijnde veldteken dat
+// nog niet van jou is (zonder veldtekens, of in je laatste aanval: richting de dichtstbijzijnde vijand).
+// Eenheden die al vechten of een vlag houden die nog punten geeft, blijven staan. Kost gewoon 1 zet per mars.
+function lineTargets(s) {
+  const vis = visibleSet(s);
+  const enemies = aliveUnits(s).filter((u) => u.owner !== ME && vis.has(keyOf(u.q, u.r)) && !unitHidden(s, u));
+  if (s.keerpunt && s.keerpunt.by === ME && enemies.length) return enemies;
+  const marks = [...s.map.tiles.values()].filter((t) => t.veldteken && (!unitAt(s, t.q, t.r) || unitAt(s, t.q, t.r).owner !== ME));
+  return marks.length ? marks : enemies;
+}
+function lineMarchOrders() {
+  const s = game.state;
+  const targets = lineTargets(s);
+  if (!targets.length) return [];
+  const vis = visibleSet(s);
+  const enemies = aliveUnits(s).filter((u) => u.owner !== ME && vis.has(keyOf(u.q, u.r)) && !unitHidden(s, u));
+  const taken = new Set(game.queued.filter((o) => o.type === 'move').map((o) => keyOf(o.q, o.r)));
+  const moving = new Set(game.queued.filter((o) => o.type === 'move').map((o) => o.unitId));
+  const plan = [];
+  const units = aliveUnits(s).filter((u) => isMine(u) && !u.pinned && !u.broken && !game.queued.some((o) => o.unitId === u.id && o.type !== 'formation' && o.type !== 'target'));
+  const goal = (u) => targets.reduce((b, x) => (!b || distance(u, x) < distance(u, b) ? x : b), null);
+  units.sort((a, b) => distance(a, goal(a)) - distance(b, goal(b)));
+  for (const u of units) {
+    if (enemies.some((e) => distance(e, u) === 1)) continue;
+    const here = getTile(s.map, u.q, u.r);
+    if (here?.veldteken && !markWornNext(s, here, ME) && !(s.keerpunt && s.keerpunt.by === ME)) continue;
+    const t = goal(u); const d0 = distance(u, t);
+    const reach = reachable(s, u);
+    const free = (n) => { const o = unitAt(s, n.q, n.r); return !o || (o.owner === u.owner && moving.has(o.id)); };
+    const spots = neighbors(u).map((n) => getTile(s.map, n.q, n.r)).filter((n) => n && reach.has(keyOf(n.q, n.r)) && free(n)
+      && !taken.has(keyOf(n.q, n.r)) && distance(n, t) < d0);
+    if (!spots.length) continue;
+    spots.sort((a, b) => reach.get(keyOf(a.q, a.r)) - reach.get(keyOf(b.q, b.r)) || b.height - a.height);
+    taken.add(keyOf(spots[0].q, spots[0].r)); moving.add(u.id);
+    plan.push({ type: 'move', unitId: u.id, q: spots[0].q, r: spots[0].r });
+  }
+  return plan;
+}
+function marchLine() {
+  if (!canOrder() || game.deploying) return;
+  const plan = lineMarchOrders();
+  let n = 0;
+  quietQueue = true;
+  try { for (const o of plan) if (queueOrder(o)) n++; } finally { quietQueue = false; }
+  if (n) { play('klik'); note(tl`${n} eenheden schuiven een hex op (${n} zetten). Klik daarna een eenheid aan om af te wijken.`); }
+  else { play('fout'); note(plan.length ? tl('Niet genoeg zetten om de linie op te schuiven.') : tl('Geen eenheid kan nu een hex vooruit: ze vechten al, houden een vlag of hebben een bevel.')); }
   updateAll();
 }
 
@@ -6759,6 +6818,7 @@ function updatePanel() {
   el.eindig.textContent = game.deploying ? tl('Opstelling klaar') : game.sent ? tl`Wachten op ${otherName()}` : tl('Beëindig beurt');
   el.volgende.hidden = !!game.deploying;
   el.volgende.textContent = tl`Volgende eenheid (${unitsWithoutOrders().length})`;
+  el.linie.hidden = !!game.deploying || !canOrder();
   tutorialPanel();
 
   const u = selected();
@@ -6782,6 +6842,7 @@ function updatePanel() {
     else if (u.bridges) can = tl`${can} Blauwe rivierhexen ernaast: klik om een brug te slaan (2 punten).`;
     el.eenheid.textContent = `${u.name}: ${bits.join(' · ')}`;
     el.kan.innerHTML = (u.pinned || u.broken || myCp() < 1) ? `<b>${u.pinned ? tl('Vastgepind: kan deze beurt niet bewegen.') : u.broken ? tl('Gebroken: luistert niet naar bevelen.') : tl('Geen bevelpunten meer deze beurt.')}</b> ${UNIT_TYPES[u.type].desc}` : `${UNIT_TYPES[u.type].desc} ${can}`;
+    if (game.armed && game.armedText) el.kan.innerHTML = `<b>${esc(game.armedText)}</b>`;
   }
 
   el.formaties.innerHTML = '';
@@ -6953,8 +7014,10 @@ function drawAll() {
 
 function updateAll() { updatePanel(); drawAll(); }
 
-function handleClick(x, y) {
+function handleClick(x, y, touch = false) {
   if (game.anim) return;
+  const armed = game.armed; game.armed = null;
+  if (touch) game.hover = null;
   const s = game.state;
   const tile = pickHex(s, x, y);
   if (!tile) return;
@@ -6985,6 +7048,22 @@ function handleClick(x, y) {
   } else if (here && !unitHidden(s, here)) {
     const info = infoFor(tile);
     game.tapInfo = `${info.text}. ${info.sub}`;
+    // Aanraakscherm: eerste tik op een vijand toont het gevecht, pas de tweede tik geeft het bevel.
+    const rangedTap = sel && sel.ranged && fireZone(s, sel).has(keyOf(here.q, here.r));
+    const reachTap = sel && !rangedTap && neighbors(here).some((n) => { const t = getTile(s.map, n.q, n.r); return t && reachable(s, sel).has(keyOf(t.q, t.r)) && !unitAt(s, t.q, t.r); });
+    if (touch && sel && canOrder() && armed !== `${sel.id}>${here.id}` && distance(sel, here) > 1 && (rangedTap || reachTap)) {
+      game.armed = `${sel.id}>${here.id}`;
+      game.hover = { q: here.q, r: here.r };
+      const ranged = rangedTap;
+      const reach = reachable(s, sel);
+      const spot = neighbors(here).map((n) => getTile(s.map, n.q, n.r)).filter((t) => t && reach.has(keyOf(t.q, t.r)) && !unitAt(s, t.q, t.r))
+        .sort((a, b) => b.height - a.height || reach.get(keyOf(a.q, a.r)) - reach.get(keyOf(b.q, b.r)))[0];
+      const p = ranged || !spot ? null : previewFight(s, { ...sel, q: spot.q, r: spot.r }, here);
+      game.armedText = ranged ? tl`${sel.name} kan op ${here.name} richten. Tik nog eens om het doelwit te kiezen.` : tl`${sel.name} tegen ${here.name}: verwacht jij ongeveer -${p?.lossA ?? '?'}, hij ongeveer -${p?.lossB ?? '?'}. Tik nog eens om aan te vallen.`;
+      note(ranged ? tl`${sel.name} kan op ${here.name} richten. Tik nog eens om het doelwit te kiezen.` : tl`${sel.name} tegen ${here.name}: verwacht jij ongeveer -${p?.lossA ?? '?'}, hij ongeveer -${p?.lossB ?? '?'}. Tik nog eens om aan te vallen.`);
+      updateAll();
+      return;
+    }
     if (sel && canOrder()) {
       // Aanvallen: naar de beste vrije tegel naast de vijand (hoog en goedkoop). Het gevecht volgt in de gevechtsfase.
       if (sel.ranged && fireZone(s, sel).has(keyOf(here.q, here.r))) {
@@ -7234,7 +7313,7 @@ function bind() {
     if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
     const moved = drag && drag.moved;
     drag = null;
-    if (!moved) handleClick(e.clientX, e.clientY);
+    if (!moved) handleClick(e.clientX, e.clientY, e.pointerType === 'touch');
   });
   c.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); drag = null; pinch = null; });
   c.addEventListener('wheel', (e) => {
@@ -7245,6 +7324,7 @@ function bind() {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !game.anim && el.start.hidden && el.intro.hidden && el.eind.hidden && el.waarschuw.hidden) endTurn();
     if (e.key === 'Tab' && el.start.hidden) { e.preventDefault(); selectNextUnit(); }
+    if ((e.key === 'v' || e.key === 'V') && el.start.hidden && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) marchLine();
     if (e.key === 'Escape') { game.selectedId = null; updateAll(); }
     // Toetsenbord: pijltjes of WASD schuiven de kaart, + en - zoomen, 1/2/3 kiezen formatie, R trekt terug.
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -7260,6 +7340,7 @@ function bind() {
 
   el.eindig.onclick = () => { play('klik'); endTurn(); };
   el.volgende.onclick = selectNextUnit;
+  el.linie.onclick = marchLine;
   el.waarschuwToch.onclick = () => { game.confirmEnd = true; endTurn(); };
   el.waarschuwTerug.onclick = () => { el.waarschuw.hidden = true; selectNextUnit(); };
   el.startVrij.onclick = () => openIntro(SKIRMISH, { skirmish: true });
@@ -7323,7 +7404,7 @@ function init() {
   // Geschilderde tegels en figuren laden; zodra ze er zijn wordt de kaart opnieuw getekend.
   loadArt(ASSET_DATA, () => invalidateTerrain());
   el = {};
-  for (const id of ['kaart', 'beurt', 'cp', 'punten', 'geluid', 'volume', 'seizoen', 'eenheid', 'kan', 'formaties', 'dreiging', 'queue', 'log', 'eindig', 'volgende',
+  for (const id of ['kaart', 'beurt', 'cp', 'punten', 'geluid', 'volume', 'seizoen', 'eenheid', 'kan', 'formaties', 'dreiging', 'queue', 'log', 'eindig', 'volgende', 'linie',
     'legerStand', 'advies', 'adviesTekst', 'adviesUit', 'eind', 'eindTitel', 'eindSterren', 'eindTekst', 'eindCijfers', 'eindOpnieuw', 'eindVolgende', 'eindHoger', 'eindMenu',
     'start', 'startVrij', 'startGroot', 'startDoorgaan', 'startUitleg', 'uitleg', 'uitlegStart', 'startHeld', 'held', 'heldStatus', 'heldHoofdstuk', 'heldStart', 'heldTerug', 'heldReset',
     'niveau', 'niveauTekst', 'niveauKeuzes', 'startTraining', 'startHulp', 'veldtocht', 'veldtochtStand',
