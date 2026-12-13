@@ -1,0 +1,104 @@
+/* site263.css: site look 26.3 (13 Dec 2026). Same colours and fonts as the games since 26.3.
+   General site = Terrastate (steel blue and cyan). Each world block = its own world (lk-T, lk-R, lk-I in play.html).
+   Straight buttons. Loaded last on index.html and updates.html (updates.html no longer loads site14.css). */
+:root{
+  --bg:#070c17;--bg2:#0a1220;--panel:#0f192c;--panel2:#14223a;--border:#1f3354;--border2:#2c4672;--line:#1f3354;
+  --text:#e6f0fb;--muted:#8fa6c6;--accent:#2bb6e6;--accent2:#27c98f;--green:#3fd07f;--red:#f2655f;
+  --gold:#2bb6e6;--gold2:#35d4f5;--terra:#2bb6e6;--rome:#d4a73a;--iron:#9fb057;
+  --edge:#27406a;--hi:rgba(90,200,255,.30);--on:#04121c;
+  --ctl:linear-gradient(180deg,#2fbfee,#1d97c9);
+  --lkpanel:linear-gradient(180deg,#14223a 0%,#0f192c 38%,#0c1527 100%);
+  --head:'Segoe UI','Helvetica Neue',Arial,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --disp:var(--head)
+}
+html body{background:radial-gradient(1400px 700px at 70% -160px,#0f2142,rgba(7,12,23,0) 70%) no-repeat,var(--bg);color:var(--text);font-family:var(--body)}
+html body h1,html body h2,html body h3,.l15logo,.logo{font-family:var(--head)}
+html body h2{letter-spacing:.02em}
+.l15logo b,.logo b{color:var(--accent)}
+.l15k,.kicker,.kicker.gold{color:var(--accent)}
+html body a:focus-visible,html body button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* top bars */
+.l15nav,.topbar{background:rgba(7,12,23,.94);border-bottom:1px solid var(--edge);box-shadow:inset 0 -1px 0 var(--hi)}
+.pill-new{border-radius:0;border-color:var(--accent);color:var(--accent)!important;background:rgba(43,182,230,.08)}
+
+/* straight buttons, like the game */
+.l15btn,.btn,.endturn,.mk14-go,.give-btn,.toc a{border-radius:0}
+.l15btn{background:var(--ctl);color:var(--on);border:1px solid #1d97c9;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.45);font-family:var(--head);letter-spacing:.08em}
+.l15btn:hover{filter:brightness(1.1)}
+.l15btn:active{transform:translateY(1px)}
+.l15btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(43,182,230,.6);box-shadow:none}
+.l15box .disc{background:#4752c4;color:#fff;border-color:#3b45a8}
+.endturn{color:var(--accent);border-color:rgba(43,182,230,.55);border-left-color:var(--accent);background:rgba(43,182,230,.07)}
+.endturn:hover{background:rgba(43,182,230,.16)}
+.endturn.rome{color:#d4a73a;border-color:rgba(212,167,58,.6);border-left-color:#d4a73a;background:rgba(212,167,58,.07);font-family:Georgia,'Times New Roman',serif}
+.endturn.iron{color:#9fb057;border-color:rgba(140,157,74,.6);border-left-color:#8c9d4a;background:rgba(140,157,74,.08);font-family:Georgia,'Times New Roman',serif}
+.btn.gold{background:var(--ctl);color:var(--on)}
+.toc a{border-color:var(--border2)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* panels: game panel gradient, small corners */
+.l15box,.l15s,.l20c,.item,.card,html .faq details,html .lwld-in,html .luow-in{border-radius:4px;background:var(--lkpanel);border-color:var(--border);box-shadow:inset 0 1px 0 var(--hi)}
+html .lwld-in:hover,.l15s:hover{border-color:var(--accent)}
+.l20start,.l15see,.l15live{background:var(--bg2)}
+html .l20steps li:before{border-radius:0;background:var(--ctl);color:var(--on)}
+.l20c.dip{--c:#2bb6e6}
+html .lpo button{border-radius:0;border-color:var(--border2)}
+html .lpo button.on{background:var(--ctl);border-color:#1d97c9;color:var(--on)}
+.note{border-left-color:var(--accent);border-radius:0}
+.tag{border-radius:0}
+.tag.new{background:rgba(43,182,230,.16);color:var(--accent)}
+.tag.diff{background:rgba(240,180,58,.14);color:#f0b43a}
+.shot img,.l15strip img{border-radius:4px}
+
+/* hero era links in the colour of their world */
+.l20eras a[href="romaterra.html"]{color:#e3b341}
+.l20eras a[href="ironfront.html"]{color:#b5c46a}
+
+/* the three world blocks, each in its own world */
+.l15g{border-radius:4px;box-shadow:inset 0 1px 0 var(--hi)}
+.l15g.t{--c:#2bb6e6;background:linear-gradient(180deg,#14223a 0%,#0f192c 38%,#0c1527 100%);border-color:#27406a}
+.l15g.t h3{text-transform:uppercase;letter-spacing:.1em}
+.l15g.r{--c:#d4a73a;--hi:rgba(227,179,65,.34);background:linear-gradient(180deg,#2a1216 0%,#1b0d10 42%,#140a0c 100%);border-color:#4a3519;color:#f2e6cc}
+.l15g.r h3{font-family:Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.2em;color:#f2e6cc}
+.l15g.r p{color:#e6d6b8}.l15g.r ul{color:#c0aa84}
+.l15g.r .l15era{color:#e3b341}
+.l15g.r .l15btn{background:linear-gradient(180deg,#e6bb55,#b88a26);color:#1a0f05;border-color:#7b5c25;font-family:Georgia,'Times New Roman',serif}
+.l15g.i{--c:#8c9d4a;--hi:rgba(201,178,110,.30);background:linear-gradient(172deg,#2d3121 0%,#23261a 45%,#1d2016 100%);border-color:#454a33;color:#e9e3cc}
+.l15g.i h3{font-family:Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.1em;color:#e9e3cc}
+.l15g.i p{color:#ddd6bd}.l15g.i ul{color:#b3aa86}
+.l15g.i .l15era{color:#b5c46a}
+.l15g.i .l15btn{background:linear-gradient(180deg,#a5b65e,#7f9040);color:#12150a;border-color:#545a3a;font-family:Georgia,'Times New Roman',serif}
+
+/* mini and board games: a stripe in the colour of their world */
+.l15s{border-left:3px solid #2bb6e6}
+.l15s .go{color:var(--accent)}
+.l15s[href*="romaterra"]{border-left-color:#d4a73a}.l15s[href*="romaterra"] .go{color:#e3b341}
+.l15s[href*="ironfront"]{border-left-color:#8c9d4a}.l15s[href*="ironfront"] .go{color:#b5c46a}
+
+/* maker block (index.html did not load its styles) */
+.mk14{padding:48px 0;border-top:1px solid var(--border)}
+.mk14-in{display:flex;gap:28px;align-items:flex-start;max-width:860px}
+.mk14-ic{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;font:800 28px var(--head);color:var(--on);background:var(--ctl)}
+.mk14 h2{margin:6px 0 12px}.mk14 p{color:#cfd9ea;font-size:17px;line-height:1.6;max-width:38em}
+.mk14-go{display:inline-block;margin-top:6px;padding:11px 20px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px;font-family:var(--head)}
+.mk14-go:hover{background:rgba(43,182,230,.12)}
+@media(max-width:640px){.mk14-in{flex-direction:column;gap:14px}.mk14-ic{width:52px;height:52px;font-size:22px}}
+
+/* donation and feedback lines */
+.give{margin:16px 0 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.give p{margin:0 0 6px;color:var(--muted)}
+.give a{color:var(--accent)}
+.give-btn{display:inline-block;margin-left:6px;padding:3px 10px;border:1px solid rgba(43,182,230,.6);color:var(--accent);text-decoration:none;font:700 13px/1.4 var(--head);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.give-btn:hover{background:rgba(43,182,230,.12)}
+.give.box{background:var(--lkpanel);border:1px solid var(--border);border-left:3px solid var(--accent);padding:14px 18px;max-width:760px}
+.l15g .give{font-size:13.5px;margin-top:0}
+.l15g.r .give,.l15g.r .give p{color:#c0aa84}.l15g.r .give a{color:#e3b341;border-color:rgba(227,179,65,.6)}
+.l15g.i .give,.l15g.i .give p{color:#b3aa86}.l15g.i .give a{color:#b5c46a;border-color:rgba(181,196,106,.6)}
+
+/* updates.html: its own inline styles come after this file, so these need a little more weight */
+html .toc a,html .tag{border-radius:0}
+html .item,html .shot img{border-radius:4px}
+html header.wrap.up-hero{padding-left:16px;padding-right:16px}
