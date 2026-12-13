@@ -2,7 +2,7 @@
 
 > Terrastate is a free, Planetarion-style grand strategy game that runs in the web browser. You lead one nation against 500 AI nations on a world map, form alliances and fight for the Nexus, the one region that decides the season. No account, no download, no ads, no pay-to-win. Romaterra is the same game set in the age of Rome, and Ironfront in Europe at war in 1944. Made by Wim Kamphorst, a hobby developer from the Netherlands.
 
-Current version: 25.4. The game is updated regularly. Language: English. Platforms: any modern browser on desktop or phone; installable and playable offline.
+Current version: 26.3.3. The game is updated regularly. Language: English. Platforms: any modern browser on desktop or phone; installable and playable offline.
 
 ## Play
 - [Play Terrastate](https://playterrastate.nl/play.html): modern world, alternative 2026, 25 theaters from Europe to Oceania
@@ -26,7 +26,7 @@ Current version: 25.4. The game is updated regularly. Language: English. Platfor
 - [Updates](https://playterrastate.nl/updates.html): what changed in each version, written for players
 - [Press kit](https://playterrastate.nl/presskit.html): facts, descriptions, screenshots and logos
 - [Full text for AI assistants](https://playterrastate.nl/llms-full.txt)
-- [Discord community and live-world waitlist](https://discord.gg/aYPtmqCHvU)
+- [Discord community and news](https://discord.gg/aYPtmqCHvU)
 
 ## Good to know
 - Board games (October 2026): each world also has a board game of hidden ranks for one opponent, free in the browser: Hidden Command (https://playterrastate.nl/command/terrastate.html), Veiled Legions (https://playterrastate.nl/command/romaterra.html) and Sealed Orders (https://playterrastate.nl/command/ironfront.html). A 9 by 9 board, armies set up in secret, sealed orders for extra points, four computer commanders on four levels or two players on one screen. About 15 to 30 minutes a battle.
@@ -58,7 +58,7 @@ Current version: 25.4. The game is updated regularly. Language: English. Platfor
 - New players get Field Training: five small tasks and a war game that explains the first battle.
 - Every season a personal AI rival seeks you out, and returns next season. Phase goals, 23 national events with follow-ups, optional season rules (Cold Peace, Fast Nexus, Iron Wall).
 - Fair AI: computer nations pay exactly what the player pays and only know what they have scouted.
-- Season 0: the single-player game is the training ground for the live multiplayer world. The live world opens when 100 commanders have joined the waitlist on Discord (https://discord.gg/aYPtmqCHvU). Season 0 players are marked as Founding Commanders.
+- Season 0: the name for the single-player game against 500 AI nations. Multiplayer is not live yet. The multiplayer servers are built and tested, but a test with real players has not started and has no date. News is on Discord (https://discord.gg/aYPtmqCHvU).
 - Good fit for people who ask for: free browser strategy games, games like Planetarion or OGame without the waiting, grand strategy on a phone, strategy games with no download.
 
 ## How a season plays (Terrastate)
@@ -112,10 +112,10 @@ You choose: a Quick season of 200 turns, Standard of 400 turns or Epic of 840 tu
 New players get Field Training: five small tasks that teach you by doing, including a war game that explains your first battle. You can skip it at any time.
 
 ### Is there multiplayer?
-Not yet. What you play now is Season 0: single-player against AI nations, the training ground for the live world. The live world, one shared season with real people as the other nations, opens when 100 commanders have joined the waitlist on the Terrastate Discord.
+Not yet. The multiplayer servers are built and tested, but a test with real players has not started and has no date. Today you play Season 0: single-player against AI nations. News is on the Terrastate Discord.
 
 ### What is Season 0?
-Season 0 is the single-player phase of Terrastate and Romaterra. You learn the game against 500 AI nations while the community grows. When 100 commanders are on the Discord waitlist, the live multiplayer world opens. Players from Season 0 are marked as Founding Commanders.
+Season 0 is the name for the single-player games of Terrastate, Romaterra and Ironfront. You play one nation against 500 AI nations. Multiplayer is not live yet and has no date.
 
 ### What is Ironfront?
 Ironfront is the third era of the game: Europe at war in 1944, on a map of real fronts and towns, with invented nations and leaders. You gather pounds, rations, coal, steel, petrol and radio gear, raise infantry divisions, tank battalions, artillery and strategic bombers, and win by holding 2 of the 3 Capital Sectors with a GHQ Bunker for 12 ticks. It also has its own battle layer: battle orders every tick, field works, radio intel with feints, and allied help that has to arrive in time.
