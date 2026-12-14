@@ -1,5 +1,5 @@
-// Service worker: bewaart de spelbestanden zodat ze offline werken. Verhoog VERSIE bij elke nieuwe build. (3.6, 13 dec)
-const VERSIE = 'v3.6';
+// Service worker: bewaart de spelbestanden zodat ze offline werken. Verhoog VERSIE bij elke nieuwe build.
+const VERSIE = 'v3.7';
 const BESTANDEN = ['./', './index.html', './romaterra.html', './ironfront.html', './terrastate.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSIE).then((c) => c.addAll(BESTANDEN).catch(() => {})).then(() => self.skipWaiting()));
