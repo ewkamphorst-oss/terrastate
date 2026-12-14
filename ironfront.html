@@ -35881,9 +35881,9 @@ body.lk-I #view .p250top h2{font-variant-caps:all-small-caps;text-transform:none
 body[class*="lk-"] #view .p250sub{font-family:var(--lk-head);font-style:normal;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:600;color:var(--muted)}
 
 /* background texture per skin (+ optional img/<game>/textuur.jpg under the gradients) */
-body.lk-T{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),var(--lk-appbg),url(img/play/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
-body.lk-R{background:radial-gradient(130% 100% at 50% 40%,transparent 40%,rgba(0,0,0,.6) 100%),radial-gradient(45% 35% at 18% 22%,rgba(120,36,48,.16),transparent 70%),radial-gradient(40% 40% at 82% 68%,rgba(227,179,65,.05),transparent 70%),radial-gradient(30% 25% at 60% 12%,rgba(255,255,255,.025),transparent 70%),var(--lk-appbg),url(img/romaterra/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
-body.lk-I{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 59%,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),var(--lk-appbg),url(img/ironfront/textuur.jpg) center/cover;background-attachment:fixed;background-color:var(--bg)}
+body.lk-T{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(110,190,255,.04) 0 1px,transparent 1px 28px),var(--lk-appbg);background-attachment:fixed;background-color:var(--bg)}
+body.lk-R{background:radial-gradient(130% 100% at 50% 40%,transparent 40%,rgba(0,0,0,.6) 100%),radial-gradient(45% 35% at 18% 22%,rgba(120,36,48,.16),transparent 70%),radial-gradient(40% 40% at 82% 68%,rgba(227,179,65,.05),transparent 70%),radial-gradient(30% 25% at 60% 12%,rgba(255,255,255,.025),transparent 70%),var(--lk-appbg);background-attachment:fixed;background-color:var(--bg)}
+body.lk-I{background:radial-gradient(130% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%),repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 59%,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),var(--lk-appbg);background-attachment:fixed;background-color:var(--bg)}
 
 /* top bar: resource tiles */
 html body[class*="lk-"] .strip{border:0;background:none;box-shadow:none;gap:5px;align-items:stretch}
@@ -36343,7 +36343,7 @@ html body[class*="lk-"] .btn[aria-label]::after,html body[class*="lk-"] .btn[dat
 html body[class*="lk-"] .btn[aria-label="Close"],html body[class*="lk-"] .p13box .btn[data-x][aria-label]{width:34px;min-width:34px;height:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border-radius:2px!important;letter-spacing:0!important;flex:0 0 34px}
 /* (2) sticky header, solid, cuts nothing */
 html body[class*="lk-"] .p13box{padding-top:0!important;font-family:'Archivo',system-ui,sans-serif}
-html body[class*="lk-"] .p13box>.row.between:first-child{position:sticky;top:0;z-index:5;margin:0 -22px 14px;padding:10px 22px;background:var(--panel2)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25))!important;border-bottom:1px solid var(--accent);box-shadow:0 6px 0 -3px var(--panel2),0 1px 0 var(--lk-fr)}
+html body[class*="lk-"] .p13box>.row.between:first-child{position:sticky;top:0;z-index:5;margin:0 -22px 14px;padding:10px 22px;background:var(--panel2)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25))!important;border-bottom:1px solid var(--accent);box-shadow:0 6px 0 -3px var(--panel2),0 1px 0 var(--lk-fr)}@media(max-width:560px){.p13box>.row.between:first-child{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}}
 html body[class*="lk-"] .p13box>.row.between:first-child .mono{font-family:var(--lk-head);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
 html body[class*="lk-"] .p13box>.row.between:first-child .mono::before{content:'';display:inline-block;width:7px;height:7px;margin-right:9px;background:var(--accent);transform:rotate(45deg);vertical-align:1px}
 /* (3) result banner */
@@ -36433,11 +36433,13 @@ if(typeof nxrCoal!=='function'||typeof p168Adj!=='function'||window.__zb)return;
 var ZB={FORT:2.2,MASSR:1.2,MASSAIM:1.4,GSEND:0.6,MGAP:6,REGEN:0.06,SEND:0.2,MSEND:0.5,WIN:8,CD:5,SGAP:4,EVERY:3,MAXL:3,END:20};window.ZB=ZB;
 function Z(){return G._zb||(G._zb={mass:0,joint:0,siege:0,split:0,wait:0,recall:0,help:0,launches:0,fleets:0,peakA:0,peakD:0,peakR:0});}
 function isNx(r){return !!(r&&r.nexus);}
+/* 26.3.4: the fortress wears down the longer one holder keeps the Nexus: full x2.2 for 6 turns, then -0.05 a turn down to x1.3. A long hold needs live guards, not only walls. Same rule for players and computer, solo and multiplayer. */
+function zbFort(r){var h=0;try{h=nxrHeld(r)||0;}catch(e){}return Math.max(1.3,ZB.FORT-0.05*Math.max(0,h-6));}window.zbFort=zbFort;
 /* ---- 1. fortress ---- */
-var _rd=_regionDef;_regionDef=function(r){var v=_rd.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*ZB.FORT:v;};
-var _rr=regionReinforce;regionReinforce=function(r){var v=_rr.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*ZB.FORT:v;};
+var _rd=_regionDef;_regionDef=function(r){var v=_rd.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*zbFort(r):v;};
+var _rr=regionReinforce;regionReinforce=function(r){var v=_rr.apply(this,arguments);return (isNx(r)&&r.owner!=null)?v*zbFort(r):v;};
 var _adj=p168Adj;p168Adj=function(R,lc,lf,defC,r){_adj.apply(this,arguments);
- try{if(!R||!defC||!isNx(r))return;var F=ZB.FORT;R.ratio=Math.max(0,R.ratio/F);R.success=R.ratio>=1;R.captured=R.ratio>=1.25&&moraleOf(lc)>.3;
+ try{if(!R||!defC||!isNx(r))return;var F=zbFort(r);R.ratio=Math.max(0,R.ratio/F);R.success=R.ratio>=1;R.captured=R.ratio>=1.25&&moraleOf(lc)>.3;
   try{R.defP=Math.round(R.defP*F);if(R.detail){R.detail.dRaw=Math.round(R.detail.dRaw*F);R.detail.needSuccess=R.detail.dRaw;R.detail.needCapture=Math.round(R.detail.dRaw*1.25);R.detail.fortress=F;}}catch(e){}
   var P=R.phases||[];P.forEach(function(x){if(x.p==='Ground'){x.t=String(x.t).replace(/\(ratio [0-9.]+\)/,'(ratio '+R.ratio.toFixed(2)+')');x.win=R.success;}
    if(x.p==='Occupation'){x.t=R.captured?'Defence broke, region captured':R.success?'Defence bloodied but held':'Assault repelled';x.win=R.captured;}});
@@ -36479,13 +36481,13 @@ function nxrCoal2(S,lead){var hold=lead.owner;try{if(hold&&typeof newbieProtecte
  var wave=anyWave(ids)||G.tick-(zb.lm||-99)<ZB.MGAP;var cands=[];clans.forEach(function(cl){var cs=zb.co[cl.id]=zb.co[cl.id]||{cd:-99};if(G.tick<cs.cd||engaged(cl,ids))return;
   var mem=[];clanMembers(cl).forEach(function(m){var e=eligible(m,lead.lands);if(e)mem.push(e);});if(mem.length)cands.push({cl:cl,cs:cs,mem:mem});});
  function power1(e,f){var c=comOf(e.m,f);var p=0;try{p=power(e.m,'atk',c)*(1+nxrSiege(e.r,G.tick+e.t+1));}catch(x){}return {c:c,p:p};}
- function tryMass(group,joint){if(wave||lead.lands.some(function(r){return nxrHeld(r)<1;}))return false;var all=[];group.forEach(function(g){g.mem.forEach(function(e){var f=ZB.MSEND*(0.8+0.4*((e.m.pers&&e.m.pers.aggression)||50)/100);var q=power1(e,f);if(fleetSize(q.c)>=60)all.push({m:e.m,r:e.r,t:e.t,f:f,c:q.c,p:q.p});});});
+ function tryMass(group,joint){var nrW0=false;try{var nX0=nexus();nrW0=!!(nX0&&nX0.commandCenter&&nX0.ccHolder!=null&&(NEXUS_HOLD-(nX0.ccHeld||0))<=5);}catch(e){}if((wave&&!nrW0)||lead.lands.some(function(r){return nxrHeld(r)<1;}))return false;var all=[];group.forEach(function(g){g.mem.forEach(function(e){var f=ZB.MSEND*(0.8+0.4*((e.m.pers&&e.m.pers.aggression)||50)/100);var q=power1(e,f);if(fleetSize(q.c)>=60)all.push({m:e.m,r:e.r,t:e.t,f:f,c:q.c,p:q.p});});});
   if(!all.length)return false;var D=defEst(lead,group[0].cl.id);var P=all.reduce(function(a,b){return a+b.p;},0);if(D<=0)D=1;
-  if(P<ZB.MASSR*D)return false;
+  var nrW=false;try{var nX=nexus();nrW=!!(nX&&nX.commandCenter&&nX.ccHolder!=null&&(NEXUS_HOLD-(nX.ccHeld||0))<=5);}catch(e){}var MR=nrW?1.0:ZB.MASSR;if(P<MR*D)return false;
   var k=Math.min(1,ZB.MASSAIM*D/P);var byR={};all.forEach(function(b){(byR[b.r.id]=byR[b.r.id]||{r:b.r,L:[]}).L.push(b);});
   var bestG=Object.keys(byR).map(function(i){return byR[i];}).sort(function(a,b){return b.L.length-a.L.length;})[0];
   var tr=bestG.r;var list=[];var pA=0;all.forEach(function(b){var h=homeFor(b.m,tr);if(!h)return;var t=travelFor(b.m,h,tr);if(t>ZB.WIN)return;var c={};for(var u in b.c){var n=Math.floor(b.c[u]*k);if(n>0)c[u]=n;}if(fleetSize(c)<40)return;list.push({m:b.m,com:c,t:t});try{pA+=power(b.m,'atk',c)*(1+nxrSiege(tr,G.tick+t+1));}catch(e){}});
-  if(!list.length||pA<ZB.MASSR*D)return false;
+  if(!list.length||pA<MR*D)return false;
   var n=launch(list,tr,hold);if(!n)return false;group.forEach(function(g){g.cs.cd=G.tick+ZB.CD;});zb.lm=G.tick;wave=true;z.mass++;if(joint)z.joint++;if(pA>z.peakA){z.peakA=Math.round(pA);}if(D>z.peakD)z.peakD=Math.round(D);z.peakR=Math.max(z.peakR,+(pA/D).toFixed(2));
   z.lastMass={t:G.tick,A:Math.round(pA),D:Math.round(D),n:n,clans:group.map(function(g){return g.cl.tag||g.cl.id;})};
   try{news('war','⚔ '+group.map(function(g){return g.cl.name;}).join(' + ')+' launch a joint strike on '+tr.name+': '+n+' armies, landing together in '+Math.max.apply(null,list.map(function(b){return b.t;}))+' turns.');}catch(e){}try{group.forEach(function(g){clanMembers(g.cl).forEach(function(m){if(m&&m.isAI===false&&!m.retired)sitrep(m,'battle','Joint strike launched on '+tr.name+': '+n+' armies.',{coord:tr.coord});});});}catch(e){}return true;}
@@ -36590,5 +36592,314 @@ for(var k in _pj)try{projection[k]=_pj[k];}catch(e){}for(var k2 in _bc)try{battl
 moraleOf=function(c){if(!c||arguments.length!==1)return _m.apply(this,arguments);var k=G.tick+':'+(c.stab||0)+':'+((c.commanders||[]).length);var v=M.get(c);if(v&&v.k===k)return v.v;var r=_m.call(this,c);M.set(c,{k:k,v:r});return r;};
 for(var x in _m)try{moraleOf[x]=_m[x];}catch(e){}})();
 </script><script>__WC.probe("snel26b#152")</script>
+<script>/* layer26_ai AI-aanvulling (13 dec 2026), alleen solo. Planetarion-stijl alliantie-oorlog voor computerallianties:
+   1. Lokaanval: als een computeralliantie in OORLOG een joint strike lanceert, stuurt soms een tweede lid een echte vloot
+      naar een ander land van dezelfde vijand, die vóór de echte inslag aankomt maar 2 beurten ervoor wordt teruggeroepen
+      (zelfde regels als de speler: terugroepen kan tot 2 beurten voor aankomst). Verdedigers moeten scouten wat echt is.
+   2. Nieuwe vijand: weigert het spel een oorlogsverklaring omdat de vijand al door anderen wordt aangevallen
+      ("Others are already at war with them"), dan kiest de alliantie een ander doel (liefst een vijand waarmee ze al in
+      oorlog is, anders een buur die niet veel sterker is). Ze kiest liever een vijand die nog door weinig andere allianties gekozen is, zodat niet iedereen op dezelfde vijand afgaat. Een opgelegde coalitie-vijand (B._forced) die niet aan te vallen is, vervalt dan. Vroeger bleef ze het hele seizoen hetzelfde doel proberen, zodat
+      een alliantie (ook die van de speler) bijna nooit tot een gezamenlijke aanval kwam.
+   3. Oorlog naast de Nexus: weigert de Nexus-rem een joint strike op de Nexus (er loopt er al een, of het is te vroeg),
+      en is de alliantie in oorlog, dan zet de officier die joint strike in op een land van de oorlogsvijand
+      (eerst scouten, alleen als de alliantie het land kan breken). In korte seizoenen zat de alliantie bijna het hele
+      seizoen in de Nexus-fase, waar alle joint strikes naar de Nexus gingen en geweigerd werden.
+   4. Plek voor de speler: zit de speler in de alliantie die een joint strike lanceert, dan houden computerleden de laatste
+      plek (max 5 legers) vrij, zowel bij de lancering (acsAiPick) als bij later meedoen (cmdJoinACS), zolang de speler nog op tijd kan aankomen, en een joint uit deel 3 landt laat genoeg dat de
+      speler kan meedoen. Eerder vulden computerleden alle 5 plekken direct, zodat de speler nooit kon meedoen.
+   Eerlijk (C17): alleen gewone commando's, geen extra informatie. Elke wrapper roept de vorige versie aan (L13). */
+(function(){try{
+var A=function(){if(!G._ai10)Object.defineProperty(G,'_ai10',{value:{feint:0,recalled:0,landed:0,retarget:0,warFb:0,warScout:0,F:[]},writable:true,configurable:true,enumerable:false});return G._ai10;};
+var solo=function(){try{return typeof isSoloGame==='function'&&isSoloGame();}catch(e){return false;}};
+var units=function(f){try{return fleetSize(f.units||{});}catch(e){return 0;}};
+function feintFor(o,tr,landTick){
+  var cl=clanOf(o);if(!cl||tr.nexus||tr.owner==null)return;var tO=G.countries[tr.owner];if(!tO||tO.clan==null||!clanAtWar(cl.id,tO.clan))return;
+  var P=(G.countries[cl.leader]||o).pers||{};var chance=0.35+((P.risk||50)-50)/250+((P.aggression||50)-50)/250;if(Math.random()>chance)return;
+  var foe=(G.clans||[]).find(function(x){return x.id===tO.clan;});if(!foe)return;
+  var lead=G.countries[cl.leader]||o;var B=brainOf(cl)||{met:{}};
+  var regs=[];clanMembers(foe).forEach(function(m){if(m.retired)return;if(!aiKnowsClan(lead,m.id)&&B.met[m.id]==null)return;regionsOf(m).forEach(function(r){if(!r.nexus&&r.id!==tr.id)regs.push(r);});});
+  if(!regs.length)return;
+  var mem=clanMembers(cl).filter(function(m){if(!m.isAI||m.retired||m.id===o.id||!regionsOf(m).length)return false;if(fleetSize(m.units||{})<400)return false;
+    try{if(incomingTo(m.id).some(function(x){return x.threat>=0.45;}))return false;}catch(e){}return true;});
+  for(var i=0;i<mem.length&&i<4;i++){var m=mem[i];
+    var opts=regs.map(function(r){var h=homeFor(m,r);return h?{r:r,tv:travelFor(m,h,r)}:null;}).filter(function(x){return x&&x.tv>=3&&G.tick+x.tv<=landTick;});
+    if(!opts.length)continue;var pick=opts[Math.floor(Math.random()*opts.length)];
+    var com={};UNIT.forEach(function(u){var n=m.units[u.k]||0;if(n>0&&u.cls!=='sam')com[u.k]=Math.floor(n*0.4);});if(fleetSize(com)<300)continue;
+    var dep=Math.max(0,Math.min(6,landTick-1-G.tick-pick.tv));var res;
+    var sk=P177_SKIP;try{P177_SKIP=1;res=cmdOp(m,pick.r.id,com,{departIn:dep});}finally{P177_SKIP=sk;}
+    if(res&&res.ok){var fl=(m.fleets||[]).filter(function(f){return f&&f.target===pick.r.id;}).pop();if(fl){fl._feint=1;A().F.push([m.id,fl.id]);A().feint++;}return;}}
+}
+var _fbBusy=0;
+function warFallback(o){var cl=clanOf(o);if(!cl)return;var B=brainOf(cl);if(!B||B.target==null||!clanAtWar(cl.id,B.target))return;
+  if((G.acs||[]).some(function(op){return op&&op.clan===cl.id;}))return;var TS=brainTS();if(G.tick-(B._fbAt||-99)<3*TS)return;B._fbAt=G.tick;
+  var foe=(G.clans||[]).find(function(x){return x.id===B.target;});if(!foe)return;var lead=G.countries[cl.leader]||o;
+  var regs=[];clanMembers(foe).forEach(function(m){if(m.retired)return;if(!aiKnowsClan(lead,m.id)&&B.met[m.id]==null)return;regionsOf(m).forEach(function(r){if(!r.nexus)regs.push(r);});});
+  var home0=regionsOf(o)[0];if(!regs.length||!home0)return;
+  var key=function(r){return aiGuessDef(o,r)+travelFor(o,home0,r)*300;};regs.sort(function(a,b){return key(a)-key(b);});var tr=regs[0];
+  var h=homeFor(o,tr);var tv=h?travelFor(o,h,tr):99;if(tv>ACS_MAX_WINDOW-1)return;
+  var known=aiKnownDef(o,tr);if(known==null){try{var q=aiScoutAndShare(o,tr.id);if(q&&q.ok)A().warScout++;}catch(e){}return;}
+  var est=clanMembers(cl).filter(function(m){if(!m.isAI||!regionsOf(m).length)return false;var hm=homeFor(m,tr);return hm&&travelFor(m,hm,tr)<=ACS_MAX_WINDOW;}).reduce(function(s,m){return s+power(m,'atk')*0.45;},0);
+  if(est<known*1.3)return;
+  var com=null;try{com=aiStrikeForce(o,tr,0.6,1.05);}catch(e){}if(!com||!fleetSize(com)){com={};UNIT.forEach(function(u){var n=o.units[u.k]||0;if(n>0&&u.cls!=='sam')com[u.k]=Math.floor(n*0.55);});}if(!fleetSize(com))return;
+  var off=Math.min(ACS_MAX_WINDOW,tv+2);try{var me0=G.countries[G.you];if(me0&&me0.isAI===false&&me0.clan===cl.id){var mh=homeFor(me0,tr);if(mh)off=Math.min(ACS_MAX_WINDOW,Math.max(off,travelFor(me0,mh,tr)+1));}}catch(e){}var r0;_fbBusy=1;try{r0=cmdLaunchACS(o,tr.id,com,off);}finally{_fbBusy=0;}
+  if(r0&&r0.ok){A().warFb++;B.opAt=G.tick;B.op={rid:tr.id,stage:'launched',t:G.tick,land:G.tick+off};
+    try{cmdWarAlert(o,tr.id,off,'Joint strike, all hands. Join it in Homeland.');}catch(e){}
+    try{var hd=tr.owner!=null?G.countries[tr.owner]:null;if(hd&&hd.isAI===false&&hd.clan!==cl.id)sitrep(hd,'alert','⚔ '+cl.name+' ['+cl.tag+'] launched a coordinated assault on '+tr.name+', lands in '+off+'t. Reinforce now.',{coord:tr.coord,sev:3,go:'fleets'});}catch(e){}
+    try{var me=G.you!=null?G.countries[G.you]:null;if(me&&me.clan===cl.id&&wantNotif(me,'combat'))sitrep(me,'alliance','⚔ '+leaderName(o)+' ['+o.tag+'] leads our joint strike on '+tr.name+' ('+tr.coord+'), impact in '+off+'t. Join it in Homeland.',{coord:tr.coord,sev:1,go:'fleets'});}catch(e){}}}
+if(typeof cmdLaunchACS==='function'){var _acs=cmdLaunchACS;cmdLaunchACS=function(c,rid){var r=_acs.apply(this,arguments);
+  try{if(r&&r.ok&&c&&c.isAI&&solo()){var tr=_rgId(rid);var op=(G.acs||[]).filter(function(x){return x&&x.target===rid;}).pop();var land=op&&(op.land||op.landTick||op.impact);
+    if(!land){var off=arguments[3]||0;land=G.tick+(off||8);}if(tr)feintFor(c,tr,land);}
+    else if(r&&!r.ok&&!_fbBusy&&c&&c.isAI&&solo()){var t2=_rgId(rid);if(t2&&t2.nexus&&/Nexus needs a joint strike|Too small/.test(r.error||''))warFallback(c);}}catch(e){}return r;};try{window.cmdLaunchACS=cmdLaunchACS;}catch(e){}}
+function feintTick(){if(!solo()||!G._ai10||!G._ai10.F.length)return;var S=G._ai10;
+  S.F=S.F.filter(function(p){var c=G.countries[p[0]];var f=c&&(c.fleets||[]).find(function(x){return x.id===p[1];});if(!f)return false;if(f.status==='staged')return true;if(f.status!=='outbound')return false;
+    var left=f.eta-G.tick;if(left<=2){if(left===2){var q=recallFleet(c,f.id);if(q&&q.ok){S.recalled++;return false;}}S.landed++;return false;}return true;});}
+function pileOn(tid){return (G.wars||[]).filter(function(w){return (w.a===tid||w.b===tid)&&G.tick-(w.start||0)<6;}).length;}
+function retarget(cl,tid){var B=brainOf(cl);if(!B)return;var score=function(x){return clanMembers(x).reduce(function(s,m){return s+(m._lastScore||0);},0);};var myS=score(cl);var best=null,bv=-1e9;var tc={};(G.clans||[]).forEach(function(y){if(y.id!==cl.id&&y._brain&&y._brain.target!=null)tc[y._brain.target]=(tc[y._brain.target]||0)+1;});
+  (G.clans||[]).forEach(function(x){if(x.id===cl.id||x.id===tid||!clanMembers(x).length)return;var st=dipStatus(cl.id,x.id);if(st==='allied'||st==='nap')return;
+    var war=clanAtWar(cl.id,x.id);var d=99;try{d=brainDist(cl,x);}catch(e){}if(!war&&(d>3||pileOn(x.id)>=2))return;var s=score(x);if(!war&&s>myS*1.8)return;if(!war&&(tc[x.id]||0)>=2)return;
+    var v=(war?100:0)+(myS/Math.max(1,s))*30-d*6-(d>2?20:0)-(s>myS*1.3?20:0)-(tc[x.id]||0)*25;if(v>bv){bv=v;best=x;}});
+  if(best){if(B._forced&&B._forced.id===tid)B._forced=null;B.target=best.id;B.since=G.tick;B.op=null;B.goalSet=null;A().retarget++;}}
+if(typeof cmdDeclareWar==='function'){var _dw=cmdDeclareWar;cmdDeclareWar=function(c,tid){var r=_dw.apply(this,arguments);
+  try{if(r&&!r.ok&&c&&c.isAI&&solo()&&/Others are already at war/.test(r.error||'')){var cl=clanOf(c);if(cl&&cl.leader===c.id)retarget(cl,tid);}}catch(e){}return r;};try{window.cmdDeclareWar=cmdDeclareWar;}catch(e){}}
+if(typeof acsAiPick==='function'){var _pick=acsAiPick;acsAiPick=function(c,cl,r,com,off){var res=_pick.apply(this,arguments);
+  try{var me=G.countries[G.you];if(solo()&&res&&res.parts&&me&&me.isAI===false&&!me.retired&&cl&&me.clan===cl.id&&c&&c.id!==me.id&&r&&fleetSize(me.units||{})>0){
+    var h=homeFor(me,r);var MAXF=(typeof ACS_MAX_FLEETS==='number'?ACS_MAX_FLEETS:5);
+    if(h&&travelFor(me,h,r)<=(off||0)&&res.parts.length>MAXF-2){res.parts=res.parts.slice(0,MAXF-2);}}}catch(e){}return res;};try{window.acsAiPick=acsAiPick;}catch(e){}}
+if(typeof cmdJoinACS==='function'){var _jn=cmdJoinACS;cmdJoinACS=function(c,opId){try{if(c&&c.isAI&&solo()){var op=(G.acs||[]).find(function(o){return o&&o.id===opId;});var me=G.countries[G.you];
+    if(op&&me&&me.isAI===false&&!me.retired&&me.clan!=null&&op.clan===me.clan&&me.id!==c.id){var fl=op.fleets||[];var MAXF=(typeof ACS_MAX_FLEETS==='number'?ACS_MAX_FLEETS:5);
+      if(!fl.some(function(f){return f.owner===me.id;})&&fl.length>=MAXF-1){var r=_rgId(op.target);var h=r&&homeFor(me,r);if(h&&travelFor(me,h,r)<=op.landTick-G.tick&&fleetSize(me.units||{})>0)return err('The last place in this joint strike is kept for your ally.');}}}}catch(e){}
+  return _jn.apply(this,arguments);};try{window.cmdJoinACS=cmdJoinACS;}catch(e){}}
+if(typeof aiBrainTick==='function'){var _bt=aiBrainTick;aiBrainTick=function(){var r=_bt.apply(this,arguments);try{feintTick();}catch(e){}return r;};try{window.aiBrainTick=aiBrainTick;}catch(e){}}
+}catch(e){}})();
+</script><script>__WC.probe("layer26_ai#ai")</script>
+<script>/* layer26_bk (balanskeuring 13 dec 2026): berichten die elkaar tegenspreken.
+   Een aanvaller stuurt soms twee legers op hetzelfde land. Vecht het eerste en keert het tweede om, dan stond er
+   "CALLED OFF ... did not land" naast het gevecht van dezelfde aanvaller. Nu heet die regel "second wave turned back".
+   Wrapper om sitrep: roept altijd de vorige versie aan, verandert alleen de tekst van die ene regel. */
+(function(){try{if(typeof sitrep!=='function'||sitrep.__bk)return;
+ var _s=sitrep;
+ var w=function(c,cls,line){try{if(cls==='battle'&&typeof line==='string'&&line.indexOf('CALLED OFF: the attack on ')===0&&typeof G!=='undefined'&&G){
+   var m=/^CALLED OFF: the attack on (.+?) by (.+?) \(attack ([^)]*)\)/.exec(line);
+   if(m){var land=m[1],from=m[2];var bt=(G.battles||[]).find(function(b){return b&&Math.abs((b.tick||0)-G.tick)<=3&&b.atkName===from&&b.outcome!=='skirmish'&&land.indexOf(b.region)===0;});
+    if(bt){var a=[].slice.call(arguments);a[2]='SECOND WAVE TURNED BACK: '+from+' fought at '+land+' and sent its other force (attack '+m[3]+') home without landing.';return _s.apply(this,a);}
+    /* een ander leger van dezelfde aanvaller is nog onderweg naar of vecht op dit land: zeg dat, geen "called off" */
+    var o=(G.countries||[]).find(function(x){return x&&x.name===from;});var rg=(G.regions||[]).find(function(x){return x&&land.indexOf(x.name)===0;});
+    if(o&&rg&&(o.fleets||[]).some(function(f){return f&&f.target===rg.id&&(f.status==='outbound'||f.status==='battle'||f.status==='staged');})){var b2=[].slice.call(arguments);b2[2]='ONE FORCE TURNED BACK: '+from+' pulled one army (attack '+m[3]+') off '+land+', but another of their armies is still on its way there. Stay ready.';return _s.apply(this,b2);}}}}catch(e){}
+  return _s.apply(this,arguments);};
+ w.__bk=1;sitrep=w;try{window.sitrep=w;}catch(e){}
+}catch(e){console.error('layer26_bk sitrep',e);}})();
+</script>
+<script>/* layer26_bk deel 2 (balanskeuring 13 dec 2026): de scout mag niet stilletjes verouderen tijdens een mars.
+   Meting 26.3.3: bij 42 van 106 aanvallen was de verdediging bij de landing meer dan 2x het scoutgetal. Oorzaken:
+   (1) het doelland kreeg onderweg een andere eigenaar (vaak met zijn hele thuisleger erachter), (2) de verdediger zette
+   er na de scout troepen neer. Planetarion: je scant vlak voor de landing opnieuw. Nu meldt het verslag:
+   - TARGET CHANGED HANDS als je doelland onderweg een nieuwe eigenaar krijgt;
+   - LANDS NEXT TURN als je leger volgende beurt landt en je laatste scout 3+ beurten oud is.
+   Geeft geen nieuwe informatie over de vijand (eigenaarswissel is openbaar). Wrapper om runTick: roept eerst de vorige versie aan. */
+(function(){try{if(typeof runTick!=='function'||runTick.__bk2)return;
+ function me(){try{return (typeof G!=='undefined'&&G&&G.you!=null)?G.countries[G.you]:null;}catch(e){return null;}}
+ function nm(o){try{return o?(o.name||o.tag||'another nation'):'nobody';}catch(e){return 'another nation';}}
+ function watch(){try{const c=me();if(!c||c.isAI!==false)return;
+  (c.fleets||[]).forEach(f=>{try{if(!f||f.status!=='outbound'||f.target==null||f.intent==='garrison'||f.intent==='reinforce'||f.intent==='station'||f._shieldTest)return;
+   const r=_rgId(f.target);if(!r||r.owner===c.id)return;
+   if(f._bkO===undefined){f._bkO=(r.owner==null?-1:r.owner);return;}
+   const now=(r.owner==null?-1:r.owner);
+   if(now!==f._bkO&&!f._bkC&&now!==-1){f._bkC=1;f._bkO=now;
+     sitrep(c,'intel','TARGET CHANGED HANDS: '+r.name+' was taken by '+nm(G.countries[now])+' while your army marches (it lands turn '+f.eta+'). Your scout report was about the old owner: scout again, or recall the army.',{coord:r.coord,go:'fleets',sev:1});}
+   if(r.owner!=null&&(f.eta-G.tick)===1&&!f._bkL){f._bkL=1;const it=(c._regionIntel||{})[r.id];const age=it&&!it.miss?G.tick-it.tick:null;
+     if(age==null||age>=3)sitrep(c,'intel','LANDS NEXT TURN: your army hits '+r.name+'. '+(age==null?'You have no scout report of it':'Your last scout is '+age+' turns old')+', so defenders may have moved in. Scout again for a sure result.',{coord:r.coord,go:'fleets'});}
+  }catch(e){}});}catch(e){}}
+ const _t=runTick;const w=function(){const out=_t.apply(this,arguments);try{if(out&&typeof out.then==='function')out.then(watch,()=>{});else watch();}catch(e){}return out;};
+ w.__bk2=1;runTick=w;try{window.runTick=w;}catch(e){}
+}catch(e){console.error('layer26_bk runTick',e);}})();
+</script>
+<script>__WC.probe("layer26_bk#bk")</script>
+<script>/* snel26d (perf, 26.3.4): at most 60 computer strike plans (dry-run battles) per turn world-wide; a computer country over the budget waits a turn with its attack. Players are never limited, and plans against a player or a player's alliance are never limited either (only computer against computer). */
+(function(){if(window.__snelR25||typeof r25Strike!=='function')return;window.__snelR25=1;var _r=r25Strike,T=-1,n=0,MAX=60;
+function hum(r){try{var o=r&&r.owner!=null?G.countries[r.owner]:null;if(!o)return false;if(o.isAI===false)return true;if(o.clan!=null)return G.countries.some(function(m){return m&&m.isAI===false&&!m.retired&&m.clan===o.clan;});}catch(e){}return false;}
+r25Strike=function(c,r){try{if(c&&c.isAI!==false&&!hum(r)){if(T!==G.tick){T=G.tick;n=0;}if(++n>MAX){G._snelR25=(G._snelR25||0)+1;return null;}}}catch(e){}return _r.apply(this,arguments);};
+for(var k in _r)try{r25Strike[k]=_r[k];}catch(e){}})();
+</script>
+<script>/* layer26_nx5 deel 1 (26.3.5, 14 dec 2026): THE LAST CHANCE COALITION.
+   Measured in the 26.3.4 check: in 3 of 36 seasons the Nexus holder was never replaced in the last 30 turns and twice a holder won early on the
+   hold clock. The rival alliances had more than enough troops (often 50x the Nexus defence within 8 turns), but every alliance only looked at its
+   own eligible members, aimed at 1.4x the defence it saw at launch, and the holder's allies then stacked guards while the fleets marched.
+   New rule, the same for every holder (player or computer, solo or multiplayer), on top of the existing coalition (nxrCoal is wrapped, the old one
+   always runs first): when a holder is close to winning (Command Center clock at 9 turns or less) or has held the Nexus 14 turns (8 in the final
+   window), and no strike big enough is already marching, ALL computer alliances that are not allied to the holder put one strike together:
+   at most 60% of each army, only nations not themselves under heavy attack, landing on the same turn, sized to 1.6x the defence expected at landing
+   (current defence plus guards on the way; 1.25x when the clock has 5 turns or less). Armies already marching count only when they land together. If the world cannot reach that, nobody marches (no feeding the fortress). Every 2 turns at most.
+   Counters: G._zb.lc (strikes), G._zb.lcWait (checks without a strike), G._zb.lcLast. */
+(function(){
+if(window.__nx5lc||typeof nxrCoal!=='function'||typeof window.ZB==='undefined')return;window.__nx5lc=1;
+var _prev=nxrCoal;
+function Z(){return G._zb||(G._zb={});}
+function heldOf(r){try{return nxrHeld(r)||0;}catch(e){return 0;}}
+function dOf(r){var D=0;try{D=regionDef(r)+regionReinforce(r);}catch(e){}return D;}
+function pact(a,b){try{return a!=null&&b!=null&&(a===b||['nap','allied'].indexOf(dipStatus(a,b))>=0);}catch(e){return false;}}
+function clockLeft(hold){try{var nx=nexus();if(nx&&nx.commandCenter&&nx.ccHolder!=null&&(nx.ccHolder===hold.id||nx.owner===hold.id))return (typeof NEXUS_HOLD==='number'?NEXUS_HOLD:12)-(nx.ccHeld||0);}catch(e){}return 99;}
+function inFin(){try{return !!G._overtime||endgameLeft()<=FINALE_WINDOW;}catch(e){return false;}}
+/* what is already marching, by landing turn: only armies that land on the same turn (or one apart) count as one blow; a stream of single armies does not */
+function incomingOn(ids,hc){var B={},n=0;G.countries.forEach(function(o){if(!o||o.retired||(hc!=null&&o.clan===hc))return;(o.fleets||[]).forEach(function(f){if(!f||!ids.has(f.target)||f.intent==='garrison'||f.intent==='reinforce')return;if(f.status!=='outbound'&&f.status!=='staged'&&f.status!=='battle')return;var p=f._atkP;if(p==null){try{p=power(o,'atk',f.units);}catch(e){p=0;}}var e=f.status==='battle'?G.tick:(f.eta||G.tick);B[e]=(B[e]||0)+p;n++;});});var A=0;Object.keys(B).forEach(function(k){var e=+k;var v=(B[e]||0)+(B[e+1]||0);if(v>A)A=v;});return {A:A,n:n};}
+function guardsOnWay(r,hc,holdId){var g=0;G.countries.forEach(function(o){if(!o||o.retired||!(o.id===holdId||(hc!=null&&o.clan===hc)))return;(o.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&(f.intent==='garrison'||f.intent==='reinforce')&&(f.status==='outbound'||f.status==='staged')){try{g+=power(o,'def',f.units);}catch(e){}}});});var F=1;try{F=zbFort(r);}catch(e){}return g*F;}
+function comOf(m,f){var o={};UNIT.forEach(function(u){if(u.cls==='sam')return;var n=Math.floor((m.units[u.k]||0)*f);if(n>0)o[u.k]=n;});return o;}
+function lastChance(S,lead){var hold=lead&&lead.owner;if(!hold||!lead.lands||!lead.lands.length)return;var z=Z();
+ var hc=hold.clan;var tr=lead.lands.slice().sort(function(a,b){return heldOf(b)-heldOf(a);})[0];var held=heldOf(tr);var left=clockLeft(hold);
+ var urgent=left<=9||held>=14||(inFin()&&held>=8);if(!urgent)return;
+ S.lc=S.lc||{t:-99};if(G.tick-S.lc.t<2)return;S.lc.t=G.tick;
+ var ids=new Set(lead.lands.map(function(r){return r.id;}));
+ var Dexp=(dOf(tr)+guardsOnWay(tr,hc,hold.id))*1.15;if(Dexp<=0)Dexp=1;
+ var inc=incomingOn(ids,hc);if(inc.A>=1.4*Dexp){z.lcWait=(z.lcWait||0)+1;return;}
+ var need=(left<=5?1.25:1.6)*Dexp-inc.A;if(need<=0)return;
+ var WIN=Math.min(Math.max(ZB.WIN||8,10),Math.max(3,left<99?left+1:10));
+ var C=[];G.countries.forEach(function(m){if(!m||m.retired||m.isAI===false||m.id===hold.id||m.clan==null||pact(m.clan,hc)||m.shield||!regionsOf(m).length)return;
+  try{if(typeof newbieProtected==='function'&&newbieProtected(m))return;}catch(e){}
+  try{if(incomingTo(m.id).some(function(x){return x.threat>=0.8&&x.eta<=4;}))return;}catch(e){}
+  var h=homeFor(m,tr);if(!h)return;var t=99;try{t=travelFor(m,h,tr);}catch(e){}if(t>WIN)return;
+  var c=comOf(m,0.6);if(fleetSize(c)<60)return;var p=0;try{p=power(m,'atk',c);}catch(e){}if(p<=0)return;C.push({m:m,t:t,c:c,p:p});});
+ if(!C.length){z.lcWait=(z.lcWait||0)+1;return;}
+ C.sort(function(a,b){return (b.p/(1+b.t))-(a.p/(1+a.t));});
+ var list=[],P=0;for(var i=0;i<C.length&&list.length<14&&P<need*1.05;i++){list.push(C[i]);P+=C[i].p;}
+ var L=Math.max.apply(null,list.map(function(b){return b.t;}));list=list.filter(function(b){return L-b.t<=6;});P=list.reduce(function(a,b){return a+b.p;},0);
+ if(P<need){z.lcWait=(z.lcWait||0)+1;z.lcShort=Math.round(P/Math.max(1,need)*100)/100;return;}
+ /* trim the strike to the size it needs: no all-in when 1.6x is enough */
+ var k=Math.min(1,need*1.05/P);var n=0;var sk=typeof P177_SKIP!=='undefined';globalThis.__zbL=1;if(sk)P177_SKIP=1;globalThis.__r4race=(hold.isAI===false)?1:0;
+ try{list.forEach(function(b){var c={};for(var u in b.c){var q=Math.floor(b.c[u]*k);if(q>0)c[u]=q;}if(fleetSize(c)<40)return;var r=null;try{r=cmdOp(b.m,tr.id,c,{departIn:Math.max(0,Math.min(6,L-b.t))});}catch(e){}
+  if(!(r&&r.ok)){var E=z.lcErr||(z.lcErr={});var em=String((r&&r.error)||'?').slice(0,60);E[em]=(E[em]||0)+1;}if(r&&r.ok){n++;try{var ff=(b.m.fleets||[])[(b.m.fleets||[]).length-1];if(ff&&ff.target===tr.id)ff._nxc=1;}catch(e){}}});}
+ finally{globalThis.__zbL=0;globalThis.__r4race=0;if(sk)P177_SKIP=0;}
+ if(!n){z.lcWait=(z.lcWait||0)+1;return;}
+ z.lc=(z.lc||0)+1;z.mass=(z.mass||0)+1;z.launches=(z.launches||0)+1;z.fleets=(z.fleets||0)+n;
+ try{S.zb=S.zb||{co:{},t:-99,sg:{}};S.zb.lm=G.tick;}catch(e){}
+ var cls={};list.forEach(function(b){var cl=(G.clans||[]).find(function(x){return x&&x.id===b.m.clan;});if(cl)cls[cl.id]=cl;});var names=Object.keys(cls).map(function(i){return cls[i].name;});
+ z.lcLast={t:G.tick,A:Math.round(P*k),D:Math.round(Dexp),n:n,clans:Object.keys(cls).length,left:left,held:held};
+ z.lastMass={t:G.tick,A:Math.round(P*k),D:Math.round(Dexp),n:n,clans:Object.keys(cls).map(function(i){return cls[i].tag||i;})};
+ try{news('war','⚔ Last chance: '+(names.length>2?names.length+' alliances':names.join(' + '))+' strike '+tr.name+' together before '+hold.name+' wins. '+n+' armies land in '+L+' turns.');}catch(e){}
+ try{G.countries.forEach(function(p){if(!p||p.isAI!==false||p.retired)return;if(p.clan!=null&&cls[p.clan])sitrep(p,'battle','Last chance: your alliance joins a strike of '+n+' armies on '+tr.name+', landing in '+L+' turns.',{coord:tr.coord});});}catch(e){}}
+nxrCoal=function(S,lead){var r=_prev.apply(this,arguments);try{lastChance(S,lead);}catch(e){}return r;};
+for(var k0 in _prev)try{nxrCoal[k0]=_prev[k0];}catch(e){}
+window.__nx5={lastChance:lastChance};
+})();
+</script>
+<script>/* layer26_nx5 deel 2 (26.3.5, 14 dec 2026): SEND HELP SEES THE WHOLE ATTACK.
+   Measured in the 26.3.4 check (alliance profile): help saved 4 of 12 lands. One cause: a computer ally only notices an attack 3 turns before it
+   lands (24.0 rule, unchanged), and the alliance help rows (Overview Do now, Alliance HQ) read the ally's own view. A second army that lands a turn
+   later was left out, so "35% is enough" was shown against 29K while 52K was coming.
+   Now, only while the player's own screen is drawn (go), the incoming list of a computer member of the player's alliance also holds the attacks
+   the player would see on his own land (his radar, stealth rules unchanged). Computer decisions in the turn are not touched (they do not run in go). */
+(function(){
+if(window.__nx5inc||typeof incomingTo!=='function'||typeof go!=='function')return;window.__nx5inc=1;
+var depth=0;var _go=go;
+go=function(){depth++;try{return _go.apply(this,arguments);}finally{depth--;}};try{window.go=go;}catch(e){}
+for(var k0 in _go)try{go[k0]=_go[k0];}catch(e){}
+function me(){try{return G.countries[G.you];}catch(e){return null;}}
+function extra(cid,L){var d=G.countries[cid],c=me();if(!d||!c||d.isAI===false||d.id===c.id||c.clan==null||d.clan!==c.clan)return L;
+ var seen=new Set();L.forEach(function(x){var f=x&&x.fleet;if(f&&f.id!=null)seen.add(String(f.id));});
+ var rad=0;try{rad=radarLevel(c);}catch(e){}var add=[];
+ G.countries.forEach(function(o){if(!o||o.retired||o.id===cid||(o.clan!=null&&o.clan===c.clan))return;(o.fleets||[]).forEach(function(f){
+  if(!f||f.status!=='outbound'||f.intent==='garrison'||f.intent==='reinforce'||seen.has(String(f.id)))return;var r=_rgId(f.target);if(!r||r.owner!==cid)return;
+  var eta=f.eta-G.tick;try{if(f.stealth&&eta>stealthRevealTicks(rad)&&rad<f.stealth)return;}catch(e){}
+  var ap=f._atkP!=null?f._atkP:0;if(f._atkP==null){try{ap=power(o,'atk',f.units);}catch(e){}}var home=_rgId(f.home);
+  add.push({from:o,region:r,eta:eta,size:fleetSize(f.units||{}),atkP:Math.round(ap),threat:ap/Math.max(1,regionDef(r)),fleet:f,origin:home?home.sec:'?',stealth:!!f.stealth,nx5:1});});});
+ (G.acs||[]).forEach(function(op){var r=_rgId(op.target);if(!r||r.owner!==cid||seen.has('acs'+op.id))return;var lead=G.countries[op.leader];if(lead&&lead.clan!=null&&lead.clan===c.clan)return;var comb={};(op.fleets||[]).forEach(function(f){for(var u in (f.units||{}))comb[u]=(comb[u]||0)+(f.units[u]||0);});
+  var ap=op._atkP;if(ap==null){try{ap=power(lead||{ready:'ready',tech:[],commanders:[]},'atk',comb);}catch(e){ap=0;}}
+  add.push({from:lead||{name:'Coalition',tag:'CLN',color:'#f0625f'},region:r,eta:op.landTick-G.tick,size:fleetSize(comb),atkP:Math.round(ap),threat:ap/Math.max(1,regionDef(r)),fleet:{units:comb,seen:false,id:'acs'+op.id,acs:true},origin:'joint',nx5:1});});
+ if(!add.length)return L;return L.concat(add).sort(function(a,b){return a.eta-b.eta;});}
+var _it=incomingTo;
+incomingTo=function(cid){var L=_it.apply(this,arguments);if(depth>0&&!window.__nx5incOff){try{L=extra(cid,L||[]);}catch(e){}}return L;};try{window.incomingTo=incomingTo;}catch(e){}
+for(var k1 in _it)try{incomingTo[k1]=_it[k1];}catch(e){}
+window.__nx5i={extra:extra};
+})();
+</script>
+<script>/* layer26_nx5 deel 3 (26.3.5, 14 dec 2026): SEND HELP BY HAND, LIKE PLANETARION (Wim 14 dec: "zelf invullen hoeveel en wanneer je stuurt, ook de eta").
+   The amount control (amt 25.4: 25/50/75%, All, exact number) stays as it is; under it, when opened:
+   1. "Pick per type": one number per unit type at home (infantry, tanks, ...), for every send that has the control (help, station, join a strike, attack).
+   2. For help and station: "Leave now" or in 1-6 turns, with the arrival turn next to the turn each attack on that land lands. A later departure is an
+      engine order (cmdStation with a 4th argument {departIn}): the army is set aside now and marches on its turn, the same 'staged' state as a scheduled
+      attack, so it also works on a server that runs the same commands.
+   3. For help on a land of the alliance: every attack on the way (also the ones a computer ally has not noticed yet), defence now plus help on the way,
+      what your choice adds, and a "Just enough" choice (the smallest amount that holds with 15% to spare).
+   The automatic button and amount stay the default: nothing changes until the player picks. */
+(function(){'use strict';
+if(window.__nx5man||typeof document==='undefined'||!window.__amt||typeof cmdStation!=='function')return;window.__nx5man=1;
+var A=window.__amt;var X=window.__nx5m={comp:{},delay:{},open:{},armed:null};
+var ME=function(){try{return G.countries[G.you];}catch(e){return null;}};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var FS=function(n){try{return fmt(Math.round(n||0));}catch(e){return String(Math.round(n||0));}};
+var FN=function(n){try{return full(Math.round(n||0));}catch(e){return String(Math.round(n||0));}};
+var TT=function(n){return n+(n===1?' turn':' turns');};
+function U(k){try{return (typeof UBYK!=='undefined'&&UBYK[k])||{n:k};}catch(e){return {n:k};}}
+function home(c){var o={};for(var k in (c.units||{}))if((c.units[k]||0)>0)o[k]=c.units[k];return o;}
+function clampCom(c,com){var o={};for(var k in com){var n=Math.min(Math.floor(com[k]||0),Math.floor((c.units&&c.units[k])||0));if(n>0)o[k]=n;}return o;}
+function sum(u){var n=0;for(var k in (u||{}))n+=u[k]||0;return n;}
+function ridOf(key){var p=String(key||'').split('|');return p[0]==='st'||p[0]==='atk'||p[0]==='march'||p[0]==='acs'?+p[1]:null;}
+/* ---- engine: station with a later departure (4th argument). Same rules as a station now; only the march waits. ---- */
+var _cs=cmdStation;
+cmdStation=function(c,rid,com,opts){var r=_cs.apply(this,arguments);try{var d=opts&&opts.departIn|0;if(d>0&&r&&r.ok&&c){d=Math.min(6,d);var f=null;(c.fleets||[]).forEach(function(x){if(x&&x.target===+rid&&x.status==='outbound'&&(x.intent==='garrison'||x.intent==='reinforce')&&(!f||x.id>f.id))f=x;});
+  if(f){f.status='staged';f.departTick=G.tick+d;f.eta=G.tick+d+(f.travel||Math.max(0,f.eta-G.tick));r.departIn=d;r.eta=f.eta;try{var rg=_rgId(rid);if(c.isAI===false)sitrep(c,'fleet','🕒 Help scheduled for '+(rg?rg.name:'that land')+': leaves in '+TT(d)+', arrives on turn #'+f.eta+'.',{coord:rg?rg.coord:null,go:'fleets'});}catch(e){}}}}catch(e){}return r;};
+try{window.cmdStation=cmdStation;}catch(e){}for(var k0 in _cs)try{cmdStation[k0]=_cs[k0];}catch(e){}
+/* ---- the player's choice reaches the command ---- */
+var CMD={st:['cmdStation'],join:['cmdJoinACS'],acs:['cmdLaunchACS','cmdJoinACS'],atk:['cmdOp'],march:['cmdOp']};
+function wrap(name){var f=window[name];if(typeof f!=='function'||f.__nx5)return;
+ var w=function(c,rid,com){var args=arguments;try{var a=X.armed,m=ME();if(a&&m&&c===m&&Date.now()-a.t<4000&&(CMD[a.g]||[]).indexOf(name)>=0){args=[].slice.call(arguments);
+   if(a.com){var cc=clampCom(m,a.com);if(sum(cc)>0){args[2]=cc;try{if(A.armed&&A.armed.key===a.key)A.armed=null;}catch(e){}}}
+   if(name==='cmdStation'&&a.d>0){var o=Object.assign({},args[3]||{});o.departIn=a.d;args[3]=o;}}}catch(e){}
+  var r=f.apply(this,args);try{var a2=X.armed;if(r&&r.ok&&a2&&(CMD[a2.g]||[]).indexOf(name)>=0){delete X.comp[a2.key];delete X.delay[a2.key];X.armed=null;setTimeout(paint,60);}}catch(e){}return r;};
+ w.__nx5=1;for(var k in f)try{w[k]=f[k];}catch(e){}window[name]=w;try{if(name==='cmdStation')cmdStation=w;else if(name==='cmdOp')cmdOp=w;else if(name==='cmdJoinACS')cmdJoinACS=w;else if(name==='cmdLaunchACS')cmdLaunchACS=w;}catch(e){}}
+['cmdStation','cmdJoinACS','cmdLaunchACS','cmdOp'].forEach(wrap);
+var SEL='[data-p312send],[data-p278acs],[data-p305j],[data-p309],[data-pbt9="join"],button[data-p250="join"],[data-p84],button[data-p250="take"],[data-p192atk],button[data-p250="st25"],button[data-p250="st50"],button[data-p250="st100"],button[data-p250="def50"],button[data-p250="defall"]';
+window.addEventListener('click',function(e){try{var t=e.target;if(!t||!t.closest||t.closest('.amt'))return;var b=t.closest(SEL);if(!b){if(X.armed&&Date.now()-X.armed.t>200)X.armed=null;return;}
+ var ef=A.eff&&A.eff(b);if(!ef){X.armed=null;return;}var com=X.comp[ef.key]||null,d=X.delay[ef.key]|0;X.armed=(com||d>0)?{key:ef.key,g:ef.g,com:com,d:ef.g==='st'?d:0,t:Date.now()}:null;}catch(x){}},true);
+/* ---- what is coming at a land (for the help block) ---- */
+function threats(c,r){var L=[];try{var o=G.countries[r.owner];if(!o)return L;var raw=[];window.__nx5incOff=0;raw=incomingTo(o.id)||[];if(window.__nx5i&&o.id!==c.id)raw=window.__nx5i.extra(o.id,raw);
+  raw.forEach(function(x){if(x&&x.region&&x.region.id===r.id&&(x.threat||0)>=0.02)L.push({eta:Math.max(0,x.eta|0),A:x.atkP||0,from:x.from});});}catch(e){}return L.sort(function(a,b){return a.eta-b.eta;});}
+function greens(r){var g=0;try{var ow=G.countries[r.owner];var cc=ow?ow.clan:null;G.countries.forEach(function(o){if(!o||o.retired||!(o.id===r.owner||(cc!=null&&o.clan===cc)))return;(o.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&(f.intent==='garrison'||f.intent==='reinforce')&&(f.status==='outbound'||f.status==='staged')){try{g+=power(o,'def',f.units);}catch(e){}}});});}catch(e){}return g;}
+function fortF(r){try{return (r&&r.nexus&&r.owner!=null&&typeof zbFort==='function')?zbFort(r):1;}catch(e){return 1;}}
+function chosenCom(c,key){if(X.comp[key])return clampCom(c,X.comp[key]);try{var ch=A.st[key];var n=ch!=null?ch:null;if(n==null)return null;return A.dist(c,Math.min(n,sum(c.units||{})));}catch(e){return null;}}
+function justEnough(c,need,r){if(need<=0)return 0;var H=home(c);var T=sum(H);if(!T)return 0;var lo=1,hi=T,best=-1;var F=fortF(r);
+ for(var i=0;i<22&&lo<=hi;i++){var mid=Math.floor((lo+hi)/2);var p=0;try{p=power(c,'def',A.dist(c,mid))*F;}catch(e){}if(p>=need){best=mid;hi=mid-1;}else lo=mid+1;}return best;}
+/* ---- the block under the amount control ---- */
+var CSS='.nx5x{margin-top:6px;font-size:12.5px}.nx5x .nx5l{color:var(--accent2,var(--accent,#3ddc84));cursor:pointer;border-bottom:1px dashed currentColor;margin-right:12px}'+
+ '.nx5x .nx5g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}.nx5x .nx5g label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted,#9fb0a6)}'+
+ '.nx5x .nx5g input{min-height:34px;padding:0 8px;border-radius:8px;border:1px solid var(--border,#2c3a33);background:var(--bg,#0f1713);color:var(--text,#e8f0ea);font:inherit;width:100%;box-sizing:border-box}'+
+ '.nx5x .nx5d{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.nx5x .nx5c{display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:44px;padding:0 8px;border:1px solid var(--border,#2c3a33);border-radius:8px;cursor:pointer;user-select:none}'+
+ '.nx5x .nx5c[aria-pressed=true]{border-color:var(--accent,#3ddc84);color:var(--accent,#3ddc84)}.nx5x .nx5t{margin-top:4px;line-height:1.45}.nx5x .good{color:var(--good,#3ddc84)}.nx5x .bad{color:var(--danger,#f0625f)}.nx5x .warn{color:var(--gold,#e6b84b)}'+
+ '.amt.amtcol .nx5x{display:none}@media(max-width:700px){.nx5x .nx5c{min-height:44px}.nx5x .nx5g input{min-height:44px}}';
+try{var st=document.createElement('style');st.id='nx5css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}catch(e){}
+function helpInfo(c,key,r){var h='';try{var th=threats(c,r);var hm=homeFor(c,r)||regionsOf(c)[0];var tv=99;try{tv=reinforceTravel(c,hm,r,c.units);}catch(e){}var d=X.delay[key]|0;var arr=tv+d;
+  var land=0;try{land=regionDef(r);}catch(e){}var gr=greens(r)*fortF(r);var com=chosenCom(c,key);var add=0;if(com){try{add=power(c,'def',com)*fortF(r);}catch(e){}}
+  h+='Leaves '+(d>0?'in '+TT(d):'now')+', arrives in <b>'+TT(arr)+'</b> (turn #'+(G.tick+arr)+').';
+  if(th.length){var A0=th.reduce(function(a,x){return a+x.A;},0);var inT=th.filter(function(x){return arr<=x.eta+((typeof BATTLE_TICKS==='number'?BATTLE_TICKS:3)-1);});
+   var by={};th.forEach(function(x){by[x.eta]=(by[x.eta]||0)+x.A;});var lst=Object.keys(by).map(Number).sort(function(a,b){return a-b;}).map(function(e){return FS(by[e])+(e<=0?' now':' in '+TT(e));}).join(', ');
+   h+='<br>Coming: <b>'+th.length+(th.length===1?' attack':' attacks')+'</b>, '+lst+' (total '+FS(A0)+'). Defence there '+FS(land)+(gr>0?' + '+FS(gr)+' help on the way':'')+'.';
+   if(com){var D=land+gr+(inT.length?add:0);h+='<br>Your choice adds about <b>'+FS(add)+'</b>'+(inT.length<th.length?' <span class="warn">(too late for '+(th.length-inT.length)+' of them)</span>':'')+': '+(D>=A0*1.0?'<b class="good">holds, '+FS(D)+' against '+FS(A0)+'</b>':'<b class="bad">short '+FS(A0-D)+'</b>')+'.';}
+   var need=A0*1.15-land-gr;var je=justEnough(c,need,r);h+='<br>'+(need<=0?'The defence already holds with 15% to spare.':(je>0?'<span class="nx5c nx5je" role="button" tabindex="0" data-n="'+je+'">Just enough: '+FN(je)+'</span>':'<span class="bad">Even all your troops do not cover it.</span>'));}
+ }catch(e){}return h;}
+function grid(c,key){var H=home(c);var cur=X.comp[key]||{};var ks=Object.keys(H).filter(function(k){var u=U(k);return !(u.cls==='sam'&&!/^st\|/.test(key));});
+ return '<div class="nx5g">'+ks.map(function(k){return '<label>'+E(U(k).n)+' <span>(home '+FN(H[k])+')</span><input type="number" min="0" step="1" max="'+H[k]+'" data-k="'+E(k)+'" value="'+(cur[k]!=null?cur[k]:'')+'" placeholder="auto"></label>';}).join('')+'</div>';}
+function block(el,key){var c=ME();if(!c)return;var g=key.split('|')[0];var r=null;var rid=ridOf(key);if(rid!=null)try{r=_rgId(rid);}catch(e){}
+ var x=el.querySelector(':scope>.nx5x');if(!x){x=document.createElement('div');x.className='nx5x';el.appendChild(x);}
+ var open=!!X.open[key];var stamp=[G.tick,open,JSON.stringify(X.comp[key]||null),X.delay[key]|0,A.st[key],sum(c.units||{})].join('/');if(x.dataset.s===stamp)return;x.dataset.s=stamp;
+ var h='<span class="nx5l" data-a="type">'+(open?'Hide per type':'Pick per type')+'</span>'+(X.comp[key]?'<span class="nx5l" data-a="clear">Back to the amount above</span>':'');
+ if(open)h+=grid(c,key);
+ if(g==='st'&&r&&r.owner!=null){h+='<div class="nx5d"><span>Leave:</span>'+[0,1,2,3,4,5,6].map(function(d){return '<span class="nx5c" role="button" tabindex="0" data-d="'+d+'" aria-pressed="'+((X.delay[key]|0)===d)+'">'+(d===0?'now':'+'+d)+'</span>';}).join('')+'</div>';
+  h+='<div class="nx5t">'+helpInfo(c,key,r)+'</div>';}
+ if(X.comp[key])h+='<div class="nx5t">Per type: <b>'+FN(sum(clampCom(c,X.comp[key])))+'</b> go ('+Object.keys(X.comp[key]).filter(function(k){return X.comp[key][k]>0;}).map(function(k){return FN(Math.min(X.comp[key][k],(c.units||{})[k]||0))+' '+E(U(k).n);}).join(', ')+').</div>';
+ x.innerHTML=h;}
+function paint(){try{if(!ME())return;document.querySelectorAll('.amt[data-amt]').forEach(function(el){try{block(el,el.dataset.amt);}catch(e){}});}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var x=t.closest('.nx5x');if(!x)return;var el=x.closest('.amt[data-amt]');if(!el)return;var key=el.dataset.amt;var c=ME();if(!c)return;
+ var a=t.closest('[data-a]'),dd=t.closest('[data-d]'),je=t.closest('.nx5je');
+ if(a){e.stopPropagation();if(a.dataset.a==='type'){X.open[key]=!X.open[key];}else if(a.dataset.a==='clear'){delete X.comp[key];}}
+ else if(dd){e.stopPropagation();X.delay[key]=+dd.dataset.d||0;}
+ else if(je){e.stopPropagation();delete X.comp[key];A.st[key]=+je.dataset.n;try{A.open[key]=1;}catch(x2){}}
+ else return;x.dataset.s='';try{if(window.__p316)window.__p316.run();}catch(x3){}paint();},true);
+document.addEventListener('input',function(e){var t=e.target;if(!t||!t.matches||!t.matches('.nx5x input[data-k]'))return;var el=t.closest('.amt[data-amt]');if(!el)return;var key=el.dataset.amt;var c=ME();if(!c)return;
+ var com=Object.assign({},X.comp[key]||{});var v=Math.max(0,Math.floor(+t.value||0));if(t.value==='')delete com[t.dataset.k];else com[t.dataset.k]=Math.min(v,(c.units||{})[t.dataset.k]||0);
+ if(Object.keys(com).length)X.comp[key]=com;else delete X.comp[key];var x=el.querySelector('.nx5x');if(x){var info=x.querySelectorAll('.nx5t');info.forEach(function(n){n.remove();});x.dataset.s='';}
+ clearTimeout(paint._t);paint._t=setTimeout(function(){var inp=document.activeElement;var k=inp&&inp.dataset&&inp.dataset.k;var pos=null;try{pos=inp.selectionStart;}catch(e){}paint();if(k){var n=el.querySelector('.nx5x input[data-k="'+k+'"]');if(n&&n!==inp){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos);}catch(e){}}}},500);},true);
+try{if(window.__p316&&window.__p316.add)window.__p316.add(paint,'nx5');}catch(e){}
+setInterval(paint,1500);
+})();
+</script>
+<script>__WC.probe("layer26_nx5#nx5")</script>
 </body>
 </html>
