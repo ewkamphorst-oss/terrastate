@@ -447,6 +447,7 @@
       <li><b>Kies een formatie:</b> Verdedigend houdt stand, Aanvallend slaat hard, Marsklaar is snel maar kwetsbaar.</li>
       <li><b>Beëindig beurt.</b> Dan marcheert iedereen tegelijk, schieten de schutters, botsen de linies en wankelt het moreel. Je ziet het als een korte film.</li>
       <li><b>Let op:</b> hoogte geeft kracht en zicht, buiten de wegen raakt de proviant op, en een eenheid met laag moreel breekt en luistert niet meer. Het verslag rechts zegt per eenheid wat er gebeurde.</li>
+      <li><b>Versterkingen:</b> Halverwege de slag komt bij beide steden versterking aan, één keer. Wie achterstaat, krijgt wat meer. Staat de vijand om je stad, dan komt ze er niet door.</li>
     </ol>
     <p class="sub">De raadgever "Wat nu?" zegt elke beurt wat je het beste kunt doen. Uit te zetten als je het door hebt.</p>
     <button id="uitlegStart" class="groot">Begrepen, begin</button>
@@ -866,6 +867,8 @@ const THEME = {
       [/\bschildmuur\b/g, 'verdedigingslinie'], [/\bSchildmuur\b/g, 'Verdedigingslinie'], [/\bwig\b/g, 'stormaanval'], [/\bWig\b/g, 'Stormaanval'],
       [/\bvaandel\b/g, 'vlag'], [/\bVaandel\b/g, 'Vlag'], [/\bproviant\b/g, 'voorraad'], [/\bzwaarden\b/g, 'geweren'],
       [/\bveldtocht\b/g, 'campagne'], [/\bVeldtocht\b/g, 'Campagne'], [/\bhelden?\b/g, 'held'], [/naar Rome als held/g, 'naar huis als held'],
+      // 3.8: hoofdletters en losse Romeinse woorden die nog doorkwamen
+      [/\bLegioenen\b/g, 'Divisies'], [/\bSperen\b/g, 'Antitankgeschut'], [/\bstrijdwagens\b/g, 'tanks'], [/grenscohort/g, 'grenscompagnie'], [/\bLegaat\b/g, 'Generaal'], [/\bBoogruiters\b/g, 'Halftracks'], [/om je sandalen/g, 'om je kistjes'], [/\bsatrapie\b/g, 'bezettingszone'], [/\btempels\b/g, 'kerken'], [/\btempel\b/g, 'kerk'],
     ],
     en: [
       [/\bstandards\b/g, 'sectors'], [/\bstandard\b/g, 'sector'], [/\bStandards\b/g, 'Sectors'], [/\bStandard\b/g, 'Sector'],
@@ -889,6 +892,8 @@ const THEME = {
       [/\bshield wall\b/g, 'defensive line'], [/\bShield wall\b/g, 'Defensive line'], [/\bwedge\b/g, 'assault'], [/\bWedge\b/g, 'Assault'],
       [/\bbanner\b/g, 'flag'], [/\bBanner\b/g, 'Flag'], [/\bprovisions\b/g, 'supplies'], [/\bswords\b/g, 'rifles'],
       [/returns to Rome a hero/g, 'goes home a hero'], [/returned to Rome a hero/g, 'has gone home a hero'],
+      [/\bLegate\b/g, 'General'], [/\bHorse archers\b/g, 'Half-tracks'], [/at your sandals/g, 'at your boots'], [/\bsatrapy\b/g, 'occupied zone'], [/\btemples\b/g, 'churches'], [/\btemple\b/g, 'church'],
+      [/\bLegions\b/g, 'Divisions'], [/\bSpears\b/g, 'Anti-tank guns'], [/\bchariots\b/g, 'tanks'], [/\bCavalry cannot\b/g, 'Vehicles cannot'],
     ],
   },
 };
@@ -915,6 +920,8 @@ function themed(s) {
   const ck = current + '|' + s;
   if (themeCache.has(ck)) return themeCache.get(ck);
   let r = THEME.text?.[current]?.[s];
+  // Kopje met dubbele punt (helptekst 'Olifant:'): de eenheidsnaam van het thema gebruiken.
+  if (r == null && s.endsWith(':')) { const b = THEME.text?.[current]?.[s.slice(0, -1)]; if (b != null) r = b + ':'; }
   if (r == null) {
     r = s;
     for (const [re, rep] of THEME.terms?.[current] ?? []) r = r.replace(re, rep);
@@ -1263,7 +1270,7 @@ const EN = {
   'Onbekend eenheidstype: {0}': 'Unknown unit type: {0}', 'AI neemt waar': 'AI in charge', 'laatst gezien, {0}': 'last seen, {0}',
   // Pagina (shell.html)
   'Beurt': 'Turn', 'van 20': 'of 20', 'Zetten': 'Moves', 'Stand': 'Score', 'tegen': 'vs', 'Handleiding': 'Manual', 'Menu': 'Menu',
-  'Volgende eenheid': 'Next unit', "Lancearius": "Lancearius", "Sicarius": "Sicarius", "Funditor": "Slinger", "Capsarius": "Medic", "Pantserbreker": "Tank hunter", "Bospatrouille": "Forest patrol", "Scherpschutter": "Sniper", "Motorverkenner": "Motorcycle scout", "Luchtdoel": "Anti-air", "Luisterpost": "Listening post", "Signaaldrone": "Signal drone", "Raketploeg": "Rocket team", "Speren: anderhalf keer zo sterk tegen ruiters en olifanten. Traag. Tegen voetvolk niet beter dan een gewone zware.": "Spears: one and a half times as strong against cavalry and elephants. Slow. Against foot no better than ordinary heavy infantry.", "In het bos 30 procent harder en onzichtbaar tot de vijand ernaast staat. Op de vlakte te licht.": "In forest 30 percent harder and invisible until the enemy stands next to it. Too light in the open.", "Slinger. Goedkoop, schiet 2 hex. Zwak van dichtbij.": "Sling. Cheap, shoots 2 hexes. Weak up close.", "Vecht nauwelijks. Eigen eenheden ernaast winnen elke beurt moreel en breken minder snel.": "Hardly fights. Your units next to it gain morale every turn and break less easily.", "Anderhalf keer zo sterk tegen voertuigen, maar alleen van dichtbij. Tegen voetvolk te licht.": "One and a half times as strong against vehicles, but only up close. Too light against infantry.", "In het bos 30 procent harder en verborgen tot de vijand ernaast staat. Op de vlakte gewoon licht voetvolk.": "In forest 30 percent harder and hidden until the enemy stands next to it. In the open just light infantry.", "Schiet 4 hex ver, niet op de buren. Verborgen in het bos. Weinig man, traag.": "Shoots 4 hexes, not at adjacent enemies. Hidden in forest. Few men, slow.", "Ziet 2 hex verder. Snel op de weg, traag in het bos, niet de berg op. Antitankgeschut slaat hem anderhalf keer.": "Sees 2 hexes further. Fast on roads, slow in forest, cannot climb mountains. Anti-tank guns hit it one and a half times as hard.", "Anderhalf keer tegen drones en voertuigen, alleen van dichtbij. Traag, te licht tegen infanterie.": "One and a half times as strong against drones and vehicles, only up close. Slow, too light against infantry.", "Ziet 2 hex verder. In het bos verborgen en 30 procent harder. Schiet niet en is zwak in het gevecht.": "Sees 2 hexes further. Hidden in forest and 30 percent harder there. Does not shoot and is weak in combat.", "Ziet 3 hex verder. Snel en zwak. Bos kost veel. Luchtdoel slaat hem anderhalf keer. Niet over water.": "Sees 3 hexes further. Fast and weak. Forest is costly. Anti-air hits it one and a half times as hard. Cannot cross water.", "Schiet 5 hex ver, niet dichter dan 3. Van dichtbij weerloos.": "Shoots 5 hexes, not closer than 3. Defenceless up close.", 'Linie vooruit': 'Line forward', 'Eén eenheid schuift een hex op (1 zet). Klik daarna een eenheid aan om af te wijken.': 'One unit steps one hex forward (1 move). Click a unit afterwards to change its order.', 'De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de bovenflank.': 'The enemy knows where you were strong last battle: he puts extra troops on the upper flank.', 'De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de onderflank.': 'The enemy knows where you were strong last battle: he puts extra troops on the lower flank.', 'De wond van de vorige slag: je aanvoerder begint op moreel 80.': 'The wound of the last battle: your commander starts at morale 80.', 'Jager': 'Fighter', 'Bommenwerper': 'Bomber', 'Straaljager': 'Jet fighter', 'Zware bommenwerper': 'Heavy bomber', 'Vliegt 5 hex over alles heen en schiet 3 hex ver. Pakt geen sector. Naast vijandelijke infanterie krijgt hij dubbele schade.': 'Flies 5 hexes over anything and shoots 3 hexes. Cannot take a sector. Next to enemy infantry it takes double damage.', 'Eén zwaar bombardement per slag, 4 hex ver, niet op de buren. Daarna vliegt hij alleen nog. Pakt geen sector.': 'One heavy bombing run per battle, 4 hexes, not at adjacent enemies. After that it only flies. Cannot take a sector.', 'heeft zijn bommen afgeworpen en vliegt nu alleen nog': 'has dropped its bombs and can only fly now',
+  'Volgende eenheid': 'Next unit', "Lancearius": "Lancearius", "Sicarius": "Sicarius", "Funditor": "Slinger", "Capsarius": "Medic", "Pantserbreker": "Tank hunter", "Bospatrouille": "Forest patrol", "Scherpschutter": "Sniper", "Motorverkenner": "Motorcycle scout", "Luchtdoel": "Anti-air", "Luisterpost": "Listening post", "Signaaldrone": "Signal drone", "Raketploeg": "Rocket team", "Speren: anderhalf keer zo sterk tegen ruiters en olifanten. Traag. Tegen voetvolk niet beter dan een gewone zware.": "Spears: one and a half times as strong against cavalry and elephants. Slow. Against foot no better than ordinary heavy infantry.", "In het bos 30 procent harder en onzichtbaar tot de vijand ernaast staat. Op de vlakte te licht.": "In forest 30 percent harder and invisible until the enemy stands next to it. Too light in the open.", "Slinger. Goedkoop, schiet 2 hex. Zwak van dichtbij.": "Sling. Cheap, shoots 2 hexes. Weak up close.", "Vecht nauwelijks. Eigen eenheden ernaast winnen elke beurt moreel en breken minder snel.": "Hardly fights. Your units next to it gain morale every turn and break less easily.", "Anderhalf keer zo sterk tegen voertuigen, maar alleen van dichtbij. Tegen voetvolk te licht.": "One and a half times as strong against vehicles, but only up close. Too light against infantry.", "In het bos 30 procent harder en verborgen tot de vijand ernaast staat. Op de vlakte gewoon licht voetvolk.": "In forest 30 percent harder and hidden until the enemy stands next to it. In the open just light infantry.", "Schiet 4 hex ver, niet op de buren. Verborgen in het bos. Weinig man, traag.": "Shoots 4 hexes, not at adjacent enemies. Hidden in forest. Few men, slow.", "Ziet 2 hex verder. Snel op de weg, traag in het bos, niet de berg op. Antitankgeschut slaat hem anderhalf keer.": "Sees 2 hexes further. Fast on roads, slow in forest, cannot climb mountains. Anti-tank guns hit it one and a half times as hard.", "Anderhalf keer tegen drones en voertuigen, alleen van dichtbij. Traag, te licht tegen infanterie.": "One and a half times as strong against drones and vehicles, only up close. Slow, too light against infantry.", "Ziet 2 hex verder. In het bos verborgen en 30 procent harder. Schiet niet en is zwak in het gevecht.": "Sees 2 hexes further. Hidden in forest and 30 percent harder there. Does not shoot and is weak in combat.", "Ziet 3 hex verder. Snel en zwak. Bos kost veel. Luchtdoel slaat hem anderhalf keer. Niet over water.": "Sees 3 hexes further. Fast and weak. Forest is costly. Anti-air hits it one and a half times as hard. Cannot cross water.", "Schiet 5 hex ver, niet dichter dan 3. Van dichtbij weerloos.": "Shoots 5 hexes, not closer than 3. Defenceless up close.", 'Linie vooruit': 'Line forward', 'Eén eenheid schuift een hex op (1 zet). Klik daarna een eenheid aan om af te wijken.': 'One unit steps one hex forward (1 move). Click a unit afterwards to change its order.', 'De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de bovenflank.': 'The enemy knows where you were strong last battle: he puts extra troops on the upper flank.', 'De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de onderflank.': 'The enemy knows where you were strong last battle: he puts extra troops on the lower flank.', 'De wond van de vorige slag: je aanvoerder begint op moreel 65.': 'The wound of the last battle: your commander starts at morale 65.', 'Jager': 'Fighter', 'Bommenwerper': 'Bomber', 'Straaljager': 'Jet fighter', 'Zware bommenwerper': 'Heavy bomber', 'Vliegt 5 hex over alles heen en schiet 3 hex ver. Pakt geen sector. Naast vijandelijke infanterie krijgt hij dubbele schade.': 'Flies 5 hexes over anything and shoots 3 hexes. Cannot take a sector. Next to enemy infantry it takes double damage.', 'Eén zwaar bombardement per slag, 4 hex ver, niet op de buren. Daarna vliegt hij alleen nog. Pakt geen sector.': 'One heavy bombing run per battle, 4 hexes, not at adjacent enemies. After that it only flies. Cannot take a sector.', 'heeft zijn bommen afgeworpen en vliegt nu alleen nog': 'has dropped its bombs and can only fly now',
   '{0} eenheden schuiven een hex op ({1} zetten). Klik daarna een eenheid aan om af te wijken.': '{0} units step one hex forward ({1} moves). Click a unit afterwards to change its order.',
   'Niet genoeg zetten om de linie op te schuiven.': 'Not enough moves to advance the line.',
   'Geen eenheid kan nu een hex vooruit: ze vechten al, houden een vlag of hebben een bevel.': 'No unit can step forward now: they are fighting, holding a flag or already have an order.',
@@ -1364,7 +1371,15 @@ const EN = {
   'Opnieuw': 'Again', 'Naar het menu': 'To the menu', 'Seizoen en wat het doet': 'Season and what it does', 'Geluid aan of uit': 'Sound on or off', 'Volume': 'Volume',
   'Raadgever verbergen': 'Hide adviser', 'Bijvoorbeeld Marcus': 'For example Marcus', 'Code': 'Code', 'Begint helemaal opnieuw met een nieuwe aanvoerder': 'Starts over with a new commander',
   'Taal: Nederlands': 'Language: Dutch', 'Taal: Engels': 'Language: English',
-  'vrij': 'free', 'onbekend': 'unknown', 'gebroken': 'broken', 'vastgepind': 'pinned',
+  'vrij': 'free', 'onbekend': 'unknown', 'gebroken': 'broken', 'vastgepind': 'pinned', 'gewond': 'wounded', 'vast': 'pinned', 'verzwakt': 'weakened', 'nu': 'now', 'breekt!': 'breaks!', 'vers': 'fresh',
+  'Volgende beurt komen versterkingen aan bij beide steden. Wie achterstaat, krijgt wat meer.': 'Reinforcements arrive next turn at both cities. Whoever is behind gets a little more.',
+  'Versterkingen op komst': 'Reinforcements coming', 'volgende beurt, bij beide steden': 'next turn, at both cities', 'Versterking': 'Reinforcements',
+  'Versterking bij je stad: {0}.{1}': 'Reinforcements at your city: {0}.{1}', ' Je stond achter, dus je kreeg wat meer.': ' You were behind, so you got a little more.',
+  'Je versterking kwam niet door: de vijand staat om je stad.': 'Your reinforcements could not get through: the enemy surrounds your city.',
+  'De vijand krijgt versterking bij zijn stad: {0}.': 'The enemy receives reinforcements at his city: {0}.', 'één eenheid': 'one unit', '{0} eenheden': '{0} units',
+  'De versterking van de vijand kwam niet door: jij staat om zijn stad.': 'The enemy reinforcements could not get through: you surround his city.',
+  'Halverwege de slag komt bij beide steden versterking aan, één keer. Wie achterstaat, krijgt wat meer. Staat de vijand om je stad, dan komt ze er niet door.': 'Halfway through the battle reinforcements arrive at both cities, once. Whoever is behind gets a little more. If the enemy surrounds your city, they cannot get through.',
+  'Versterkingen:': 'Reinforcements:',
   'Opstelling: {0}. {1} ': 'Layout: {0}. {1} ', '{0} vernietigd +{1}': '{0} destroyed +{1}', ' en je hebt {0} zetten over': ' and you have {0} moves left',
   '{0} (rechts)': '{0} (right)', ' naar {0}': ' to {0}', ', valt {0} aan': ', attacks {0}', ', veldteken: {0} ({1})': ', standard: {0} ({1})', 'Groep van {0}, ': 'Group of {0}, ',
   ': verwacht jij ongeveer -{0}, hij ongeveer -{1}': ': expect about -{0} for you, -{1} for him', 'vorige beurt': 'last turn', '{0} beurten terug': '{0} turns ago',
@@ -1674,7 +1689,7 @@ const UNIT_TYPES = {
     desc: tl('Speren: anderhalf keer zo sterk tegen ruiters en olifanten. Traag. Tegen voetvolk niet beter dan een gewone zware.') },
   sicarius: { name: tl('Sicarius'), faction: 'rome', theme: 'romaterra', role: 'licht', troops: 55, quality: 1.05, moves: 3, ranged: 0, range: 0, mounted: false, maxHeight: 3, cost: 2, ambush: true,
     desc: tl('In het bos 30 procent harder en onzichtbaar tot de vijand ernaast staat. Op de vlakte te licht.') },
-  funditor: { name: tl('Funditor'), faction: 'rome', theme: 'romaterra', role: 'schutter', troops: 70, quality: 0.85, moves: 2, ranged: 1.0, range: 2, mounted: false, maxHeight: 3, cost: 1,
+  funditor: { name: tl('Funditor'), faction: 'rome', theme: 'romaterra', role: 'schutter', troops: 50, quality: 0.85, moves: 2, ranged: 1.0, range: 2, mounted: false, maxHeight: 3, cost: 1,
     desc: tl('Slinger. Goedkoop, schiet 2 hex. Zwak van dichtbij.') },
   capsarius: { name: tl('Capsarius'), faction: 'rome', theme: 'romaterra', role: 'licht', troops: 40, quality: 0.55, moves: 2, ranged: 0, range: 0, mounted: false, maxHeight: 3, cost: 2, rally: true,
     desc: tl('Vecht nauwelijks. Eigen eenheden ernaast winnen elke beurt moreel en breken minder snel.') },
@@ -2225,6 +2240,7 @@ function expectedLoss(state, att, def) {
   const ratio = A + D > 0 ? A / (A + D) : 0.5;
   let loss = def.troops * BALANCE.meleeRate * ratio;
   if (def.broken) loss *= BALANCE.brokenMultiplier;
+  if (def.flies && !att.flies && !att.mounted) loss *= 2; // zoals in meleePhase: vliegtuig naast voetvolk
   return loss;
 }
 
@@ -2570,7 +2586,7 @@ const FEATURES = {
 const RELIC_LIST = ['adelaar', 'helm', 'mantel', 'kaart', 'hoorn'];
 function discoverFeatures(state, events) {
   for (const u of aliveUnits(state)) {
-    if (u.owner === NEUTRAL) continue;
+    if (u.owner === NEUTRAL || u.flies) continue;
     const t = getTile(state.map, u.q, u.r);
     if (!t || !t.feature || t.feature.taken) continue;
     const f = t.feature;
@@ -2917,9 +2933,74 @@ function resolveTurn(state, orders = [], { free = false } = {}) {
     events.push({ type: 'seizoen', season: next });
   }
   turningPoint(state, events);
+  reinforcements(state, events);
   for (const u of aliveUnits(state)) u.turnStart = { q: u.q, r: u.r };
   state.log.push({ turn: played, events });
   return { turn: played, errors, events };
+}
+
+// Versterkingen (3.8): halverwege de slag komt bij beide steden vers volk aan, één keer per slag.
+// Elke kant krijgt een kwart van zijn begin-legerpunten aan vers volk (minstens één eenheid); wie achterstaat
+// krijgt 15% extra. Eerst wat hij verloor, anders uit zijn eigen leger. De beurt ervoor wordt het aangekondigd.
+const VERSTERKING = { share: 0.25, behindShare: 0.15, behindGap: 3, behindTroops: 0.8 };
+const reinforceTurn = (state) => Math.max(6, Math.round(state.maxTurns * 0.45));
+function reinforcePlan(state) {
+  const side = (o) => state.units.filter((u) => u.owner === o && !u.commander);
+  const troops = (o) => aliveUnits(state).filter((u) => u.owner === o).reduce((n, u) => n + u.troops, 0);
+  const pointsMode = (state.mode ?? 'veldtekens') === 'veldtekens' || state.mode === 'opmars';
+  const behind = (o) => {
+    const f = o === PLAYER ? AI : PLAYER;
+    if (pointsMode) return (state.points?.[f] ?? 0) - (state.points?.[o] ?? 0) >= VERSTERKING.behindGap;
+    return troops(o) < troops(f) * VERSTERKING.behindTroops;
+  };
+  const plan = {};
+  for (const o of [PLAYER, AI]) {
+    const start = state.armyTypes?.[o] ?? side(o).map((u) => u.type);
+    const cost = (t) => UNIT_TYPES[t]?.cost ?? 1;
+    let budget = start.reduce((n, t) => n + cost(t), 0) * (VERSTERKING.share + (behind(o) ? VERSTERKING.behindShare : 0));
+    const fallen = side(o).filter((u) => u.troops <= 0).sort((a, b) => a.id - b.id).map((u) => u.type);
+    const cands = [...fallen, ...start];
+    const types = [];
+    for (const t of cands) {
+      if (types.length && cost(t) > budget + 0.01) continue;
+      types.push(t); budget -= cost(t);
+      if (budget < 0.99) break;
+    }
+    plan[o] = { types, behind: behind(o) };
+  }
+  return plan;
+}
+function reinforcements(state, events) {
+  if (!state.reinforce || state.reinforced || state.keerpuntWinner || state.turn > state.maxTurns) return;
+  const at = reinforceTurn(state);
+  if (state.turn === at - 1) { events.push({ type: 'versterking', stage: 'komt' }); return; }
+  if (state.turn !== at) return;
+  state.reinforced = true;
+  const plan = reinforcePlan(state);
+  let id = state.units.reduce((m, u) => Math.max(m, u.id), 0) + 1;
+  for (const o of [PLAYER, AI]) {
+    const city = o === PLAYER ? state.cityP : state.cityA;
+    if (!city) continue;
+    const foes = aliveUnits(state).filter((u) => u.owner !== o);
+    const added = [];
+    for (const type of plan[o].types) {
+      const T = UNIT_TYPES[type];
+      const spot = [...state.map.tiles.values()]
+        .filter((t) => distance(t, city) <= (state.deployRadius ?? 2) + 1 && !t.city && !t.veldteken && t.terrain !== 'water'
+          && !(t.terrain === 'rivier' && !t.bridge) && !(T.mounted && (t.height > T.maxHeight || t.terrain === 'bos'))
+          && !unitAt(state, t.q, t.r) && !foes.some((f) => distance(f, t) <= 1))
+        .sort((a, b) => distance(a, city) - distance(b, city) || a.q - b.q || a.r - b.r)[0];
+      if (!spot) continue; // stad omsingeld: de versterking komt er niet door
+      const same = state.units.filter((u) => u.owner === o && u.type === type).length;
+      const prefix = o === AI && !state.online ? `${tl('Vijandelijke')} ` : '';
+      const u = createUnit({ id: id++, owner: o, type, q: spot.q, r: spot.r, name: `${prefix}${T.name} ${same + 1}` });
+      u.xp = o === AI ? (LEVELS[state.level]?.xp ?? 0) : 0;
+      u.pinned = false; u.fresh = true; u.turnStart = { q: spot.q, r: spot.r };
+      state.units.push(u);
+      added.push(u);
+    }
+    events.push({ type: 'versterking', stage: 'aan', owner: o, ids: added.map((u) => u.id), names: added.map((u) => u.name), behind: plan[o].behind, blocked: plan[o].types.length - added.length });
+  }
 }
 
 // Wie ligt beslissend voor? Minstens KEERPUNT.gap punten én meer onbetwiste veldtekens. Alleen in een slag om veldtekens.
@@ -3108,7 +3189,7 @@ function smartAiOrders(state, me = AI, cmd = null, careful = false) {
   // Een veldteken van ons waar de vijand op afkomt, krijgt er een tweede bij.
   const assignment = new Map();
   if (!careful && !assault) {
-    const free = mine.filter((u) => !u.ranged && !u.broken && !u.pinned && !isUnfit(u) && u.morale >= 45);
+    const free = mine.filter((u) => !u.ranged && !u.flies && !u.broken && !u.pinned && !isUnfit(u) && u.morale >= 45);
     const holder = (t) => unitAt(state, t.q, t.r);
     // Prioriteit: vrij veldteken (0), eigen veldteken onder dreiging (1), vijandelijk veldteken als we sterker staan (2).
     const jobs = [];
@@ -3755,6 +3836,9 @@ function buildScenario(scIn, { seed = scIn.seed ?? 1, level = scIn.level ?? 'vet
   state.enemyFaction = sc.faction;
   state.enemyArmy = enemyArmy ? enemyArmy.slice() : null;
   state.online = online;
+  // Versterkingen halverwege (3.8): niet in de heldenhoofdstukken, de eerste les en online.
+  state.reinforce = !sc.hero && !online && sc.id !== 'vetulonia';
+  state.armyTypes = { [PLAYER]: units.filter((u) => u.owner === PLAYER && !u.commander).map((u) => u.type), [AI]: units.filter((u) => u.owner === AI && !u.commander).map((u) => u.type) };
   return state;
 }
 
@@ -3783,6 +3867,7 @@ function snapshotState(state, { army = null } = {}) {
     features: [...state.map.tiles.values()].filter((t) => t.feature).map((t) => [t.q, t.r, t.feature]),
     hero: state.heroCarry ?? null,
     keerpunt: state.keerpunt ?? null, keerpuntWinner: state.keerpuntWinner ?? null, markStreak: state.markStreak ?? {},
+    reinforced: !!state.reinforced,
   };
 }
 function restoreState(snap) {
@@ -3798,6 +3883,7 @@ function restoreState(snap) {
   for (const [q, r, until] of snap.closed ?? []) { const t = getTile(state.map, q, r); if (t) t.bridgeClosed = until; }
   unpackMemory(state, snap.mem);
   state.keerpunt = snap.keerpunt ? { ...snap.keerpunt } : null; state.keerpuntWinner = snap.keerpuntWinner ?? null; state.markStreak = { ...(snap.markStreak ?? {}) };
+  state.reinforced = !!snap.reinforced;
   return state;
 }
 
@@ -3856,7 +3942,7 @@ function deployAi(state, owner) {
 function leanFlank(state, owner, flank) {
   if (flank !== 1 && flank !== -1) return false;
   const zone = deployZone(state, owner);
-  const mine = state.units.filter((u) => u.owner === owner && !u.commander);
+  const mine = state.units.filter((u) => u.owner === owner && !u.commander && !(u.role === 'belegering' || u.rally || u.vision || u.ranged > 0));
   const on = (p) => Math.sign(p.r) === flank;
   const movable = mine.filter((u) => !on(u)).sort((a, b) => (a.r - b.r) * -flank || a.id - b.id);
   if (!movable.length) return false;
@@ -5189,9 +5275,9 @@ function drawUnit(ctx, state, u, c, selected, season, action = null) {
   const short = (u.name ?? UNIT_TYPES[u.type].name).replace(/^(Vijandelijke|Enemy) /, '').replace(/^(Ardeense|Mahrunse|Ardenian|Mahrun) /, '');
   const tags = [];
   if (u._ai) tags.push(tl('AI neemt waar'));
-  if (u.wounded) tags.push('gewond'); else if (u.pinned) tags.push('vast');
-  if (u.broken) tags.push('gebroken');
-  else if (isUnfit(u)) tags.push('verzwakt');
+  if (u.wounded) tags.push(tl('gewond')); else if (u.pinned) tags.push(tl('vast'));
+  if (u.broken) tags.push(tl('gebroken'));
+  else if (isUnfit(u)) tags.push(tl('verzwakt'));
   ctx.font = '600 9px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -5711,7 +5797,7 @@ function drawScene(ctx, state, selectedId, reach, hover, queued, visible, explor
     ctx.fillText('?', c.x, c.y - 4);
     ctx.font = '600 10px -apple-system, Segoe UI, Roboto, sans-serif';
     ctx.fillStyle = 'rgba(24,18,12,0.85)';
-    const label = tl`laatst gezien, ${g.age === 0 ? 'nu' : g.age === 1 ? tl('vorige beurt') : tl`${g.age} beurten terug`}`;
+    const label = tl`laatst gezien, ${g.age === 0 ? tl('nu') : g.age === 1 ? tl('vorige beurt') : tl`${g.age} beurten terug`}`;
     const w = ctx.measureText(label).width + 10;
     ctx.beginPath(); ctx.roundRect(c.x - w / 2, c.y + 20, w, 15, 4); ctx.fill();
     ctx.fillStyle = '#e9dcc5'; ctx.fillText(label, c.x, c.y + 27.5);
@@ -5735,6 +5821,7 @@ function drawScene(ctx, state, selectedId, reach, hover, queued, visible, explor
   // Zwevende teksten (vernietigd, gevlucht, punten) en grote banieren (nieuwe beurt, overwinning).
   const tnow = clock();
   for (const f of opts.fx ?? []) {
+    if (tnow < f.t0) continue; // wacht op zijn beurt (banieren na elkaar)
     const p = Math.min(1, (tnow - f.t0) / f.dur);
     if (f.kind === 'tekst') {
       const sx = midX() + (f.x - cam.x) * cam.zoom;
@@ -5999,7 +6086,12 @@ function newGame(sc, { seed, level, army, state: given = null, enemyFaction = nu
 
 // Beeldeffecten: zwevende teksten en banieren, met een looptijd.
 function fx(entry) { game.fx = (game.fx ?? []).filter((f) => performance.now() - f.t0 < f.dur); game.fx.push({ t0: performance.now(), dur: 1600, ...entry }); }
-function banner(text, sub = '', color = '#f0d088', dur = 1800) { fx({ kind: 'banier', text, sub, color, dur }); }
+// Banieren na elkaar, niet over elkaar heen (beurt, weer en versterking tegelijk).
+function banner(text, sub = '', color = '#f0d088', dur = 1800) {
+  const now = performance.now();
+  const after = (game.fx ?? []).filter((f) => f.kind === 'banier' && f.t0 + f.dur > now).reduce((m, f) => Math.max(m, f.t0 + f.dur * 0.85), now);
+  fx({ kind: 'banier', text, sub, color, dur, t0: after });
+}
 
 function note(text) {
   if (!text) return;
@@ -6252,7 +6344,7 @@ function executeTurn(playerOrders, done = null, oppOrders = null) {
     }
     for (const e of res.events) {
       if (e.type === 'punt' && e.kind === 'veldteken') { const u = s.units.find((x) => x.id === e.unitId); if (u) { const c = posFrom(s, u); fx({ kind: 'tekst', x: c.x, y: c.y - 10, text: '+1', color: u.owner === ME ? '#9be58a' : '#9ab4e0', dur: 1300 }); } }
-      if (e.type === 'breuk') { const u = s.units.find((x) => x.id === e.unitId); if (u && (u.owner === ME || visAfter.has(keyOf(u.q, u.r)))) { const c = posFrom(s, u); fx({ kind: 'tekst', x: c.x, y: c.y, text: 'breekt!', color: '#ff9a7a', dur: 1800 }); } }
+      if (e.type === 'breuk') { const u = s.units.find((x) => x.id === e.unitId); if (u && (u.owner === ME || visAfter.has(keyOf(u.q, u.r)))) { const c = posFrom(s, u); fx({ kind: 'tekst', x: c.x, y: c.y, text: tl('breekt!'), color: '#ff9a7a', dur: 1800 }); } }
     }
     const v = checkVictory(s);
     const kpStart = res.events.find((e) => e.type === 'keerpunt' && e.stage === 'start');
@@ -6424,6 +6516,15 @@ function reportTurn(res, visAfter) {
       ? tl`Laatste aanval: je staat ${e.gap} punten achter en houdt minder veldtekens. ${KEERPUNT.turns} beurten tellen veldtekens niet en levert een vernietigde eenheid ${KEERPUNT.killPoints} punten. Haal de achterstand onder de ${KEERPUNT.gap}, anders is de slag verloren.`
       : tl`Laatste aanval: de vijand staat ${e.gap} punten achter en moet aanvallen. ${KEERPUNT.turns} beurten tellen veldtekens niet en levert een vernietigde eenheid ${KEERPUNT.killPoints} punten. Houd stand.`);
     if (e.type === 'keerpunt' && e.stage === 'herstel') note(tl`De laatste aanval heeft de achterstand teruggebracht tot ${e.gap}. De slag gaat gewoon verder.`);
+    if (e.type === 'versterking' && e.stage === 'komt') { note(tl('Volgende beurt komen versterkingen aan bij beide steden. Wie achterstaat, krijgt wat meer.')); banner(tl('Versterkingen op komst'), tl('volgende beurt, bij beide steden'), '#cfe3ff', 1800); }
+    if (e.type === 'versterking' && e.stage === 'aan') {
+      const who = e.names.join(', ');
+      if (e.owner === ME) {
+        note(e.names.length ? tl`Versterking bij je stad: ${who}.${e.behind ? tl(' Je stond achter, dus je kreeg wat meer.') : ''}` : tl('Je versterking kwam niet door: de vijand staat om je stad.'));
+        if (e.names.length) { banner(tl('Versterking'), who, '#9fe0a0', 2200); play('punt'); }
+        for (const id of e.ids) { const u = s.units.find((x) => x.id === id); if (u) { const c = posFrom(s, u); fx({ kind: 'tekst', x: c.x, y: c.y - 10, text: tl('vers'), color: '#9fe0a0', dur: 2200 }); } }
+      } else note(e.names.length ? tl`De vijand krijgt versterking bij zijn stad: ${e.names.length === 1 ? tl('één eenheid') : tl`${e.names.length} eenheden`}.` : tl('De versterking van de vijand kwam niet door: jij staat om zijn stad.'));
+    }
     if (e.type === 'seizoen') note(tl`Nieuw seizoen: ${SEASON_NAME[e.season].toLowerCase()}. ${SEASON_EFFECT[e.season]}`);
     if (e.type === 'weer') { note(tl`Het weer slaat om: ${WEATHER[e.weather].name.toLowerCase()}. ${WEATHER[e.weather].text}`); banner(WEATHER[e.weather].name, WEATHER[e.weather].text, '#cfe3ff', 1800); }
     if (e.type === 'stadhouden') note(e.owner === ME
@@ -6442,8 +6543,10 @@ function finishGame(v) {
   const s = game.state;
   const sc = game.scenario;
   const won = v.winner === ME;
-  const unitsLost = game.startUnits - aliveUnits(s).filter((u) => u.owner === ME).length;
-  const enemyLost = game.startEnemy - aliveUnits(s).filter((u) => u.owner !== ME).length;
+  // Versterkingen tellen mee als begin: verlies is nooit negatief.
+  const fresh = (mine) => s.units.filter((u) => u.fresh && (u.owner === ME) === mine).length;
+  const unitsLost = Math.max(0, game.startUnits + fresh(true) - aliveUnits(s).filter((u) => u.owner === ME).length);
+  const enemyLost = Math.max(0, game.startEnemy + fresh(false) - aliveUnits(s).filter((u) => u.owner !== ME).length);
   const why = {
     vernietigd: won ? tl('De vijand is van het veld geslagen.') : tl('Je troepen zijn verslagen.'),
     stad: won ? tl`Je hield de vijandelijke stad ${HOLD_TURNS} beurten.` : tl`De vijand hield jouw stad ${HOLD_TURNS} beurten.`,
@@ -6663,7 +6766,7 @@ function saveGame() {
       ...snapshotState(game.state, { army: game.armyAtStart ?? null }),
       explored: [...game.explored], msgs: game.msgs, tutorial: game.tutorial,
       startUnits: game.startUnits, startEnemy: game.startEnemy, lossTotal: game.lossTotal, pointsHistory: game.pointsHistory,
-      lastSeen: [...(game.lastSeen ?? new Map()).entries()], deploying: !!game.deploying,
+      lastSeen: [...(game.lastSeen ?? new Map()).entries()], deploying: !!game.deploying, flank6: game.flank6 ?? null, cmdBroke: !!game.cmdBroke,
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* opslag niet beschikbaar */ }
@@ -6684,7 +6787,7 @@ function loadGame() {
   game.msgs = data.msgs ?? [];
   game.tutorial = data.tutorial ?? null;
   game.startUnits = data.startUnits ?? game.startUnits; game.startEnemy = data.startEnemy ?? game.startEnemy;
-  game.lossTotal = data.lossTotal ?? game.lossTotal; game.pointsHistory = data.pointsHistory ?? [];
+  game.lossTotal = data.lossTotal ?? game.lossTotal; game.pointsHistory = data.pointsHistory ?? []; if (data.flank6 != null) game.flank6 = data.flank6; if (data.cmdBroke) game.cmdBroke = true;
   game.lastSeen = new Map(data.lastSeen ?? []);
   game.deploying = !!data.deploying;
   invalidateTerrain();
@@ -7587,7 +7690,7 @@ function rememberLastBattle(m, level) {
   const s = game.state;
   if (level === 'krijgsheer' && m.flank && leanFlank(s, FOE, m.flank)) note(m.flank < 0 ? tl('De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de bovenflank.') : tl('De vijand weet waar je vorige slag sterk stond: hij zet extra volk op de onderflank.'));
   const cmd = commanderOf(s, ME);
-  if (m.wound && cmd) { cmd.morale = Math.min(cmd.morale, 80); note(tl('De wond van de vorige slag: je aanvoerder begint op moreel 80.')); }
+  if (m.wound && cmd) { cmd.morale = Math.min(cmd.morale, 65); note(tl('De wond van de vorige slag: je aanvoerder begint op moreel 65.')); }
 }
 function startPendingNow() {
   const sc = pendingScenario;
