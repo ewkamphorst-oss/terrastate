@@ -2150,6 +2150,7 @@ function genRegions(n){
 }
 // Travel time by hierarchical distance: same sector fast, across clusters slow.
 function travelTicks(from,to){/* 26.1: travel time by real distance, solo and multiplayer (was 2/5/9 by kind of distance) */if(!from||!to||from.x==null||to.x==null){if(from.cluster!==to.cluster)return 9;if(from.sector!==to.sector)return 5;return 2;}var d=Math.hypot(from.x-to.x,from.y-to.y);if(from.cluster!==to.cluster)return 6+Math.min(3,Math.floor(d/150));if(from.sector!==to.sector)return d<25?3:d<40?4:5;return d<=5.196152422706632*1.2?1:2;}
+function __saTop(c,k){return Math.max(capOf(c,k)||0,(c.res&&+c.res[k])||0);}
 function capOf(c,res){return CAP[res]*(1+0.25*bTotal(c,'silo'));}                         // Deep-Core Silos raise storage
 function travelFor(c,from,to){const pth=c.path?PBYK[c.path]:null;const slow=pth&&pth.fleetSlow?(1+pth.fleetSlow):1; // Fortress State trades mobility for defence
   return Math.max(1,Math.round(travelTicks(from,to)*slow*(1-Math.min(0.5,0.05*bTotal(c,'aero')))*(1-Math.min(0.4,repDim(repeatLv(c,'prop'),0.005)))));} // Aerospace Command speeds fleets
@@ -2329,7 +2330,7 @@ function projection(c){
     prod.electronics+=(r.ind*.6+r.tech*.4)*40*archeS(r.arch,'electronics');
     prod.research+=r.tech*4*archeS(r.arch,'research');
   });
-  (c.buildings||[]).forEach(b=>{const d=BUILD.find(x=>x.k===b.k);if(!d)return;const L=b.lv;
+  (c.buildings||[]).forEach(b=>{const d=ssBd(b.k);if(!d)return;const L=b.lv;
     const off=bOffline(b),idled=!!b.mothball; // idled: no output/input, fractional upkeep. warming: no output yet, full upkeep.
     if(!off){if(d.eff.prod)for(const k in d.eff.prod)prod[k]+=d.eff.prod[k]*L;
       if(d.eff.cons)for(const k in d.eff.cons)cons[k]+=d.eff.cons[k]*L;}
@@ -2970,7 +2971,7 @@ function cmdMarket(c,resr,side,qty,price){if(!MARKET.includes(resr))return err('
   if(side==='buy'){const gross=qty*p,total=gross*(1+TAX);if(c.res.money<total)return err('Not enough money (incl. '+Math.round(TAX*100)+'% market tax at this price/volume)');if((c.res[resr]||0)+qty>capOf(c,resr))return err('Not enough storage capacity, build an Underground Depot');c.res.money-=total;c.res[resr]+=qty;G._taxSink=(G._taxSink||0)+gross*TAX;(c._boughtTick=c._boughtTick||{})[resr]=G.tick;_paid=Math.round(total);
     // Cost-basis tracking (player portfolio P&L), weighted average of what you actually paid.
     const bs=(c._basis=c._basis||{});const b=bs[resr]=bs[resr]||{qty:0,cost:0};b.qty+=qty;b.cost+=total;}
-  else{if((c.res[resr]||0)<qty)return err('Not enough '+resr);c.res[resr]-=qty;const gross=qty*p;const net=gross*(1-TAX);c.res.money=Math.min(CAP.money,c.res.money+net);G._taxSink=(G._taxSink||0)+gross*TAX;_paid=Math.round(net);
+  else{if((c.res[resr]||0)<qty)return err('Not enough '+resr);c.res[resr]-=qty;const gross=qty*p;const net=gross*(1-TAX);c.res.money=Math.min(__saTop(c,'money'),c.res.money+net);G._taxSink=(G._taxSink||0)+gross*TAX;_paid=Math.round(net);
     // Realise P&L against average basis; reduce the tracked lot.
     const bs=(c._basis=c._basis||{});const b=bs[resr];if(b&&b.qty>0){const avg=b.cost/b.qty,sold=Math.min(qty,b.qty);c._realizedPnl=(c._realizedPnl||0)+(net/qty-avg)*sold;b.qty-=sold;b.cost-=avg*sold;if(b.qty<=0){b.qty=0;b.cost=0;}}}
   if(side!=='buy')c.cp--;c._traded=G.tick;c._tradeVol=(c._tradeVol||0)+qty*(p||0);
@@ -3001,8 +3002,8 @@ function cmdPlaceOrder(c,res,side,price,qty){if(!MARKET.includes(res))return err
   if(side==='bid'){const cost=price*qty;if(c.res.money<cost)return err('Not enough money to escrow this bid (£'+fmt(cost)+')');c.res.money-=cost;}
   else{if((c.res[res]||0)<qty)return err('Not enough '+RMETA[res].l+' to escrow');c.res[res]-=qty;}
   const _r12o={id:G._fid++,owner:c.id,side,price,qty,born:G.tick};ordersFor(res).push(_r12o);matchOrders(res);if(_r12o._capDead)return err('Order cancelled and refunded. Trading this far from the market price with another player counts as a transfer, and your transfer cap is reached.');return ok();}
-function refundOrder(o,res){const c=G.countries[o.owner];if(!c||c.retired)return;if(o.side==='bid')c.res.money=Math.min(CAP.money,c.res.money+o.price*o.qty);else c.res[res]=Math.min(capOf(c,res),(c.res[res]||0)+o.qty);}
-function r8Fits(o,res){const c=G.countries[o.owner];if(!c||c.retired)return true;if(o.side==='bid')return (c.res.money||0)+o.price*o.qty<=CAP.money+1e-6;return (c.res[res]||0)+o.qty<=capOf(c,res);}
+function refundOrder(o,res){const c=G.countries[o.owner];if(!c||c.retired)return;if(o.side==='bid')c.res.money=Math.min(__saTop(c,'money'),c.res.money+o.price*o.qty);else c.res[res]=Math.min(capOf(c,res),(c.res[res]||0)+o.qty);}
+function r8Fits(o,res){const c=G.countries[o.owner];if(!c||c.retired)return true;if(o.side==='bid')return (c.res.money||0)+o.price*o.qty<=capOf(c,'money')+1e-6;return (c.res[res]||0)+o.qty<=capOf(c,res);}
 function cmdCancelOrder(c,id){for(const res in G.orders){const os=G.orders[res];const i=os.findIndex(o=>o.id===id&&o.owner===c.id);if(i>=0){if(!r8Fits(os[i],res))return err('Your storage is full. Make room first, then cancel the order, or the goods would be lost.');refundOrder(os[i],res);os.splice(i,1);return ok();}}return err('Order not found');}
 function matchOrders(res){const os=ordersFor(res);let trades=0,lastP=G.prices[res]||BASEP[res];
   for(let guard=0;guard<600;guard++){const bids=os.filter(o=>o.side==='bid').sort((a,b)=>b.price-a.price||a.id-b.id),asks=os.filter(o=>o.side==='ask').sort((a,b)=>a.price-b.price||a.id-b.id);
@@ -3023,8 +3024,8 @@ function matchOrders(res){const os=ordersFor(res);let trades=0,lastP=G.prices[re
       const priceRefund=(bid.price-px)*q;
       const capRefund=px*(q-recv);
       const refund=priceRefund+capRefund;
-      if(refund>0)buyer.res.money=Math.min(CAP.money,buyer.res.money+refund);}
-    if(seller&&!seller.retired)seller.res.money=Math.min(CAP.money,seller.res.money+px*q);
+      if(refund>0)buyer.res.money=Math.min(__saTop(buyer,'money'),buyer.res.money+refund);}
+    if(seller&&!seller.retired)seller.res.money=Math.min(__saTop(seller,'money'),seller.res.money+px*q);
     if(buyer&&buyer.isAI===false)sitrepAgg(buyer,'buy:'+res,'economy',a=>'💰 Bought '+fmt(a.q)+' '+(RMETA[res]?RMETA[res].l:res)+' on the exchange (avg £'+Math.round(a.m/Math.max(1,a.q))+')',{q,m:px*q},{go:'market'});
     if(seller&&seller.isAI===false)sitrepAgg(seller,'sell:'+res,'economy',a=>'💰 Sold '+fmt(a.q)+' '+(RMETA[res]?RMETA[res].l:res)+' on the exchange for '+fmt(a.m,true),{q,m:px*q},{go:'market'});
     bid.qty-=q;ask.qty-=q;lastP=px;trades++;
@@ -3144,7 +3145,7 @@ function cmdCovert(c,targetId,mk,agents){if(bTotal(c,'covert')<1)return err('Bui
     case 'deep_recon':c._allyKnown=c._allyKnown||[];if(t.clan!=null&&!c._allyKnown.includes(t.id))c._allyKnown.push(t.id);(t.fleets||[]).forEach(f=>{f.seen=true;(f._seenBy=f._seenBy||{})[c.id]=true;});detail='army composition & alliance uncovered';break;
     case 'radar':(t._debuffs=t._debuffs||[]).push({type:'radar',until:G.tick+3});(t._hackImmune=t._hackImmune||{}).radar=G.tick+9;detail='radar down for 3 ticks';if(t.id===G.you)toast('⚠ Your radar was sabotaged for 3 ticks!','bad');break;
     case 'power':(t._debuffs=t._debuffs||[]).push({type:'power',until:G.tick+3});(t._hackImmune=t._hackImmune||{}).power=G.tick+9;detail='coal supply crippled for 3 ticks';if(t.id===G.you)toast('⚠ Your coal supply was sabotaged for 3 ticks!','bad');break;
-    case 'steal':{const tk=Math.min((t.res.money||0)*0.12,4e6);t.res.money=Math.max(0,t.res.money-tk);c.res.money=Math.min(CAP.money,c.res.money+tk*0.8);const st=Math.min((t.res.steel||0)*0.15,5e4);t.res.steel=Math.max(0,t.res.steel-st);c.res.steel=Math.min(capOf(c,'steel'),(c.res.steel||0)+st);detail='stole '+fmt(tk*0.8,true)+' + '+fmt(st)+' steel';break;}
+    case 'steal':{const tk=Math.min((t.res.money||0)*0.12,4e6);t.res.money=Math.max(0,t.res.money-tk);c.res.money=Math.min(__saTop(c,'money'),c.res.money+tk*0.8);const st=Math.min((t.res.steel||0)*0.15,5e4);t.res.steel=Math.max(0,t.res.steel-st);c.res.steel=Math.min(capOf(c,'steel'),(c.res.steel||0)+st);detail='stole '+fmt(tk*0.8,true)+' + '+fmt(st)+' steel';break;}
     case 'unrest':t.stab=clamp((t.stab||0)-6,0,100);detail='target stability −6';break;
     case 'infra_scan':{const blist=(t.buildings||[]).map(b=>b.n+' L'+b.lv).join(', ')||'no structures';detail='infra revealed: '+blist.slice(0,140);(c._scanCache=c._scanCache||{})[t.id+'_infra']={type:'infra',blist,tick:G.tick};break;}
     case 'signals_scan':{const lines=(t.isAI&&window.ivTraffic)?ivTraffic(t):(t.sitrep||[]).filter(e=>(e.cls==='fleet'||e.cls==='battle')&&G.tick-e.tick<=15).slice(0,24).map(e=>'t'+e.tick+' '+e.head.replace(/\s+/g,' ').slice(0,110));
@@ -3928,7 +3929,7 @@ const BOUNTY_BUY_LOCK=5; // can't fulfil a bounty with a resource you market-bou
 function cmdFulfillBounty(c,id){const bn=(G.bounties||[]).find(x=>x.id===id);if(!bn)return err('Bounty expired');
   const lastBuy=(c._boughtTick&&c._boughtTick[bn.res])||-99;if(G.tick-lastBuy<BOUNTY_BUY_LOCK)return err('You bought '+RMETA[bn.res].l+' on the market too recently, bounties reward genuine production, not resold market buys ('+(BOUNTY_BUY_LOCK-(G.tick-lastBuy))+' ticks to go)');
   if((c.res[bn.res]||0)<bn.need)return err('You need '+fmt(bn.need)+' '+RMETA[bn.res].l);if(c.cp<1)return err(cpNote(c,1));
-  c.res[bn.res]-=bn.need;c.cp--;c.res.money=Math.min(CAP.money,c.res.money+bn.reward.money);c.res.influence=Math.min(CAP.influence,c.res.influence+bn.reward.influence);
+  c.res[bn.res]-=bn.need;c.cp--;c.res.money=Math.min(__saTop(c,'money'),c.res.money+bn.reward.money);c.res.influence=Math.min(__saTop(c,'influence'),c.res.influence+bn.reward.influence);
   G.bounties=G.bounties.filter(x=>x.id!==bn.id);G.prices[bn.res]=balPx(bn.res,G.prices[bn.res]*0.82);/* 23.9 balance */
   return ok(bn.reward);}
 // ---- Alliance intelligence: secret membership, player guesses, intel reveal --------
@@ -5457,7 +5458,7 @@ function runTick(){
     return false;});
   // Alliance convoys arrive and deliver (capped by recipient storage)
   G.convoys=(G.convoys||[]).filter(v=>{if(G.tick<v.eta)return true;const to=G.countries[v.to];
-    if(to&&!to.retired){to.res[v.res]=Math.min(v.res==='money'?CAP.money:capOf(to,v.res),(to.res[v.res]||0)+v.amt);
+    if(to&&!to.retired){to.res[v.res]=Math.min(__saTop(to,v.res),(to.res[v.res]||0)+v.amt);
       if(v.to===G.you)toast('📦 Convoy arrived: +'+fmt(v.amt,v.res==='money')+' '+RMETA[v.res].l+' from '+leaderName(G.countries[v.from]));
       else if(v.from===G.you)toast('📦 Convoy delivered to '+leaderName(to));
       sitrep(to,'alliance','📦 Convoy arrived: +'+fmt(v.amt,v.res==='money')+' '+RMETA[v.res].l+' from '+(G.countries[v.from]?G.countries[v.from].name:'an ally'),{go:'clans'});sitrep(G.countries[v.from],'alliance','📦 Convoy delivered to '+to.name+': '+fmt(v.amt,v.res==='money')+' '+RMETA[v.res].l,{go:'clans'});}
@@ -5952,7 +5953,7 @@ function phaseGoalPulse(meArg){if(!meArg&&!_p3solo())return;const me=meArg||you(
     return;}
   if(cur.done)return;const g=G0[cur.phase];if(!g||g.keep)return;if(g.m(me)>=cur.target)goalDone(me,cur);}
 function goalDone(me,cur){cur.done=G.tick;me._goals=me._goals||{};me._goals[cur.phase]=G.tick;const rw=goalReward(cur.idx||0);
-  me.res.influence=Math.min((typeof CAP!=='undefined'&&CAP.influence)||1e4,(me.res.influence||0)+rw);
+  me.res.influence=Math.min(__saTop(me,'influence'),(me.res.influence||0)+rw);
   try{sitrep(me,'world','🎖 Phase goal reached ('+cur.phase+'), +'+rw+' influence',{go:'dashboard'});}catch(e){}try{if(isSoloGame()){toast('🎖 Phase goal reached: +'+rw+' influence','good');sfx('ok');trackEvent('goal-'+cur.phase.toLowerCase().replace(/ /g,'-'));}}catch(e){}}
 
 // ---------- national events: more of them, follow-ups, and no repeats until you have seen the rest ----------
@@ -6215,7 +6216,7 @@ function phase5Home(){try{
  }catch(e){}})();
 // small text on phones: whatever CSS missed (inline sizes set by code), lifted to 12px after each render
 function p5Small(){try{return window.innerWidth<=600||window.innerHeight<=500;}catch(e){return false;}} // phone, upright or sideways
-function p5MinText(){try{if(!_p5on()||!p5Small())return;const now=Date.now();if(now-(window._p5mtAt||0)<1500)return;window._p5mtAt=now;const v=document.getElementById('view');if(!v)return;
+function p5MinText(){try{if(!_p5on()||!p5Small())return;const now=Date.now();if(now-(window._p5mtAt||0)<1500){if(!window._p5mtQ)window._p5mtQ=setTimeout(()=>{window._p5mtQ=0;p5MinText();},1510-(now-(window._p5mtAt||0)));return;}window._p5mtAt=now;const v=document.getElementById('view');if(!v)return;
   v.querySelectorAll('span,div,b,small,td,th,label,a,button,i,em,strong,p,li').forEach(e=>{if(!e.firstChild||e.firstChild.nodeType!==3&&!e.childElementCount)return;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs>0&&fs<12)e.style.setProperty('font-size','12px','important');});}catch(e){}}
 
 var GAME_CFG={"track": "ironfront", "save": "ironfront", "prize": "the Capital Sectors", "currency": "£", "name": "Ironfront"};
@@ -6996,6 +6997,12 @@ function ifrFog(out,cid){if(!ifrOn())return out;const def=G.countries[cid];if(!d
     const k=(1+sp*(ifrHash((typeof f.id==='number'?f.id:String(f.id).split('').reduce((a,ch)=>(a*31+ch.charCodeAt(0))%100003,7))*31+cid*7)*2-1))*(f._feint&&!sees?3:1);
     x.size=Math.round(x.size*k);x.atkP=Math.round(x.atkP*k);x.threat=x.threat*k;x.intel='radio';x.lo=Math.round(x.size*(1-sp));x.hi=Math.round(x.size*(1+sp));});
   return out;}
+/* ss: one drawing pass of a screen. The world does not change inside it, so answers are kept until the pass ends. Never while a turn runs. */
+var _ssD=0,_ssM=null;function ssIn(f,t,a){if(_ssD||window.__ssOff||(window.sgRun&&window.sgRun()))return f.apply(t,a||[]);_ssD=1;_ssM=new Map();try{return f.apply(t,a||[]);}finally{_ssD=0;_ssM=null;if(window.__ssEnd)window.__ssEnd();}}
+function ssKeep(k,f,cp){if(!_ssD||(window.sgRun&&window.sgRun()))return f();if(_ssM.has(k)){const o=_ssM.get(k); return cp?cp(o):o;}const o=f();if(_ssD)_ssM.set(k,o);return cp?cp(o):o;}
+var _ssB=null,_ssBn=-1;function ssBd(k){if(_ssBn!==BUILD.length){_ssB=new Map();_ssBn=BUILD.length;BUILD.forEach(d=>{if(!_ssB.has(d.k))_ssB.set(d.k,d);});}return _ssB.get(k);}
+/* a calculation that changes the world for a moment: nothing is kept or read while it runs */
+function ssOut(f,t,a){if(!_ssD)return f.apply(t,a);const d=_ssD,m=_ssM;_ssD=0;_ssM=null;try{return f.apply(t,a);}finally{_ssD=d;_ssM=m;}}
 function incomingTo(cid){return ifrFog(_ifrIncoming0(cid),cid);}
 function cmdFeint(c,fid,on){on=(on===true);const f=(c.fleets||[]).find(x=>x.id===fid);if(!f)return err('Army not found');
   if(f.status!=='outbound'||f.intent==='garrison'||f.intent==='reinforce')return err('Only an attack on the way can be a feint');
@@ -8544,9 +8551,9 @@ function renderLanding(){
       <a class="card" href="updates.html#if1" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.9 · YOUR SCREENS MATCH THE BATTLE</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.9: Your screens match the battle</div>
-            <div class="muted small mt">Battle reports, the turn report and the replay now show what really happened, including your own losses when you defend. The attack window no longer promises a capture while allies can still help the defender. Armies stationed abroad cost upkeep like the army at home. Faster late turns, true strengths for joint attacks, and many small fixes on phones.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.10 · YOUR TREASURY KEEPS WHAT IT HOLDS</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.10: Your treasury keeps what it holds</div>
+            <div class="muted small mt">Money and influence above the normal cap no longer vanish when your storage buildings raise it, and a trade offer you cannot store is refused instead of taking your money. Screens open much faster with many lands. Loot is no longer taken for a land you already lost, the starter defence trains at home, and a warning tells you the turn your supplies run out. Clearer army, defence and battle texts, and layout fixes for the map, tablets and wide screens.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -9613,7 +9620,7 @@ function openingProbe(){if(typeof window!=='undefined'&&window.__MP__)return;if(
 function playerPulse(){if(typeof window!=='undefined'&&window.__MP__)return;const c=you();if(!c||c.isAI!==false)return;try{p5Pulse();}catch(e){}try{rivalPulse();}catch(e){}try{phaseGoalPulse();}catch(e){}try{applyStanding(c);}catch(e){}try{openingProbe();}catch(e){}try{c._ritual=airLines(c);}catch(e){}
   if(newbieLeft(c)===3&&!c._shieldWarn){c._shieldWarn=1;if(!showPulse('The shield is almost gone','Three ticks left on your beginner shield. After that, a landing can take ground. Recruit before it drops.'))sitrep(c,'intel','Three ticks left on your beginner shield.',{go:'dashboard'});}
   if(G.tick>0&&G.tick%20===0&&c._reckon!==G.tick){c._reckon=G.tick;const rt=rankTitle(c.id);const line='Tick '+G.tick+'. You are '+rt.title+', rank #'+rt.pos+'. '+((c._ritual||[]).join(' '));if(!showPulse('A small reckoning',line))sitrep(c,'world',line,{go:'dashboard'});}}
-function loop(){const ms=G.nextAt-Date.now();const el=$('tickv');const s=Math.max(0,Math.floor(ms/1000));const _turn=isSoloGame()&&G.solo&&G.solo.mode==='turn';try{document.body.classList.toggle('turnmode',!!_turn);if(window._p145tm!==!!_turn){window._p145tm=!!_turn;const bn=document.getElementById('bottomnav');if(bn)bn.dataset.sig='';if(typeof buildMobileNav==='function')buildMobileNav();}}catch(e){}if(el)el.textContent=_turn?'END TURN ▶':`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function loop(){{const _n=Date.now(),_t=isSoloGame()?soloTickMs():1e12;if(_t<1e11&&G.nextAt-_n>_t+5000)G.nextAt=_n+_t;}const ms=G.nextAt-Date.now();const el=$('tickv');const s=Math.max(0,Math.floor(ms/1000));const _turn=isSoloGame()&&G.solo&&G.solo.mode==='turn';try{document.body.classList.toggle('turnmode',!!_turn);if(window._p145tm!==!!_turn){window._p145tm=!!_turn;const bn=document.getElementById('bottomnav');if(bn)bn.dataset.sig='';if(typeof buildMobileNav==='function')buildMobileNav();}}catch(e){}if(el)el.textContent=_turn?'END TURN ▶':`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   {const tb=el&&el.closest('.tick');if(tb){const thr=Math.min(600,(TICK_MS/1000)*0.2);tb.classList.toggle('urgent',s>0&&s<=thr&&!tb.classList.contains('endgame'));}}
   if(ms<=0&&isSoloGame()&&G.solo&&G.solo.mode==='auto'&&(document.querySelector('.modal-bg')||(function(){const p=document.querySelector('.rpanel');return p&&p.style.display!=='none'&&p.offsetParent;})())){G.nextAt=Date.now()+1000;return;}
   if(ms<=0){let ok=true;try{runTick();}catch(e){ok=false;console.error('tick error',e);toast('Tick recovered from an error, game continues.','warn');}
@@ -13910,7 +13917,7 @@ function storyHeroRecordE(me,b){try{if(!me||!b)return;if(b.atkId!==me.id&&b.defI
     else if(atk&&b.outcome!=='captured'&&ownLost>foeLost*1.5){kind='sacrifice';title='Costly assault';sev=1;}
     if(!kind)return;const L=me._heroes=me._heroes||[];
     L.unshift({tick:G.tick,kind,title,region:b.region,coord:b.coord,outcome:b.outcome,foeLost:Math.round(foeLost),ownLost:Math.round(ownLost),ratio:+b.ratio||0,youAtk:atk});if(L.length>24)L.length=24;
-    const infl=sev===3?40:sev===2?20:10;me.res.influence=Math.min((typeof CAP!=='undefined'?CAP.influence:1e4),(me.res.influence||0)+infl);
+    const infl=sev===3?40:sev===2?20:10;me.res.influence=Math.min(__saTop(me,'influence'),(me.res.influence||0)+infl);
     sitrep(me,'battle','🏅 '+title+' at '+(b.region||'the front')+' (+'+infl+' influence)',{coord:b.coord,go:'reports'});}catch(e){}}
 function storyScanE(){try{p158Humans().forEach(me=>{
     if(isSoloGame()&&me.id===G.you&&!me._heroes&&G._warHeroes){me._heroes=G._warHeroes.slice(0,24);me._storySeen=Object.assign({},G._storySeen||{});} // old saves
@@ -13920,7 +13927,7 @@ function storyScanE(){try{p158Humans().forEach(me=>{
     const keys=Object.keys(seen);if(keys.length>40)keys.slice(0,keys.length-30).forEach(k=>delete seen[k]);});}catch(e){}}
 // ---- 8b alliance role perks ----
 function storyRoleTickE(c){try{if(!c||c.isAI!==false)return;const cl=clanOf(c);if(!cl||!cl.roles){c._storyRole=null;return;}const role=cl.roles[c.id]||'member';
-  if(role==='diplomat')c.res.influence=Math.min((typeof CAP!=='undefined'&&CAP.influence)||1e4,(c.res.influence||0)+2);c._storyRole=role;}catch(e){}}
+  if(role==='diplomat')c.res.influence=Math.min(__saTop(c,'influence'),(c.res.influence||0)+2);c._storyRole=role;}catch(e){}}
 if(typeof reinforceTravel==='function'){const _rtv=reinforceTravel;reinforceTravel=function(c){let t=_rtv.apply(this,arguments);try{if(c&&c._storyRole==='defcoord'&&t>1)t=Math.max(1,t-1);}catch(e){}return t;};}
 
 // ---- 4 landmarks (world identity pack) ----
@@ -14813,7 +14820,7 @@ function p180Daily(){try{if(typeof isSoloGame==='function'&&isSoloGame())return;
     if(!D||D.day!==day){const list=P180_TASKS.filter(t=>t.k!=='ally'||c.clan!=null);const t=list[(c.id+day)%list.length];c._p180d={day,k:t.k,base:t.v(c),done:false};return;}
     if(D.done)return;const t=P180_TASKS.find(x=>x.k===D.k);if(!t)return;const now=t.v(c);const need=t.need?t.need(D.base):1;
     const ok=t.cmp==='changed'?now!==D.base:now-D.base>=need;
-    if(ok){D.done=true;let inc=0;try{inc=Math.max(0,(projection(c).net.money||0))*2;}catch(e){}c.res.influence=(c.res.influence||0)+400;c.res.money=Math.min(CAP.money,(c.res.money||0)+inc);
+    if(ok){D.done=true;let inc=0;try{inc=Math.max(0,(projection(c).net.money||0))*2;}catch(e){}c.res.influence=(c.res.influence||0)+400;c.res.money=Math.min(__saTop(c,'money'),(c.res.money||0)+inc);
       try{sitrep(c,'event','✅ Daily order done: '+t.n+'. +400 influence'+(inc>0?' and two turns of income':'')+'.',{sev:1,go:'dashboard'});}catch(e){}}});}catch(e){}}
 function p180DailyOf(c){const D=c&&c._p180d;if(!D)return null;const t=P180_TASKS.find(x=>x.k===D.k);if(!t)return null;const left=P180_DAY-(G.tick%P180_DAY);return {n:t.n,d:t.d,done:!!D.done,left};}
 {const _rt=runTick;runTick=function(){const o=_rt.apply(this,arguments);p180RivalSpy();p180Daily();return o;};}
@@ -16718,7 +16725,7 @@ function storyHeroRecord(b,res){
     if(G._warHeroes.length>24)G._warHeroes.length=24;
     // Tiny influence prestige — never combat power
     const infl=sev===3?40:sev===2?20:10;
-    me.res.influence=Math.min((typeof CAP!=='undefined'?CAP.influence:1e4),(me.res.influence||0)+infl);
+    me.res.influence=Math.min(__saTop(me,'influence'),(me.res.influence||0)+infl);
     try{
       if(typeof sitrep==='function')sitrep(me,'battle','🏅 '+title+' at '+(b.region||'the front')+' (+'+infl+' influence)',{coord:b.coord,go:'reports'});
     }catch(e){}
@@ -16803,7 +16810,7 @@ function storyRoleTick(c){
     if(!c||c.isAI!==false)return;
     const cl=typeof clanOf==='function'?clanOf(c):null;if(!cl||!cl.roles)return;
     const role=cl.roles[c.id]||'member';
-    if(role==='diplomat'){c.res.influence=Math.min((CAP&&CAP.influence)||1e4,(c.res.influence||0)+Math.max(1,Math.floor((c.res.influence||0)*0+2)));} // +2 infl/tick flat
+    if(role==='diplomat'){c.res.influence=Math.min(__saTop(c,'influence'),(c.res.influence||0)+Math.max(1,Math.floor((c.res.influence||0)*0+2)));} // +2 infl/tick flat
     // spymaster / quartermaster / defcoord: record flag for other soft hooks; no combat multipliers
     c._storyRole=role;
   }catch(e){}
@@ -25008,7 +25015,7 @@ function autoBuyDefault(){try{if(!G||G._p260ab)return;const c=ME();if(!c)return;
 
 /* ---------- 4. cancelling an order never loses goods ---------- */
 if(typeof cmdCancelOrder==='function'){const _cc=cmdCancelOrder;cmdCancelOrder=function(c,id){try{for(const res in (G.orders||{})){const o=(G.orders[res]||[]).find(x=>x.id===id&&x.owner===c.id);if(!o)continue;
-      if(o.side==='bid'){if((c.res.money||0)+o.price*o.qty>CAP.money)return err('Your treasury is full. Spend some money first, then cancel.');}
+      if(o.side==='bid'){if((c.res.money||0)+o.price*o.qty>capOf(c,'money'))return err('Your treasury is full. Spend some money first, then cancel.');}
       else if((c.res[res]||0)+o.qty>capOf(c,res))return err('Not enough storage for '+((RMETA[res]&&RMETA[res].l)||res)+'. Make room first, then cancel.');
       break;}}catch(e){}return _cc.apply(this,arguments);};try{window.cmdCancelOrder=cmdCancelOrder;}catch(e){}}
 
@@ -25182,11 +25189,11 @@ const ME=()=>{try{return G.countries[G.you];}catch(e){return null;}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const B=(a,label,main)=>'<button class="btn sm p250btn'+(main?' p250main':'')+'" data-p263="'+a+'">'+label+'</button>';
 const row=(main,sub,btns)=>'<div class="p250row alert"><div class="p250m"><div class="p250t">'+main+'</div><div class="p250s">'+sub+'</div></div><div class="p250b">'+btns+'</div></div>';
-function full(c){const out={money:false,res:[]};try{out.money=(c.res.money||0)>=CAP.money*0.95;let pj=null;try{pj=projection(c);}catch(e){}
+function full(c){const out={money:false,res:[]};try{out.money=(c.res.money||0)>=capOf(c,'money')*0.95;let pj=null;try{pj=projection(c);}catch(e){}
   Object.keys(CAP).forEach(k=>{if(k==='money'||k==='research'||k==='influence')return;const cap=capOf(c,k);const net=pj&&pj.net?(pj.net[k]||0):0;if(cap>0&&(c.res[k]||0)>=cap*0.98&&net>0)out.res.push(k);});}catch(e){}return out;}
 window.__p263full=full;
 function box(c){const f=full(c);let h='';
-  if(f.money)h+=row('<b class="warn">Treasury almost full</b>','above '+E(fmt(CAP.money,true))+' your income is lost. Spend it on troops or buildings.',B('troops','Train troops',true)+B('build','Build'));
+  if(f.money)h+=row('<b class="warn">Treasury almost full</b>','above '+E(fmt(capOf(c,'money'),true))+' your income is lost. Spend it on troops or buildings.',B('troops','Train troops',true)+B('build','Build'));
   if(f.res.length){let silo=false;try{silo=buildUnlocked(c,BUILD.find(d=>d.k==='silo'));}catch(e){}
     h+=row('<b class="warn">Storage full: '+f.res.map(k=>E((RMETA[k]&&RMETA[k].l)||k)).join(', ')+'</b>','what you make above the cap is lost. Sell it, or build more storage.',B('sell','Sell',true)+(silo?B('silo','Build silos'):''));}
   return h?'<section class="p250box pin p263box">'+h+'</section>':'';}
@@ -25563,7 +25570,7 @@ window.cmdSetReadiness=function(c,s){if(!c)return err('No nation');if(!STANCE[s]
 function discount(c){let d=0;try{if(c._p270st==='training'&&bTotal(c,'base')>0)d+=0.15;if(lineOn(c)==='munitions')d+=0.20;}catch(e){}return Math.min(0.30,d);}
 window.__p270discount=discount;
 ['cmdRecruit','cmdRecruitBatch'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;const g=function(c){const d=c?discount(c):0;const m0=c&&c.res?c.res.money:0;const r=f.apply(this,arguments);
-    try{if(d>0&&r&&r.ok&&c&&c.res){const spent=m0-c.res.money;if(spent>0)c.res.money=Math.min(CAP.money,c.res.money+spent*d);}}catch(e){}return r;};window[n]=g;
+    try{if(d>0&&r&&r.ok&&c&&c.res){const spent=m0-c.res.money;if(spent>0)c.res.money=Math.min(__saTop(c,'money'),c.res.money+spent*d);}}catch(e){}return r;};window[n]=g;
   if(n==='cmdRecruit')cmdRecruit=g;else cmdRecruitBatch=g;}catch(e){}});
 function readyTick(c){try{if(c._p270st!=='ready'||bTotal(c,'base')<1)return;const I=(incomingTo(c.id)||[]).filter(x=>x&&x.region&&x.eta<=2);const done=c._p270rd||(c._p270rd={});
   I.forEach(x=>{const r=x.region;const key=r.id+':'+(x.fid||x.id||x.eta);if(done[key])return;const has=(c.fleets||[]).some(f=>f&&f.target===r.id&&(f.status==='garrison'||(f.status==='outbound'&&f.intent==='garrison')));if(has)return;
@@ -25579,8 +25586,8 @@ function harvestTick(c){try{if(bTotal(c,'farm')<1)return;if(c._p270h&&c._p270h.r
 function hungry(c){let best=null,bs=1e18;try{const home=regionsOf(c)[0];G.countries.forEach(o=>{if(!o||!o.isAI||o.retired||o.id===c.id)return;const r=regionsOf(o)[0];if(!r||!home)return;const d=Math.hypot(r.x-home.x,r.y-home.y);if(d>260)return;const s=(o.res.food||0)+d*500;if(s<bs){bs=s;best=o;}});}catch(e){}return best;}
 function r4HarvestSale(c,h){const pr=(G.prices&&G.prices.food)||BASEP.food||60;const raw=h.amt*pr*0.95;let inc=0;try{inc=((c._pj||projection(c)).prod||{}).money||0;}catch(e){}const cap=Math.max(5e6,10*inc);const m=Math.round(raw/(1+raw/cap));return {m,raw:Math.round(raw),unit:h.amt>0?m/h.amt:0,cap:Math.round(cap)};}
 function harvestDo(c,how,quiet){const h=c&&c._p270h;if(!h||!h.ready)return err('No harvest waiting');let msg='';
-  if(how==='sell'){const pr=(G.prices&&G.prices.food)||BASEP.food||60;const S4=r4HarvestSale(c,h);const m=S4.m;c.res.money=Math.min(CAP.money,(c.res.money||0)+m);msg='Harvest sold for '+(typeof fmt==='function'?fmt(m,true):F(m))+(S4.raw>m*1.05?' (the price falls the more you sell at once: it would be '+(typeof fmt==='function'?fmt(S4.raw,true):F(S4.raw))+' at the market price, but buyers only pay about ten turns of your income).':'.');}
-  else if(how==='give'){const o=hungry(c);if(!o)return err('No neighbour nearby to give it to');o.res.food=Math.min(capOf(o,'food'),(o.res.food||0)+h.amt);c.res.influence=Math.min(CAP.influence,(c.res.influence||0)+150);
+  if(how==='sell'){const pr=(G.prices&&G.prices.food)||BASEP.food||60;const S4=r4HarvestSale(c,h);const m=S4.m;c.res.money=Math.min(__saTop(c,'money'),(c.res.money||0)+m);msg='Harvest sold for '+(typeof fmt==='function'?fmt(m,true):F(m))+(S4.raw>m*1.05?' (the price falls the more you sell at once: it would be '+(typeof fmt==='function'?fmt(S4.raw,true):F(S4.raw))+' at the market price, but buyers only pay about ten turns of your income).':'.');}
+  else if(how==='give'){const o=hungry(c);if(!o)return err('No neighbour nearby to give it to');o.res.food=Math.min(capOf(o,'food'),(o.res.food||0)+h.amt);c.res.influence=Math.min(__saTop(c,'influence'),(c.res.influence||0)+150);
     try{if(typeof relRemember==='function')relRemember(o,c.id,'gift',2);}catch(e){}try{o.vsYou=o.vsYou||{};o.vsYou.gifts=(o.vsYou.gifts||0)+1;}catch(e){}msg='Harvest given to '+o.name+'. They will remember it. +150 influence.';}
   else{const room=Math.max(0,capOf(c,'food')-(c.res.food||0));c.res.food=(c.res.food||0)+Math.min(room,h.amt);msg='Harvest stored'+(room<h.amt?' (storage full, the rest is lost)':'')+'.';}
   c._p270h=null;if(!quiet&&c.isAI===false){try{toast(msg,'good');}catch(e){}}return ok({msg});}
@@ -25676,11 +25683,11 @@ if(typeof projection==='function'){const _pj=projection;projection=function(c){c
 /* troop discount: added on top of 20.0, total never above 40% */
 ['cmdRecruit','cmdRecruitBatch'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;const g=function(c){if(!c||!on(c,'war'))return f.apply(this,arguments);
     const base=(window.__p270discount?window.__p270discount(c):0);const extra=Math.max(0,Math.min(0.40,base+0.25)-base);const m0=c.res.money;const r=f.apply(this,arguments);
-    try{if(r&&r.ok){const spent=m0-c.res.money;if(spent>0){const full=spent/(1-base);c.res.money=Math.min(CAP.money,c.res.money+full*extra);}}}catch(e){}return r;};window[n]=g;
+    try{if(r&&r.ok){const spent=m0-c.res.money;if(spent>0){const full=spent/(1-base);c.res.money=Math.min(__saTop(c,'money'),c.res.money+full*extra);}}}catch(e){}return r;};window[n]=g;
   if(n==='cmdRecruit')cmdRecruit=g;else cmdRecruitBatch=g;}catch(e){}});
 /* trade fair */
 if(typeof cmdMarket==='function'){const _m=cmdMarket;cmdMarket=function(c,resr,side,qty){if(!c||!on(c,'fair'))return _m.apply(this,arguments);const m0=c.res.money;const r=_m.apply(this,arguments);
-    try{if(r&&r.ok&&side==='buy'){const d=c.res.money-m0;if(d<0){const tx=(r.data&&r.data.tax)||0.05;c.res.money=Math.min(CAP.money,c.res.money+Math.min((-d)*0.10,(-d)*0.05/(1+tx)));}}}catch(e){}return r;};try{window.cmdMarket=cmdMarket;}catch(e){}}
+    try{if(r&&r.ok&&side==='buy'){const d=c.res.money-m0;if(d<0){const tx=(r.data&&r.data.tax)||0.05;c.res.money=Math.min(__saTop(c,'money'),c.res.money+Math.min((-d)*0.10,(-d)*0.05/(1+tx)));}}}catch(e){}return r;};try{window.cmdMarket=cmdMarket;}catch(e){}}
 /* close the border: one turn later, once per army */
 function wallTick(c){try{if(!on(c,'wall'))return;(incomingTo(c.id)||[]).forEach(x=>{const f=x&&x.fleet;if(!f||f._p271w||f.status!=='outbound'||!(f.eta>G.tick))return;f.eta+=1;f._p271w=1;});}catch(e){}}
 
@@ -25690,7 +25697,7 @@ window.cmdPathOrder=function(c,k){const o=ORD[k];if(!c)return err('No nation');i
   if(k==='exp'){const pj=c._pj||projection(c);const per=Math.max(0,(pj.net&&pj.net.research)||0);const stake=Math.round(per*3);if(stake<1)return err('No research to put in');if((c.res.research||0)<stake)return err('You need '+F(stake)+' research');
     c.res.research-=stake;const win=Math.random()<2/3;if(win){c.res.research=Math.min(capOf(c,'research'),c.res.research+Math.round(per*8));msg='The experiment worked: +'+F(Math.round(per*8))+' research.';}else msg='The experiment failed. The research is lost.';}
   if(k==='intel'){const rv=rivalFor(c);const buyer=buyerFor(c,rv);if(!rv||!buyer)return err('Nobody nearby to sell to');const pj=c._pj||projection(c);let money=Math.round(Math.max(2e6,((pj.net&&pj.net.money)||0)*2));money=Math.max(0,Math.min(money,Math.floor((buyer.res.money||0)*0.25)));if(money<1)return err(buyer.name+' cannot pay for it right now');if((c.cp||0)<1)return err(cpNote(c,1));c.cp--;buyer.res.money=(buyer.res.money||0)-money;
-    c.res.influence=Math.min(CAP.influence,(c.res.influence||0)+120);c.res.money=Math.min(CAP.money,(c.res.money||0)+money);try{if(typeof relRemember==='function')relRemember(buyer,c.id,'gift',1);}catch(e){}
+    c.res.influence=Math.min(__saTop(c,'influence'),(c.res.influence||0)+120);c.res.money=Math.min(__saTop(c,'money'),(c.res.money||0)+money);try{if(typeof relRemember==='function')relRemember(buyer,c.id,'gift',1);}catch(e){}
     msg='Sold what you know about '+rv.name+' to '+buyer.name+': +'+F(money)+' money, +120 influence.';}
   s[k]={until:G.tick+o.len,next:G.tick+o.len+o.rest};return ok({msg});};
 function near(c,max){const out=[];try{const h=regionsOf(c)[0];if(!h)return out;G.countries.forEach(o=>{if(!o||o.retired||o.id===c.id)return;const r=regionsOf(o)[0];if(!r)return;const d=Math.hypot(r.x-h.x,r.y-h.y);if(d<=max)out.push({o,d});});}catch(e){}return out.sort((a,b)=>a.d-b.d).map(x=>x.o);}
@@ -25758,8 +25765,8 @@ function find(c,id){return list(c).find(x=>String(x.id)===String(id));}
 window.cmdContract=function(c,id,act){const x=c&&find(c,id);if(!x)return err('No such contract');
   if(act==='accept'){if(x.state!=='offer')return err('This offer is gone');x.state='open';x.due=G.tick+TIME;return ok({msg:'Contract accepted: deliver within '+TIME+' turns.'});}
   if(act==='decline'){if(x.state!=='offer')return err('This offer is gone');x.state='no';x.end=G.tick;return ok({msg:'Offer declined.'});}
-  if(act==='deliver'){if(x.state!=='open')return err('Nothing to deliver');if((c.res.money||0)+x.pay>CAP.money)return err('Your treasury is too full for the pay ('+F(x.pay)+'): spend some money first, then deliver.');if((c.res[x.k]||0)<x.qty)return err('You have '+F(c.res[x.k]||0)+' of '+F(x.qty)+' '+RL(x.k));
-    c.res[x.k]-=x.qty;c.res.money=Math.min(CAP.money,(c.res.money||0)+x.pay);c.res.influence=Math.min(CAP.influence,(c.res.influence||0)+x.inf);x.state='done';x.end=G.tick;
+  if(act==='deliver'){if(x.state!=='open')return err('Nothing to deliver');if((c.res.money||0)+x.pay>capOf(c,'money'))return err('Your treasury is too full for the pay ('+F(x.pay)+'): spend some money first, then deliver.');if((c.res[x.k]||0)<x.qty)return err('You have '+F(c.res[x.k]||0)+' of '+F(x.qty)+' '+RL(x.k));
+    c.res[x.k]-=x.qty;c.res.money=Math.min(__saTop(c,'money'),(c.res.money||0)+x.pay);c.res.influence=Math.min(__saTop(c,'influence'),(c.res.influence||0)+x.inf);x.state='done';x.end=G.tick;
     const o=G.countries[x.from];try{if(o){o.res[x.k]=Math.min(capOf(o,x.k),(o.res[x.k]||0)+x.qty);o.res.money=Math.max(0,(o.res.money||0)-x.pay*0.5);if(typeof relRemember==='function')relRemember(o,c.id,'gift',1);}}catch(e){}
     c._p272done=(c._p272done||0)+1;return ok({msg:'Delivered. +'+F(x.pay)+' money, +'+x.inf+' influence.'});}
   return err('Unknown');};
@@ -29520,7 +29527,7 @@ function syncJoint(){const v=VIEW();if(!v)return;const parents=new Set();v.query
 /* ------------------------------------------------------------------ run after every render */
 let busy=false,timer=null,mo=null;
 function run(){if(busy)return;busy=true;try{
-  [syncDefence,syncResearch,syncOverview,syncTreasury,syncChat,syncJoint,syncProtection,syncWizard].forEach(f=>{try{f();}catch(e){}});
+  ssIn(()=>[syncDefence,syncResearch,syncOverview,syncTreasury,syncChat,syncJoint,syncProtection,syncWizard].forEach(f=>{try{f();}catch(e){}}));
   }finally{busy=false;try{if(mo)mo.takeRecords();}catch(e){}}}
 window.__p308c={run:()=>{try{run();}catch(e){}}};
 function soon(){if(timer)return;timer=setTimeout(()=>{timer=null;run();},40);}
@@ -30132,7 +30139,7 @@ function defendRows(){try{const v=document.getElementById('view');const c=ME_();
     row.querySelectorAll('button[data-p250="st25"],button[data-p250="st50"],button[data-p250="st100"]').forEach(x=>{x.style.display='none';});});}catch(e){}}
 const nfp=n=>{try{return fmt(Math.round(n));}catch(e){return String(Math.round(n));}};
 
-function decorate(){try{defendRows();calmFix();contrastSoon();saveBanner();a11y();targetsRows();cards();calcLine();marketRows();}catch(e){}}
+function decorate(){try{ssIn(defendRows);calmFix();contrastSoon();saveBanner();a11y();targetsRows();cards();calcLine();marketRows();}catch(e){}}
 try{const hookV=()=>{const v=document.getElementById('view');if(!v)return;let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;decorate();});}).observe(v,{childList:true,subtree:true});};
   if(document.body)hookV();else document.addEventListener('DOMContentLoaded',hookV);}catch(e){}
 /* ---------- one cheap sync after turns and page changes ---------- */
@@ -33132,7 +33139,7 @@ if(typeof window==='undefined'||typeof document==='undefined')return;
 if(window.__p316)return;
 const S=window.__p316={fns:[],add(fn,name){try{if(typeof fn==='function'&&!S.fns.some(x=>x.fn===fn))S.fns.push({fn,name:name||''});}catch(e){}},run(){return run();}};
 let busy=false;
-function run(){if(busy)return;busy=true;try{S.fns.forEach(x=>{try{x.fn();}catch(e){}});}finally{busy=false;}}
+function run(){if(busy)return;busy=true;try{ssIn(()=>S.fns.forEach(x=>{try{x.fn();}catch(e){}}));}finally{busy=false;}}
 function hook(){try{const v=document.getElementById('view');if(!v)return false;const mo=new MutationObserver(()=>{if(busy)return;run();try{mo.takeRecords();}catch(e){}});mo.observe(v,{childList:true});return true;}catch(e){return false;}}
 if(!hook())document.addEventListener('DOMContentLoaded',hook);
 /* the active tab is set after the render: the fixers that depend on the open tab run again at that moment */
@@ -33310,12 +33317,14 @@ function label(b,s){try{const n=A.st[s.key]!=null?clamp(s,A.st[s.key]):Math.min(
 let busy=false;
 function paint(){if(busy)return;busy=true;try{const c=ME_();if(!c){return;}
   const seen={};hook();
-  document.querySelectorAll(SEL).forEach(b=>{if(b.closest('.amt')||!b.isConnected||b.disabled&&!b.closest('.p287'))return;const r=b.getBoundingClientRect?b.offsetParent!==null||b.closest('.p287'):true;if(!r)return;const s=spec(b);if(!s||s.T<=0&&!b.closest('.p287'))return;
+  const ssB=b=>!(b.closest('.amt')||!b.isConnected||b.disabled&&!b.closest('.p287'));const ssR=[],ssM=new Map();document.querySelectorAll(SEL).forEach(b=>{if(window.__ssOff){ssR.push([b]);return;}const w='.p312row,.p250row,.p278wr,.pbt9c,.p312card';let h=b.closest(w);for(let q;h&&h.parentElement&&(q=h.parentElement.closest(w));)h=q;h=h||b.closest('.p310card')||b.parentElement;const i=ssM.get(h)||0;ssM.set(h,i+1);(ssR[i]||(ssR[i]=[])).push(b);});
+  /* ss: read one button of every row first, write after that: the page is laid out once per round instead of once per land */
+  ssR.forEach(L=>{const V=L.map(b=>ssB(b)&&(b.offsetParent!==null||!!b.closest('.p287')));L.forEach((b,i)=>{if(!V[i])return;const s=spec(b);if(!s||s.T<=0&&!b.closest('.p287'))return;
     const first=!seen[s.key+'|'+hostId(b)];seen[s.key+'|'+hostId(b)]=1;
     if(first){const el=place(b,s);if(el)fill(el,s);}label(b,s);
     /* the old presets collapse into the control: one send button per group of presets */
     if(s.g==='st'&&/^st(25|50|100)$/.test(b.dataset.p250||'')){const row=b.closest('.p250row');if(row){const bs=[...row.querySelectorAll('button[data-p250="st25"],button[data-p250="st50"],button[data-p250="st100"]')];bs.forEach((x,i)=>{const keep=x.dataset.p250==='st50';x.style.display=keep?'':'none';});}}
-    if(s.p84){const bs=[...b.parentElement.querySelectorAll('[data-p84]')];if(bs[0]!==b)b.style.display='none';else b.style.display='';}});
+    if(s.p84){const bs=[...b.parentElement.querySelectorAll('[data-p84]')];if(bs[0]!==b)b.style.display='none';else b.style.display='';}});});
   document.querySelectorAll('.amt').forEach(el=>{if(!el.nextElementSibling&&!el.previousElementSibling&&!el.parentElement.querySelector(SEL)&&!el.closest('.p250row,.p312row,.p278wr,.pbt9c'))el.remove();});
   /* 26.2.2: in one box the same folded line shows once ("Each send: ..."); a row with its own chosen amount keeps its line */
   try{document.querySelectorAll('.p250box,.p287').forEach(box=>{const seen={};[...box.querySelectorAll('.amt.amtcol')].filter(el=>el.closest('.p250box,.p287')===box).forEach(el=>{const k=el.querySelector('.amtk');const t=k?k.textContent:'';if(seen[t]){el.classList.add('amtdup');seen[t].push(el);}else{seen[t]=[el];el.classList.remove('amtdup');}});
@@ -33331,7 +33340,7 @@ document.addEventListener('input',e=>{try{const i=e.target;if(!i||!i.matches||!i
   const b=[...document.querySelectorAll(SEL)].find(x=>{const s=spec(x);return s&&s.key===key;});const s=b&&spec(b);if(!s)return;A.st[key]=clamp(s,v);A.armed=null;paint();}catch(x){}},true);
 document.addEventListener('change',e=>{try{const i=e.target;if(!i||!i.matches||!i.matches('.amt input.amtn'))return;const key=i.closest('.amt').dataset.amt;const b=[...document.querySelectorAll(SEL)].find(x=>{const s=spec(x);return s&&s.key===key;});const s=b&&spec(b);if(!s)return;
   const v=Math.floor(+i.value);const n=clamp(s,v>=1?v:s.dn);A.st[key]=n;i.value=String(n);paint();}catch(x){}},true);
-try{const mo=new MutationObserver(()=>{if(!paint._q)paint._q=requestAnimationFrame(()=>{paint._q=0;paint();});});mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
+try{const mo=new MutationObserver(()=>{if(!paint._q)paint._q=requestAnimationFrame(()=>{paint._q=0;ssIn(paint);});});mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
 /* 26.0 r2: no 900 ms timer. The observer above sees every new button (attack window and map sheet included) and the render pass below paints in the same task. */
 try{if(window.__p316&&window.__p316.add)window.__p316.add(paint,'amt');}catch(e){}
 /* ---- messages that state an amount say the chosen one ---- */
@@ -35617,9 +35626,9 @@ arm();
 if(typeof incomingTo!=='function'||typeof p168Map!=='function'||typeof _r26Same!=='function')return;
 let depth=0,mapC=new Map(),sameC=new Map();
 const m0=p168Map,s0=_r26Same,i0=incomingTo;
-p168Map=function(){if(!depth)return m0.apply(this,arguments);const t=G.tick;let v=mapC.get(t);if(v===undefined){v=m0.apply(this,arguments);mapC.set(t,v);}return v;};
-_r26Same=function(){if(!depth)return s0.apply(this,arguments);const t=G.tick;if(sameC.get(t)===true)return true;const v=s0.apply(this,arguments);if(v)sameC.set(t,true);else sameC.clear();return v;};
-incomingTo=function(){depth++;try{return i0.apply(this,arguments);}finally{if(--depth===0){mapC=new Map();sameC=new Map();}}};
+p168Map=function(){if(!depth&&!_ssD)return m0.apply(this,arguments);const t=G.tick;let v=mapC.get(t);if(v===undefined){v=m0.apply(this,arguments);mapC.set(t,v);}return v;};
+_r26Same=function(){if(!depth&&!_ssD)return s0.apply(this,arguments);const t=G.tick;if(sameC.get(t)===true)return true;const v=s0.apply(this,arguments);if(v)sameC.set(t,true);else sameC.clear();return v;};
+incomingTo=function(){depth++;try{return i0.apply(this,arguments);}finally{if(--depth===0&&!_ssD){mapC=new Map();sameC=new Map();}}};window.__ssEnd=function(){mapC=new Map();sameC=new Map();};
 try{window.incomingTo=incomingTo;}catch(e){}
 }catch(e){}})();
 </script><script>__WC.probe("26.2.3#143")</script>
@@ -36836,7 +36845,7 @@ window.__nx5={lastChance:lastChance};
 (function(){
 if(window.__nx5inc||typeof incomingTo!=='function'||typeof go!=='function')return;window.__nx5inc=1;
 var depth=0;var _go=go;
-go=function(){depth++;try{return _go.apply(this,arguments);}finally{depth--;}};try{window.go=go;}catch(e){}
+go=function(){depth++;try{return ssIn(_go,this,arguments);}finally{depth--;}};try{window.go=go;}catch(e){}
 for(var k0 in _go)try{go[k0]=_go[k0];}catch(e){}
 function me(){try{return G.countries[G.you];}catch(e){return null;}}
 function extra(cid,L){var d=G.countries[cid],c=me();if(!d||!c||d.isAI===false||d.id===c.id||c.clan==null||d.clan!==c.clan)return L;
@@ -36852,7 +36861,7 @@ function extra(cid,L){var d=G.countries[cid],c=me();if(!d||!c||d.isAI===false||d
   add.push({from:lead||{name:'Coalition',tag:'CLN',color:'#f0625f'},region:r,eta:op.landTick-G.tick,size:fleetSize(comb),atkP:Math.round(ap),threat:ap/Math.max(1,regionDef(r)),fleet:{units:comb,seen:false,id:'acs'+op.id,acs:true},origin:'joint',nx5:1});});
  if(!add.length)return L;return L.concat(add).sort(function(a,b){return a.eta-b.eta;});}
 var _it=incomingTo;
-incomingTo=function(cid){var L=_it.apply(this,arguments);if(depth>0&&!window.__nx5incOff){try{L=extra(cid,L||[]);}catch(e){}}return L;};try{window.incomingTo=incomingTo;}catch(e){}
+incomingTo=function(cid){var th=this,ar=arguments;return ssKeep('inc|'+cid+'|'+G.tick+'|'+(depth>0),function(){var L=_it.apply(th,ar);if(depth>0&&!window.__nx5incOff){try{L=extra(cid,L||[]);}catch(e){}}return L;},function(L){return Array.isArray(L)?L.slice():L;});};try{window.incomingTo=incomingTo;}catch(e){}
 for(var k1 in _it)try{incomingTo[k1]=_it[k1];}catch(e){}
 window.__nx5i={extra:extra};
 })();
@@ -37929,7 +37938,8 @@ try{window.p168Adj=p168Adj;}catch(e){}})();
 function sz(u){var s=0;for(var k in u||{})s+=(+u[k]||0);return s;}
 function memoReset(){try{_r4Memo={t:-1,m:{}};}catch(e){}}
 /* a stand-in army for the help a player would send: added for the length of one calculation, then removed */
-function withHelp(r,add,how,fn){if(!add||!add.c||!sz(add.units))return fn();var h=add.c;h.fleets=h.fleets||[];
+function withHelp(r,add,how,fn){if(!add||!add.c||!sz(add.units))return fn();return ssOut(withHelp1,null,[r,add,how,fn]);}
+function withHelp1(r,add,how,fn){var h=add.c;h.fleets=h.fleets||[];
   var arr=Math.max(0,add.arr|0);var f={id:-987654,owner:h.id,target:r.id,units:Object.assign({},add.units),coord:1,
     status:how==='now'?'garrison':'outbound',intent:'reinforce',eta:G.tick+arr,travel:arr,home:(add.home!=null?add.home:null),_rkStandIn:1};
   if(how==='now')f.intent='garrison';
@@ -38419,7 +38429,7 @@ window.sgLand=function(c,r,raw){try{var T=window.sgT(c,r),a=T?power(c,'atk',forc
 /* The kept verdicts of a turn were filled while the turn was still being worked out and stayed until the next one: an army that left
    later in that turn, or your own new readiness, did not count. While a turn runs nothing changes; on a screen they are worked out
    again as soon as an army leaves, lands or is trained. */
-var RUN=0;window.sgRun=function(){return RUN>0;};window.sgSig=function(){if(RUN)return '';try{var c=G.countries[G.you],n=0,u=0;G.countries.forEach(function(o){(o&&o.fleets||[]).forEach(function(x){n++;u+=(+x.eta||0)+(x.status==='battle'?7919:0);});});
+var RUN=0;window.sgRun=function(){return RUN>0;};window.sgSig=function(){if(RUN)return '';return ssKeep('sig|'+G.tick,sgSig0);};var sgSig0=function(){try{var c=G.countries[G.you],n=0,u=0;G.countries.forEach(function(o){(o&&o.fleets||[]).forEach(function(x){n++;u+=(+x.eta||0)+(x.status==='battle'?7919:0);});});
   if(!c||c.isAI!==false)c=G.countries.find(function(x){return x&&x.isAI===false;});return '|s'+n+'|'+u+(c?'|'+sz(c.units)+'|'+c.ready+'|'+(c.shield?c.shield.status:''):'');}catch(e){return '|s';}};
 if(typeof runTick==='function'){var _rt=runTick;runTick=function(){RUN++;try{return _rt.apply(this,arguments);}finally{RUN--;}};try{window.runTick=runTick;}catch(e){}}
 
@@ -39322,7 +39332,7 @@ function works(){G.countries.forEach(function(c){if(!c||c.retired)return;var no=
     if(c.buildings&&c.buildings.some(no))c.buildings=c.buildings.filter(function(b){return !no(b);});});}
 /* L6 */
 function convoys(){if(!G.convoys||!G.convoys.length)return;G.convoys=G.convoys.filter(function(v){var to=G.countries[v.to];if(!dead(to))return true;var c=G.countries[v.from];if(!c||c.retired)return false;
-    var cap=v.res==='money'?CAP.money:capOf(c,v.res),b=c.res[v.res]||0;c.res[v.res]=Math.max(b,Math.min(cap,b+v.amt));c._donated=Math.max(0,(c._donated||0)-donationValue(v.res,v.amt));
+    var cap=capOf(c,v.res),b=c.res[v.res]||0;c.res[v.res]=Math.max(b,Math.min(cap,b+v.amt));c._donated=Math.max(0,(c._donated||0)-donationValue(v.res,v.amt));
     say(c,'alliance','📦 '+(to?to.name:'The receiver')+' is gone, so your convoy came back: +'+fmt(c.res[v.res]-b,v.res==='money')+' '+RMETA[v.res].l+'.',{go:'clans'});return false;});}
 /* L7 */
 function contracts(){G.countries.forEach(function(c){if(!hum(c)||!c._p272)return;c._p272.forEach(function(x){if(x.state!=='open'&&x.state!=='offer')return;var o=G.countries[x.from];if(!dead(o))return;var was=x.state;x.state='no';x.end=G.tick;
@@ -39524,7 +39534,7 @@ function sync(){if(busy)return;busy=true;try{
   var k,c=me();if(!c)return;
   for(k in saved)if(!X.comp[k]){if(saved[k]==null)delete A.st[k];else A.st[k]=saved[k];delete saved[k];}
   for(k in X.comp){var n=sum(pick(k));if(!(k in saved))saved[k]=A.st[k]!=null?A.st[k]:null;if(n>0)A.st[k]=n;}
-  if(document.querySelector('.amt')){try{A.paint();}catch(e){}document.querySelectorAll('.amt[data-amt]').forEach(function(el){try{show(el);}catch(e){}});}
+  if(document.querySelector('.amt')){try{ssIn(A.paint);}catch(e){}document.querySelectorAll('.amt[data-amt]').forEach(function(el){try{show(el);}catch(e){}});}
  }catch(e){}finally{busy=false;}}
 /* the latest choice wins: a chip, the number field or "Just enough" drops the per-type pick */
 function drop(t){var el=t.closest('.amt[data-amt]');if(!el)return;var key=el.dataset.amt;delete X.comp[key];delete saved[key];var x=el.querySelector('.nx5x');if(x)x.dataset.s='';}
@@ -40512,6 +40522,434 @@ try{if(typeof finalizeBattle==='function'&&typeof battleDrama==='function'&&type
      var L=window.__rr99log=window.__rr99log||[];L.push({t:G.tick,rid:r.id,atk:c.id,prev:ctx.prev,real:ctx.real,rec:b?(b._rr99drop?'dropped':'kept'):'none'});if(L.length>20)L.shift();}}catch(e){W('fb1',e);}}};
  try{window.finalizeBattle=finalizeBattle;}catch(e){}
 }}catch(e){W('ft03',e);}
+})();
+</script>
+
+<script>/* layer26_sa (26.3.9, 23 dec 2026): SABOTEUR ROUND. Found by playing the game wrong on purpose (sabotage-26.3.9/).
+   SA1/SA2 storage limits with silos: text replacements in apply_sa.py. SA6 computer clock set back: idem, in loop().
+   SA3 readiness: one change per 3 turns (was: Training for the discount and back to Ready in the same turn, for free).
+   SA4 a pact with a computer nation is renewed in its last 8 turns only (was: stacking pacts for the whole season).
+   SA5 the last member who closes an alliance gets the treasury back, up to the storage limit, with a report (was: gone without a word).
+   SA7 buying goods offered in a message is refused while they do not fit (was: full price, and what did not fit was gone).
+   SA8 a save with negative or unknown troops is cleaned on opening.
+   Every wrapper calls the previous function (L13). */
+(function(){
+if(window.__sa26)return;window.__sa26=1;
+function hum(c){return !!c&&c.isAI===false;}
+function no(t){return {ok:false,error:t};}
+function T(n){return n+' more turn'+(n===1?'':'s');}
+function F(n){try{return full(Math.round(n));}catch(e){return String(Math.round(n));}}
+function keep(a,b){for(var k in a)try{b[k]=a[k];}catch(e){}return b;}
+/* SA3 */
+if(typeof window.cmdSetReadiness==='function'){var _sr=window.cmdSetReadiness;window.cmdSetReadiness=keep(_sr,function(c,s){
+  if(!hum(c))return _sr.apply(this,arguments);var cur=c._p270st||'normal';if(cur===s)return _sr.apply(this,arguments);
+  var left=c._saSt==null?0:c._saSt+3-G.tick;if(left>0&&left<=3)return no('Your army is still changing over. You can change readiness again in '+T(left)+'.');
+  var r=_sr.apply(this,arguments);if(r&&r.ok)c._saSt=G.tick;return r;});}
+/* SA4 */
+if(typeof cmdP7Nap==='function'){var _np=cmdP7Nap;cmdP7Nap=keep(_np,function(c,id){try{var ai=G.countries[id],u=ai&&ai._nap&&ai._nap[c.id];
+   if(hum(c)&&u-G.tick>8)return no('Your pact with '+ai.name+' still runs for '+(u-G.tick)+' turns. You can renew it in the last 8 turns.');}catch(e){}
+  return _np.apply(this,arguments);});window.cmdP7Nap=cmdP7Nap;}
+/* SA5 */
+if(typeof cmdLeaveClan==='function'){var _lv=cmdLeaveClan;cmdLeaveClan=keep(_lv,function(c){var cl=null;try{cl=hum(c)?clanOf(c):null;}catch(e){}
+  var r=_lv.apply(this,arguments);try{if(cl&&r&&r.ok&&!G.clans.includes(cl)&&cl.treasury){var got=[],lost=[];
+    Object.keys(cl.treasury).forEach(function(k){var v=Math.floor(cl.treasury[k]||0);if(!(v>0)||!RMETA[k])return;var g=Math.max(0,Math.min(v,Math.floor(capOf(c,k)-(c.res[k]||0))));c.res[k]=(c.res[k]||0)+g;cl.treasury[k]=0;
+      if(g>0)got.push(F(g)+' '+RMETA[k].l);if(v-g>0)lost.push(F(v-g)+' '+RMETA[k].l);});
+    if(got.length||lost.length)sitrep(c,'alliance',cl.name+' is closed.'+(got.length?' Its treasury is back with you: '+got.join(', ')+'.':'')+(lost.length?' No storage room for '+lost.join(', ')+'.':''),{sev:lost.length?2:1,go:'p250e'});
+  }}catch(e){window.__saErr='treasury: '+e;}return r;});window.cmdLeaveClan=cmdLeaveClan;}
+/* SA7 */
+if(typeof cmdAcceptOffer==='function'){var _ao=cmdAcceptOffer;cmdAcceptOffer=keep(_ao,function(c,id){try{var m=hum(c)?findMailMsg(c,id):null,o=m&&m.offer;
+   if(o&&o.kind==='trade'&&(!o.status||o.status==='open')&&G.tick-m.tick<=OFFER_TTL){var room=Math.max(0,Math.floor(capOf(c,o.res)-(c.res[o.res]||0)));
+     if(o.qty>room)return no('Your storage has room for '+F(room)+' '+RMETA[o.res].l+' and the shipment is '+F(o.qty)+'. Make room first, or the rest would be lost.');}}catch(e){window.__saErr='offer: '+e;}
+  return _ao.apply(this,arguments);});window.cmdAcceptOffer=cmdAcceptOffer;}
+/* SA8 */
+if(typeof saveSanitize==='function'){var _ss=saveSanitize;saveSanitize=keep(_ss,function(){var d=_ss.apply(this,arguments);try{((d&&d.countries)||[]).forEach(function(c){if(!c)return;
+   [c.units].concat((c.fleets||[]).map(function(f){return f&&f.units;})).forEach(function(u){if(u)for(var k in u)if(!UBYK[k])delete u[k];else if(!(u[k]>=0)||!isFinite(u[k]))u[k]=0;});});}catch(e){window.__saErr='save: '+e;}return d;});window.saveSanitize=saveSanitize;}
+})();
+</script>
+<script>__WC.probe("layer26_sa#sa")</script>
+<script>
+/* rr_patch_A0_loot: 26.3.10, one layer for play / romaterra / ironfront (shared names).
+   A0 Capture loot (landingHaul, 5% of the defender's stock) was taken from the owner at the LANDING (f.prevOwner), also when
+      the land had changed owner while the fight was on. So when your land fell mid-battle and a later attacker "captured" it
+      again, 5% of YOUR resources went to that attacker for a land that was no longer yours.
+      Now, only for a battle whose land changed owner after the landing (same test as layer 99), the haul is charged to the
+      real owner at the moment the battle resolves, exactly as the game charges a capture between the attacker and that owner:
+      - the real owner is in a fight the game reports (player / human involved): 5% of the real owner's stock (landingHaul);
+      - otherwise (computer takes a land from a computer) no haul, as in every computer-vs-computer capture;
+      - you are never charged for a land you no longer own.
+      Every other battle calls landingHaul unchanged. Combat, truck loot, buildings, spoils and the record path are untouched.
+   Wraps only: var _o=f; f=function(){...; return _o.apply(this,arguments)}. No timers. */
+(function(){'use strict';
+if(typeof window==='undefined'||window.__rrA0)return;window.__rrA0=1;
+var W=function(tag,e){try{console.warn('rrA0 '+tag,e);}catch(x){}};
+var A=null;   /* set only while finalizeBattle runs for a battle whose land changed owner after the landing */
+try{if(typeof finalizeBattle==='function'&&typeof landingHaul==='function'&&typeof _involvesPlayer==='function'){
+ var _lh=landingHaul;
+ landingHaul=function(atk,def,captured){
+  try{if(A&&captured&&atk&&atk===A.c){var prevC=A.prev!=null?G.countries[A.prev]:null;
+    if(def===prevC){var realC=A.real!=null?G.countries[A.real]:null,L=window.__rrA0log=window.__rrA0log||[],
+       pay=!!_involvesPlayer(atk.id,A.real);
+     var e={t:G.tick,rid:A.r.id,atk:atk.id,prev:A.prev,real:A.real,charged:pay?A.real:'none'};L.push(e);if(L.length>20)L.shift();
+     if(!pay)return null;
+     var a=[].slice.call(arguments);a[1]=realC;var h=_lh.apply(this,a);e.haul=h;return h;}}}catch(x){W('lh',x);}
+  return _lh.apply(this,arguments);};
+ try{window.landingHaul=landingHaul;}catch(e){}
+ var _o=finalizeBattle;
+ finalizeBattle=function(c,f,r){var keep=A,ctx=null;
+  try{if(c&&f&&r&&f.prevOwner!==undefined&&r.owner!==f.prevOwner&&r.owner!==c.id)ctx={c:c,r:r,prev:f.prevOwner,real:r.owner};}catch(e){W('fb',e);}
+  A=ctx;
+  try{return _o.apply(this,arguments);}finally{A=keep;}};
+ try{window.finalizeBattle=finalizeBattle;}catch(e){}
+}}catch(e){W('a0',e);}
+})();
+</script>
+
+<script>
+/* rr_patch_B0_xt3: 26.3.10, one layer for play / romaterra / ironfront (shared names). Fixes from findings_XT3.
+   XT3-04 Build opened on the land with the lowest id (regionsOf(c)[0]) and layer26_ui sends new troops to the land picked there,
+          so "Starter defence: 160 troops to hold your home" trained them in that other land.
+          Now: Build opens on the homeland (tcHome) when no land of yours is picked yet; the Starter defence / First guard button
+          always trains at home (the picked land is not passed to that training).
+   XT3-10 A new 2nd/3rd land settles in (layer26_be: its people count 20% + 10% a turn), so food and energy use grow every turn.
+          The Overview "runs out in N turns" used the current net only: no warning while the net was still small, and a count far too long.
+          Now, only while a land is settling in: the count follows the coming use, the row says the turn the store is empty,
+          why, and what to do; the row is shown as soon as that is within 12 turns (same limit as the existing row).
+   XT3-03 Research header shows the points you have now after START.  XT3-09 the d_intel directive needs the building.
+   XT3-12 forecasts no longer list morale as counted in the ratio (it is not; the replay says so).
+   XT3-13 an END TURN press held back by the one-press guard gets a short toast instead of nothing.
+   Wraps only: var _o=f; f=function(){...; return _o.apply(this,arguments)}. No timers. */
+(function(){'use strict';
+if(typeof window==='undefined'||window.__rrB0)return;window.__rrB0=1;
+var B0=window.__rrB0x={log:[]};
+var W=function(tag,e){try{console.warn('rrB0 '+tag,e);}catch(x){}};
+var ME=function(){try{return G.countries[G.you];}catch(e){return null;}};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var FM=function(n){try{return fmt(n,false);}catch(e){return String(Math.round(n));}};
+function ownLand(c,rid){try{if(rid==null)return null;var r=_rgId(+rid);return r&&r.owner===c.id?r:null;}catch(e){return null;}}
+function homeLand(c){try{return typeof tcHome==='function'?tcHome(c):null;}catch(e){return null;}}
+
+/* ---------- XT3-04 ---------- */
+try{if(typeof VIEWS!=='undefined'&&VIEWS.p250b){
+ var _o=VIEWS.p250b;
+ VIEWS.p250b=function(v){
+  try{var c=ME();if(c&&!ownLand(c,window._p250rid)){var h=homeLand(c);if(h)window._p250rid=h.id;}}catch(e){W('p250b',e);}
+  return _o.apply(this,arguments);};
+}}catch(e){W('b04',e);}
+/* registered after layer26_ui's click listener (window, capture), so it runs after it, also for the p314 confirm re-click */
+try{window.addEventListener('click',function(e){try{
+  var t=e.target&&e.target.closest&&e.target.closest('[data-p250="starter"]');if(!t)return;
+  if(window.__ui26&&typeof window.__ui26.setRid==='function'){window.__ui26.setRid(null);B0.log.push(['starter',G.tick]);}
+ }catch(x){W('starter',x);}},true);}catch(e){W('b04c',e);}
+
+/* ---------- XT3-10 ---------- */
+var KS=['food','energy'],BK={food:'farm',energy:'power'};
+function label(k){try{return (RMETA[k]&&RMETA[k].l)||k;}catch(e){return k;}}
+function bname(k){try{var d=BUILD.find(function(b){return b.k===BK[k];});return d?d.n:'';}catch(e){return '';}}
+/* the coming turns while lands settle in (the turn that ends next already counts one step more than the net shown now): per resource {now, full, left (full turns the store lasts), empty (turn), lands} or null */
+function outlook(c){var BE=window.__be;if(!c||!BE||typeof BE.part!=='function'||typeof projection!=='function')return null;
+ var S=[];try{regionsOf(c).forEach(function(r){var f=BE.part(r);if(f<1)S.push({r:r,f:f,w:(1-f)*(+r.pop||0),left:BE.left(r)});});}catch(e){return null;}
+ if(!S.length)return null;
+ var now=projection(c);if(!now||!now.net)return null;
+ /* each settling land on its own at full strength: its own change (a land that grows its own food adds little) */
+ function at(list){var keep=list.map(function(x){return x.r._nw;}),p=null;
+  try{list.forEach(function(x){x.r._nw=null;});p=projection(c);}catch(e){p=null;}finally{list.forEach(function(x,i){x.r._nw=keep[i];});}
+  return p&&p.net?p.net:null;}
+ var full=at(S);if(!full)return null;
+ S.forEach(function(x){var n=at([x]);x.d={};KS.forEach(function(k){x.d[k]=n?(+n[k]||0)-(+now.net[k]||0):0;});});
+ var out={lands:S};
+ KS.forEach(function(k){var n0=+now.net[k]||0,nf=+full[k]||0,have=Math.max(0,+((c.res||{})[k])||0),s=have,j=0;
+  for(;j<60;j++){var nj=n0;S.forEach(function(x){nj+=x.d[k]*Math.min(1,(BE.STEP||0.1)*(j+1)/Math.max(1e-6,1-x.f));});if(s+nj<0)break;s+=nj;}
+  out[k]={now:n0,full:nf,left:j,empty:G.tick+j+1,settled:G.tick+Math.max.apply(null,S.map(function(x){return x.left;}))};});
+ return out;}
+B0.outlook=outlook;
+function rowText(c,k,o){var x=o[k],L=label(k),pl=/s$/.test(L),names=o.lands.map(function(s){return s.r.name;}).join(' and '),b=bname(k);
+ var main='<b class="warn">'+E(L)+(pl?' run out ':' runs out ')+(x.left<1?'next turn':'in '+x.left+(x.left===1?' turn':' turns'))+'</b>';
+ var sub='empty on turn '+x.empty+': '+E(names)+(o.lands.length>1?' are':' is')+' still settling in, so you use more every turn ('+FM(x.now)+' per turn now, '+FM(x.full)+' from turn '+x.settled+')'+
+   ' · build '+(b?E(b):'more production')+' or buy on the Market';
+ return {main:main,sub:sub};}
+try{if(typeof VIEWS!=='undefined'&&VIEWS.p250o){
+ var _ov=VIEWS.p250o;
+ VIEWS.p250o=function(v){var out=_ov.apply(this,arguments);
+  try{var c=ME();if(!c||!v)return out;var o=outlook(c);if(!o)return out;
+   var box=[].slice.call(v.querySelectorAll('.p250box')).find(function(b){return b.dataset&&b.dataset.p268t==='Do now';})||null;
+   KS.forEach(function(k){var x=o[k];if(!x||x.full>=0||x.left>=12)return;var L=label(k);
+    var re=new RegExp('^'+L.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' (runs? out (in \\d+ turns?|next turn)|ha(s|ve) run out)$');
+    var rows=[].slice.call(v.querySelectorAll('.p250row')).filter(function(r){var t=r.querySelector('.p250t');return t&&re.test((t.textContent||'').trim());});
+    var tx=rowText(c,k,o);
+    if(rows.length){rows.forEach(function(r){if(/run out$/.test((r.querySelector('.p250t').textContent||'').trim()))return;
+       r.querySelector('.p250t').innerHTML=tx.main;var s=r.querySelector('.p250s');if(s)s.innerHTML=tx.sub;r.classList.add('rrB0f');});}
+    else if(box){var d=document.createElement('div');d.className='p250row rrB0f';
+       d.innerHTML='<div class="p250m"><div class="p250t">'+tx.main+'</div><div class="p250s">'+tx.sub+'</div></div><div class="p250b">'+
+        '<button class="btn sm p250btn" data-p250="go" data-id="market">Buy</button><button class="btn sm p250btn" data-p250="go" data-id="p250b">Build</button></div>';
+       var h=box.querySelector(':scope>.p250h');if(h)h.after(d);else box.prepend(d);}
+    B0.log.push(['f'+k,G.tick,x.left,x.empty,rows.length?'row':'new']);if(B0.log.length>40)B0.log.shift();});
+  }catch(e){W('p250o',e);}
+  return out;};
+}}catch(e){W('b10',e);}
+
+/* ---------- XT3-12 ---------- morale is not part of the ratio (resolveBattle: ratio = attack/defence; morale only decides losses and
+   whether a won fight can occupy the land, > 0.3). The forecasts listed "your morale -29%" among what is "counted in" the ratio;
+   the replay says "changes losses, not the ratio". The forecast list no longer names morale; too-low morale keeps its own verdict text. */
+try{if(typeof r4Mods==='function'){
+ var _rm=r4Mods;
+ r4Mods=function(){var m=_rm.apply(this,arguments);
+  try{if(Array.isArray(m))m=m.filter(function(x){return !(x&&x.k==='morale');});}catch(e){W('r4m',e);}
+  return m;};
+ try{window.r4Mods=r4Mods;}catch(e){}
+}}catch(e){W('b12',e);}
+
+/* ---------- XT3-09 ---------- directive "Build an Intelligence HQ / Speculatores Quarters / Intelligence Bureau" (d_intel) passed on
+   reconLevel(c)>0, which also counts commanders and technology: it completed (+300 influence) without the building.
+   Now it needs the building, built or queued (the old test must still pass too). Directives are judged for human players only. */
+try{if(typeof DIR!=='undefined'&&Array.isArray(DIR)){var dI=DIR.find(function(d){return d&&d.k==='d_intel';});
+ if(dI&&typeof dI.test==='function'){var _dt=dI.test;
+  dI.test=function(c){var b=0;try{b=bTotal(c,'intel');}catch(e){}
+   if(!(b>0||((c&&c.queue)||[]).some(function(q){return q&&q.k==='intel';})))return false;
+   return _dt.apply(this,arguments);};}
+}}catch(e){W('b09',e);}
+
+/* ---------- XT3-03 ---------- Research page: after START the page is asked again (go('p250r')) but its header is not drawn again,
+   so it kept the points from before the start ("4.7K research points" with 1.7K left). After every go() that lands on the
+   Research page the number in the header is set to the points you have now (the words of each game stay as they are). */
+function fixRP(){var s=document.querySelector('#view .p250top .p250sub'),c=ME();if(!s||!c||!c.res)return;
+ var t=s.textContent||'',m=/^([\d.,]+[KMB]?)(\s)/.exec(t);if(!m)return;var n=FM(Math.max(0,+c.res.research||0));
+ if(m[1]!==n){s.textContent=n+t.slice(m[1].length);B0.log.push(['rp',G.tick,m[1],n]);}}
+try{if(typeof go==='function'){
+ var _go=go;
+ go=function(){var out=_go.apply(this,arguments);try{if(typeof view!=='undefined'&&view==='p250r')fixRP();}catch(e){W('rp',e);}return out;};
+ for(var k0 in _go)try{go[k0]=_go[k0];}catch(e){}
+ try{window.go=go;}catch(e){}
+}}catch(e){W('b03',e);}
+
+/* ---------- XT3-13 ---------- END TURN presses that the one-press guard (p318a A1) holds back were silent: a tap made while the
+   turn was still running, or in the short rest right after it, did nothing and said nothing. The guard is unchanged;
+   a held-back press that is not a double tap (more than 0.6 s after the last accepted press) now gets a short toast. */
+try{var GT=window.__p318gate;if(GT&&typeof GT.gate==='function'){
+ var _gt=GT.gate,lastOk=-1e9,lastSay=-1e9;
+ /* straight into the toast box: the game's toast() holds messages back right after a turn (calm mode), exactly when this one is needed */
+ var say=function(m){var b=document.getElementById('toasts');if(!b){try{toast(m,'info');}catch(e){}return;}
+  var d=document.createElement('div');d.className='toast rrB0t';d.setAttribute('role','status');d.textContent=m;b.appendChild(d);
+  setTimeout(function(){try{d.remove();}catch(e){}},2600);};
+ GT.gate=function(ts){var ok=_gt.apply(this,arguments);
+  try{if(ok)lastOk=ts;else if(ts-lastOk>600&&ts-lastSay>1500){lastSay=ts;
+    say(GT.running?'The turn is still running. One moment.':'Turn '+G.tick+' has just begun. Tap END TURN again to end it.');B0.log.push(['held',G.tick,!!GT.running]);}}catch(e){W('gate',e);}
+  return ok;};
+}}catch(e){W('b13',e);}
+})();
+</script>
+
+<script>
+/* rr_patch_C0_ui: 26.3.10, one layer for play / romaterra / ironfront (shared names). Postponed layout items (P3), CSS first.
+   VIS2-20  Phone world map: the land is cut at a straight edge at the top. Cause: the map art (MAP_LAND) ends at MAP_LATN=80,
+            118 points lie on y=0; on a tall phone the 2:1 world sits in a tall box, so the edge shows against the ocean above.
+            Now the land fades out over the top 28 map units (SVG mask on the two land paths in #wmcam, colour-free so every
+            skin keeps its own ocean). Added after each map draw by one MutationObserver on #wsvg (childList only, no timers).
+            Only when the land's top is y=0 (checked once per land path with getBBox): romaterra/ironfront use their own
+            land art (cfg.land, runs above 0) and are left as they were.
+            The empty ocean above/below a 2:1 world on a portrait screen stays (fitting the width is what "World" means).
+   VIS2-26  320x568 map: compact map controls. Toolbar icons without captions (tooltips/aria stay), opaque toolbar,
+            closed "Map filters" becomes a small button bottom-left, "Key" bottom-right in the same row, toolbar row right above it.
+   VIS2-22  768-880 px: the Staff page army tabs use the same drop-down as the other army pages (the drop-down existed and is
+            wired; one rule hid it for bars without .p268tabs).
+   VIS2-23/VIS-08 Wide desktop (>=1500 px): the page column (max 1180 px) is centred in the space next to the side menu;
+            Story mode gets the same 1180 px column as the other pages (the map page was and stays in that column).
+   FT-04    Landing update card on phones: text over the full width, "What is new" below (also for ironfront's updates.html#if1 link).
+   VIS2-10  Ironfront 390 ("Britain" under the "Political" pill): phones 361-760 px: the map-mode pill moves to the bottom-left
+            row next to "Key", so no theater name at the top is covered (back at the top while a land sheet is open, as before).
+   Wraps only renderWorldMap: var _o=f; f=function(){...; return _o.apply(this,arguments)}. No timers. */
+(function(){'use strict';
+if(typeof window==='undefined'||window.__rrC0)return;window.__rrC0=1;
+var W=function(tag,e){try{console.warn('rrC0 '+tag,e);}catch(x){}};
+var CSS=''+
+/* VIS2-26 */
+'@media (max-width:360px){'+
+ 'html body #view .wmap .wm-hud .wm-btns .wm-b .p308c{display:none!important}'+
+ 'html body #view .wmap .wm-hud .wm-btns:not(.wm-layers){background:rgba(8,18,30,.94)!important;padding:2px!important}'+
+ 'html body #view .wmap .wm-hud .wm-btns:not(.wm-layers)>.wm-b{height:34px!important;min-height:34px!important}'+
+ 'html body #view .wmap .wm-hud{bottom:44px!important}'+
+ 'html body #view .wmap .p310key{bottom:6px!important;left:auto!important;right:8px!important}'+
+ 'html body #view .maptools.p19fold{right:auto!important;width:auto!important;height:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;bottom:75px!important}'+
+ 'html body #view .maptools.p19fold>.p19mtb{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:11px!important;width:auto!important;max-width:200px!important;overflow:visible!important;background:rgba(8,18,30,.94)!important;white-space:nowrap!important}'+
+'}'+
+/* VIS2-10 (phones above 360 px) */
+'@media (min-width:361px) and (max-width:760px){'+
+ 'html body #view .wmap .p310mode{top:auto!important;bottom:11px!important;left:64px!important;right:auto!important;max-width:calc(100% - 76px)!important}'+
+ 'html body.map-open #view .wmap .p310mode{bottom:calc(22vh + 17px)!important}'+
+ 'html body.sheet-on #view .wmap .p310mode,html body #view .wmap.sheet-on .p310mode{top:8px!important;bottom:auto!important}'+
+'}'+
+/* VIS2-22 */
+'@media (min-width:701px) and (max-width:880px){'+
+ 'html body #view>.p250tabs.p279bar.p266long:has(+ select.p266sel){display:none!important}'+
+ 'html body #view>.p250tabs.p279bar.p266long+select.p266sel{display:block!important}'+
+'}'+
+/* VIS2-23 / VIS-08 */
+'html body #app>#view.main[data-v=story]{max-width:1180px!important;width:100%!important;box-sizing:border-box!important}'+
+'@media (min-width:1500px){'+
+ 'html body #app.on>#view.main.p250v,html body #app.on>#view.main[data-v=story]{width:100%!important;margin-left:auto!important;margin-right:auto!important}'+
+'}'+
+/* FT-04 */
+'@media (max-width:600px){'+
+ '#playerupdate a.card>.row>div{flex:1 1 100%!important}'+
+ '#playerupdate a.card>.row>span.btn{margin-left:auto!important}'+
+'}';
+try{var st=document.createElement('style');st.id='rrC0css';st.textContent=CSS;document.head.appendChild(st);}catch(e){W('css',e);}
+
+/* VIS2-20: fade the land out at the map art's top edge (y=0 is latitude 80 N) */
+var NS='http://www.w3.org/2000/svg',FADE=28,TOP={k:-1,ok:false};
+function fade(svg){try{
+  var cam=svg.querySelector('#wmcam');if(!cam)return;
+  var ps=cam.querySelectorAll(':scope>path');if(!ps.length)return;
+  /* only when the land art itself stops at y=0 (play's MAP_LAND, cut at 80 N); romaterra/ironfront draw their own land (cfg.land) that runs above 0 */
+  var d=ps[ps.length>1?1:0].getAttribute('d')||'';if(TOP.k!==d.length){TOP.k=d.length;var y=NaN;try{y=ps[ps.length>1?1:0].getBBox().y;}catch(e){}TOP.ok=Math.abs(y)<0.5;}
+  if(!TOP.ok)return;
+  var defs=svg.querySelector('defs');if(!defs)return;
+  if(!svg.querySelector('#rrC0m')){
+    var g=document.createElementNS(NS,'linearGradient');g.id='rrC0g';g.setAttribute('gradientUnits','userSpaceOnUse');
+    g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','0');g.setAttribute('y2',String(FADE));
+    [['0','0'],['1','1']].forEach(function(s){var e=document.createElementNS(NS,'stop');e.setAttribute('offset',s[0]);e.setAttribute('stop-color','#fff');e.setAttribute('stop-opacity',s[1]);g.appendChild(e);});
+    var m=document.createElementNS(NS,'mask');m.id='rrC0m';m.setAttribute('maskUnits','userSpaceOnUse');
+    m.setAttribute('x','-2000');m.setAttribute('y','-2000');m.setAttribute('width','6000');m.setAttribute('height','6000');
+    var r=document.createElementNS(NS,'rect');r.setAttribute('x','-2000');r.setAttribute('y','0');r.setAttribute('width','6000');r.setAttribute('height','4000');r.setAttribute('fill','url(#rrC0g)');
+    m.appendChild(r);defs.appendChild(g);defs.appendChild(m);}
+  for(var i=0;i<ps.length&&i<2;i++){if(!ps[i].hasAttribute('mask'))ps[i].setAttribute('mask','url(#rrC0m)');}
+}catch(e){W('fade',e);}}
+try{if(typeof renderWorldMap==='function'){var _o=renderWorldMap;renderWorldMap=function(){
+  var r=_o.apply(this,arguments);
+  try{var v=arguments[0];var svg=v&&v.querySelector?v.querySelector('#wsvg'):document.getElementById('wsvg');
+    if(svg){fade(svg);if(!svg.__rrC0){svg.__rrC0=1;new MutationObserver(function(){fade(svg);}).observe(svg,{childList:true});}}}catch(e){W('wm',e);}
+  return r;};try{window.renderWorldMap=renderWorldMap;}catch(e){}}}catch(e){W('wrap',e);}
+})();
+</script>
+
+<script>
+/* rr_patch_E0_texts: 26.3.10, one layer for play / romaterra / ironfront (shared names). P3 text/state items from findings_XT3.
+   XT3-01 Next land row kept offering "Train N troops now ..., then attack" after you did it (the click only gave a toast "already in training").
+          Now, while the troops for that land are in training, the button is replaced by a line that says so (as p330 does for "on its way").
+   XT3-02 Help spans (p314 paintHints) were added once per block, so a row got the same sentence twice, and the Standby row's own text already says it.
+          Now: one help span per row/card for the same term; none in the Standby row (its sub line is the explanation).
+   XT3-05 "Defence was X on turn N, now Y: ..." kept the value of the start of the turn. Now "now" is the row's live defence and the
+          "home troops / stationed A to B" parts use the live numbers; the line goes away when the change is under 15% or nothing is left to explain.
+   XT3-06 Defence card: the scout flavour said "likely a small force" (it counts units, not strength) next to "will likely fall"; the help span
+          repeated "Will likely fall". Now the flavour says it is a count of units, and a help span right after the same verdict only adds the explanation.
+   XT3-07 Defend a land: troops still marching to a land were counted as "stationed". Now "S stationed, M on the way (arrive ...)".
+   XT3-08 After the first attack the game ends the turns itself (FS3 box #fsrun) while the card said "Press END TURN". While the box is up the card says
+          the turns run by themselves and that a tap stops that.
+   XT3-11 Replay unit rows: the numbers stay on one line, a long unit name wraps under its own name (no "Divisions -38" row).
+   XT3-15 Ironfront season end: the +20 end bonus goes to every holder of one of the 3 Capital Sectors; the text said "whoever holds it" and did not say
+          that the winner had none. Now it says so.
+   Wraps only: var _o=f; f=function(){...; return _o.apply(this,arguments)} (forceView, p18WhyHTML). One render-pass function (window.__p316.add),
+   a MutationObserver on #view and one on body (childList only: the #fsrun box and the frozen page copy). No timers. */
+(function(){'use strict';
+if(typeof window==='undefined'||window.__rrE0)return;window.__rrE0=1;
+var E0=window.__rrE0x={log:[]};
+var W=function(tag,e){try{console.warn('rrE0 '+tag,e);}catch(x){}};
+var ME=function(){try{return G.countries[G.you];}catch(e){return null;}};
+var IRON=/Ironfront/i.test(document.title||''),ROMA=/Romaterra/i.test(document.title||'');
+var FN=function(n){try{return fmt(n,false);}catch(e){return String(Math.round(n));}};
+var NUM=function(s){var m=/^([\d.,]+)\s*([KMB]?)$/i.exec(String(s||'').trim());if(!m)return NaN;var v=parseFloat(m[1].replace(/,/g,''));var k=(m[2]||'').toUpperCase();return v*(k==='K'?1e3:k==='M'?1e6:k==='B'?1e9:1);};
+var SZ=function(u){try{return fleetSize(u||{});}catch(e){var n=0;for(var k in u)n+=+u[k]||0;return n;}};
+function regByName(t){try{var c=ME();if(!c)return null;var L=regionsOf(c);for(var i=0;i<L.length;i++){if(t.indexOf(L[i].name)===0)return L[i];}}catch(e){}return null;}
+function rowRegion(row){try{var el=row.querySelector('[data-coord],[data-p278xy]');var co=el&&(el.getAttribute('data-coord')||el.getAttribute('data-p278xy'));
+  if(co){var c=ME();var r=(G.regions||[]).find(function(x){return x&&x.coord===co;});if(r)return r;}
+  var t=row.querySelector('.p250t');return t?regByName((t.textContent||'').trim()):null;}catch(e){return null;}}
+function garr(c,rid){var st=0,ob=0,eta=null;try{(c.fleets||[]).forEach(function(f){if(!f||f.target!==rid)return;
+  if(f.status==='garrison')st+=SZ(f.units);else if(f.status==='outbound'&&f.intent==='garrison'){ob+=SZ(f.units);var e=(f.eta||0)-G.tick;if(eta==null||e<eta)eta=e;}});}catch(e){}return {st:st,ob:ob,eta:eta};}
+
+/* ---------- CSS (XT3-02 hidden help spans, XT3-11 replay rows) ---------- */
+try{var st=document.createElement('style');st.id='rrE0css';st.textContent=
+ '.p314h.rrE0x{display:none!important}'+
+ '.p218u{align-items:flex-start}.p218u>span:first-child{min-width:0;overflow-wrap:anywhere}.p218u>span:last-child{white-space:nowrap;flex:none}';
+ document.head.appendChild(st);}catch(e){W('css',e);}
+
+/* ---------- XT3-06 scout flavour: a count of units, not their strength ---------- */
+try{if(typeof forceView==='function'){var _o=forceView;
+ forceView=function(defender,fleet){var v=_o.apply(this,arguments);
+  try{if(v&&v.mode==='unknown'&&typeof v.text==='string'){var t=v.text
+     .replace(/, likely a small force$/,': few units (a count, not their strength)')
+     .replace(/, a mid-sized (?:fleet|army)$/,': a medium number of units (a count, not their strength)')
+     .replace(/, a large (?:fleet|army) inbound$/,': many units (a count, not their strength)');
+    if(t!==v.text)v=Object.assign({},v,{text:t});}}catch(e){W('fv',e);}
+  return v;};
+ try{window.forceView=forceView;}catch(e){}}}catch(e){W('fv0',e);}
+
+/* ---------- XT3-15 season end text (more than one prize land) ---------- */
+try{if(typeof p18WhyHTML==='function'){var _w=p18WhyHTML;
+ p18WhyHTML=function(){var h=_w.apply(this,arguments);
+  try{if(typeof h!=='string'||!h)return h;var T=[];try{T=finaleTargets()||[];}catch(e){}
+   if(T.length>1&&/plus \+(\d+) for whoever holds it at the end\./.test(h)){var F=G._finale||{},ids=F._ebIds||null;
+    var nm=IRON?'Capital Sectors':'prize lands';
+    h=h.replace(/plus \+(\d+) for whoever holds it at the end\./,function(m,n){return 'plus +'+n+' for every nation that still holds one of the '+T.length+' '+nm+' at the end.';});
+    if(ids&&F.endBonus&&F.winner!=null&&ids.indexOf(F.winner)<0){var o=G.countries[F.winner],c=ME();
+     var who=c&&F.winner===c.id?'You':String((o&&o.name)||'The winner').replace(/[&<>"']/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x];});
+     h=h.replace(/(for every nation that still holds one of the [^.]*? at the end\.)/,'$1 '+who+(who==='You'?' held none of them at the end, so your ':' held none of them at the end, so its ')+(F.winnerTicks||0)+' points have no end bonus.');}
+    E0.log.push(['why',G.tick]);}}catch(e){W('why',e);}
+  return h;};
+ try{window.p18WhyHTML=p18WhyHTML;}catch(e){}
+ try{document.querySelectorAll('.p18why').forEach(function(n){var x=p18WhyHTML();if(x){var d=document.createElement('div');d.innerHTML=x;if(d.firstElementChild)n.replaceWith(d.firstElementChild);}});}catch(e){}
+}}catch(e){W('why0',e);}
+
+/* ---------- render pass ---------- */
+/* XT3-01 */
+function training(V,c){try{var g=c._p313go||c._p186go;if(!g||g.rid==null||!(G.tick-g.at<=12)||!(c.mq||[]).length)return;var r=_rgId(+g.rid);if(!r||r.owner===c.id)return;
+  V.querySelectorAll('button[data-p250="take"][data-id="'+r.id+'"],button[data-p192atk="'+r.id+'"]').forEach(function(b){
+   var m=/^Train [\d.,KMB]+ (\S+) now/i.exec((b.textContent||'').trim());var w=m?m[1].toLowerCase():(ROMA?'legions':'troops');
+   var solo=false;try{solo=!!(window.__p330solo&&window.__p330solo());}catch(e){}
+   var s=document.createElement('span');s.className='p250s rrE0t';
+   s.textContent='Your '+w+' for '+r.name+' are in training. When they are ready, '+(solo?'the '+w+' that are needed attack it once.':'your whole army attacks it once.');
+   b.replaceWith(s);E0.log.push(['train',r.id,G.tick]);});}catch(e){W('t01',e);}}
+/* XT3-02 / XT3-06 */
+function hints(V){try{V.querySelectorAll('.p314h:not(.rrE0x)').forEach(function(s){var id=s.getAttribute('data-h');if(!id)return;
+   if(id==='sb'&&s.closest('.p302')){s.classList.add('rrE0x');return;}
+   var box=s.closest('.p250row,.p276,.p278inc,.pbt9c,.p250box,section,li,.card')||s.parentNode;
+   var all=box?box.querySelectorAll('.p314h[data-h="'+id+'"]:not(.rrE0x)'):[];if(all.length>1&&all[0]!==s){s.classList.add('rrE0x');return;}
+   var tx=s.textContent||'',k=tx.indexOf(': ');if(k<1||s.dataset.rrE0v)return;var term=tx.slice(0,k).toLowerCase(),rest=tx.slice(k+2);
+   var p=s.previousSibling,pre='';for(var i=0;p&&i<3;i++,p=p.previousSibling)pre=(p.textContent||'')+pre;
+   if(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\.?\\s*$','i').test(pre)){s.dataset.rrE0v='1';s.textContent='('+rest.replace(/\.$/,'')+')';}
+  });}catch(e){W('h02',e);}}
+/* XT3-05: the base line (.p308dn) is rewritten by its own layer with the start-of-turn value, so it is hidden and a twin line shows the live one */
+function notes(V,c){try{V.querySelectorAll('.rrE0dn').forEach(function(x){var p=x.previousElementSibling;if(!p||!p.classList.contains('p308dn'))x.remove();});
+  V.querySelectorAll('.p308dn').forEach(function(n){var row=n.closest('.p250row');if(!row)return;var o=n.textContent||'';
+   var tw=n.nextElementSibling;if(!tw||!tw.classList.contains('rrE0dn'))tw=null;
+   var m=/^Defence was (\S+) on turn (\d+), now (\S+): (.*)\.$/.exec(o);
+   var s=row.querySelector('.p250s'),lm=s&&/^defence\s+([\d.,]+[KMB]?)/i.exec((s.textContent||'').trim());
+   var r=rowRegion(row),old=m?NUM(m[1]):NaN,now=lm?NUM(lm[1]):NaN;
+   if(!m||!lm||!(old>0)||!(now>=0)){if(n.style.display)n.style.display='';if(tw)tw.remove();return;}
+   var home=SZ(c.units),gs=r?garr(c,r.id).st:null;var out=[];
+   m[4].split('; ').forEach(function(p){var q=/^(your home \S+|stationed) ([\d.,]+[KMB]?) to ([\d.,]+[KMB]?)$/.exec(p);
+     if(q){var a=NUM(q[2]),b=/^stationed/.test(q[1])?gs:home;if(b==null){out.push(p);return;}if(FN(a)===FN(b)||Math.abs(a-b)<0.5)return;out.push(q[1]+' '+q[2]+' to '+FN(b));return;}
+     out.push(p);});
+   var txt='Defence was '+m[1]+' on turn '+m[2]+', now '+lm[1]+': '+out.join('; ')+'.';
+   var hide=Math.abs(now-old)/old<0.15||!out.length;
+   if(n.style.display!=='none')n.style.display='none';
+   if(!tw){tw=document.createElement('div');tw.className='p250s muted rrE0dn';n.after(tw);}
+   if(hide){if(tw.style.display!=='none')tw.style.display='none';}else{if(tw.style.display)tw.style.display='';}
+   if(tw.textContent!==txt)tw.textContent=txt;});}catch(e){W('n05',e);}}
+/* XT3-07 */
+function marching(V,c){try{V.querySelectorAll('.p250row .p250s').forEach(function(s){if(s.closest('.p250row').querySelector('.rrE0m'))return;
+   var w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),t,hit=null;while((t=w.nextNode())){if(/· [\d.,]+[KMB]? \S+ stationed/.test(t.nodeValue||'')){hit=t;break;}}if(!hit)return;
+   var r=rowRegion(s.closest('.p250row'));if(!r||r.owner!==c.id)return;var g=garr(c,r.id);if(!(g.ob>0))return;
+   hit.nodeValue=hit.nodeValue.replace(/· ([\d.,]+[KMB]?) (\S+) stationed/,function(x,n,wd){return '· '+FN(g.st)+' '+wd+' stationed, '+FN(g.ob)+' on the way (arrive '+(g.eta<=1?'next turn':'in '+g.eta+' turns')+')';});
+   var mk=document.createElement('span');mk.className='rrE0m';mk.hidden=true;s.appendChild(mk);});}catch(e){W('m07',e);}}
+/* XT3-08 (stateless: the card can be drawn twice or cloned during the turn change) */
+var RUNT=' The turns now run by themselves until the result is in.',RUNS='A tap anywhere stops that; then each END TURN press moves the world one turn.',BASES='Each press moves the world one turn.';
+function tnode(el,re){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(re.test(n.nodeValue||''))return n;}return null;}
+function autoRun(V){try{var on=!!document.getElementById('fsrun');
+  V.querySelectorAll('section.p307e .p250row').forEach(function(row){var t=row.querySelector('.p250t'),s=row.querySelector('.p250s');if(!t)return;
+   if(on){var n=tnode(t,/Press END TURN/);if(n){var m=/\s*(Press END TURN(?: to see the result)?\.)/.exec(n.nodeValue);if(m){t.dataset.rrE0p=m[1];n.nodeValue=n.nodeValue.slice(0,m.index)+RUNT+n.nodeValue.slice(m.index+m[0].length);}}
+     if(s&&s.textContent===BASES)s.textContent=RUNS;}
+   else{var k=tnode(t,/The turns now run by themselves/);if(k)k.nodeValue=k.nodeValue.replace(RUNT,' '+(t.dataset.rrE0p||'Press END TURN.'));if(s&&s.textContent===RUNS)s.textContent=BASES;}});}catch(e){W('a08',e);}}
+var busy=false;
+/* the page and the frozen copy of it that stays on screen while the page redraws (main[aria-hidden], it takes the id "view" too, p312c) */
+function pass(){if(busy)return;busy=true;E0.n=(E0.n||0)+1;try{var c=ME();if(!c)return;
+  [].forEach.call(document.querySelectorAll('#view,main[aria-hidden]'),function(V){training(V,c);hints(V);notes(V,c);marching(V,c);autoRun(V);});}catch(e){W('pass',e);}finally{busy=false;}}
+E0.pass=pass;
+try{if(window.__p316&&window.__p316.add)window.__p316.add(pass,'rrE0');}catch(e){W('p316',e);}
+/* other layers redraw parts of the page after the render (p308c 40 ms after a change, p314 hints on #view changes): run again after any change in #view, in a microtask; every write above only happens when the text differs */
+var q=false;function soon(){if(q||busy)return;q=true;Promise.resolve().then(function(){q=false;pass();});}
+try{var hk=function(){var V=document.getElementById('view');if(!V)return false;new MutationObserver(soon).observe(V,{childList:true,subtree:true,characterData:true});return true;};if(!hk())document.addEventListener('DOMContentLoaded',hk);}catch(e){W('mo1',e);}
+/* the FS3 box and the frozen page copy come and go without a page render */
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i],L=[].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));
+  if(L.some(function(n){return n&&(n.id==='fsrun'||n.nodeName==='MAIN');})){pass();return;}}}).observe(document.body,{childList:true});}catch(e){W('mo',e);}
 })();
 </script>
 
