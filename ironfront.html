@@ -8551,9 +8551,9 @@ function renderLanding(){
       <a class="card" href="updates.html#if1" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.12 · YOU DECIDE</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.12: You decide</div>
-            <div class="muted small mt">The Army page shows where every troop is, and battles in progress stay visible round by round with what can still reach them. The game gives you the facts and leaves the choices to you: no pre-filled amounts, no picked targets, no advice lines. New: Economy, Spend lists the festival and the prestige projects, and troop orders show how many can still be trained before the season ends.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.13 · CLEARER BATTLES</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.13: Clearer battles</div>
+            <div class="muted small mt">The calculator forecast now counts the air wing for both sides and shows turn-1 values, so it matches the real first round. When you defend, every factor names whose effect it is, and a running battle stays on the Defend card when a new wave comes. Restored: the National Charter in Economy, Tax &amp; government, the production ledger and the cost of changing government or doctrine. New header images on six pages.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -41622,6 +41622,230 @@ if(GAME==='ro'){
   try{if(typeof toast==='function'&&!toast.__g0){var _gt=toast;var nt=function(msg){try{if(typeof msg==='string'&&/rmed [Ff]orces|RMED FORCES/.test(msg)){var a=[].slice.call(arguments);a[0]=rep(msg);return _gt.apply(this,a);}}catch(e){}return _gt.apply(this,arguments);};nt.__g0=1;toast=nt;try{window.toast=nt;}catch(e){}}}catch(e){W_('rt',e);}
   try{fix(document.body);}catch(e){}
 }
+})();
+</script>
+<script>
+/* rr_patch_R0_restore: 26.3.13, one layer for play / romaterra / ironfront (shared names). Screens and texts only, no game rule changes.
+   Owner's rule: the game gives the facts, the player decides. No advice, no 'recommended'.
+   R0-1 National Charter: the edicts (EDICTS / cmdSetEdict / edictMods) were only on the old economy screen (VIEWS.economy), which has had
+        no entry point since 20.6. Economy > Tax & government gets a box 'Charter' under Government and Doctrine: every edict with its
+        exact effects from the game data, how many are in force (up to EDICT_CAP), the wait after adopting (EDICT_CD turns) and
+        Adopt / Repeal buttons that call cmdSetEdict(c,key), the same call as the old screen.
+   R0-2 Ledger: a fold-out table 'Ledger' with produced / consumed / net per turn for every resource and the GDP, from projection(c)
+        (the same numbers as the old economy screen's production ledger).
+   R0-3 Government / doctrine: the real cost of cmdSetPolicy (2000 influence for a new government, 1500 for a new doctrine, -5 stability
+        on a government change) is shown under the rows and on the Set button, for the choice in the two select boxes. */
+(function(){'use strict';
+if(typeof window==='undefined'||typeof document==='undefined'||window.__R0)return;
+var Z=window.__R0={err:0,draw:0,act:0};
+var W_=function(t,e){Z.err++;try{console.warn('R0 '+t,e);}catch(x){}};
+var ME=function(){try{return G&&G.countries&&G.you!=null?G.countries[G.you]:null;}catch(e){return null;}};
+var HUMAN=function(c){try{return !!(c&&c.isAI===false&&G&&c.id===G.you);}catch(e){return false;}};
+var E_=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});};
+var RL=function(k){try{return RMETA[k].l;}catch(e){return k;}};
+var FM=function(n,m){try{return fmt(n,m);}catch(e){return String(Math.round(n||0));}};
+var SG=function(n,m){try{return signed(n,m);}catch(e){return (n>=0?'+':'')+Math.round(n||0);}};
+var T_=function(n){return n+' turn'+(n===1?'':'s');};
+var PCT=function(x){var p=Math.round(x*1000)/10;return (p>0?'+':p<0?'\u2212':'')+Math.abs(p)+'%';};
+var POL={gov:2000,doc:1500,stab:5}; /* the numbers in cmdSetPolicy (checked by the R0 test against the code) */
+function row(title,sub,btn){return '<div class="p250row"><div class="p250m"><div class="p250t">'+title+'</div><div class="p250s">'+sub+'</div></div><div class="p250b">'+(btn||'')+'</div></div>';}
+/* every effect of one edict, from its data (the same fields edictMods adds up) */
+function effects(e){var o=[];
+  if(e.atk)o.push(PCT(e.atk)+' attack');
+  if(e.def)o.push(PCT(e.def)+' defence');
+  if(e.mult)for(var r in e.mult)o.push(PCT(e.mult[r])+' '+E_(RL(r).toLowerCase())+' production');
+  if(e.stab)o.push((e.stab>0?'+':'\u2212')+Math.abs(e.stab)+' stability');
+  return o.join(' \u00b7 ');}
+function charterHTML(c){var act=(c.edicts||[]).slice();var cap=typeof EDICT_CAP!=='undefined'?EDICT_CAP:2,cd=typeof EDICT_CD!=='undefined'?EDICT_CD:6;
+  var left=Math.max(0,(c._edictCd||0)-G.tick);var out=[];
+  var inForce=act.map(function(k){var e=EDICTS.find(function(x){return x.k===k;});return e?E_(e.n):'';}).filter(Boolean);
+  out.push('<div class="p250e r0top">In force: <b>'+act.length+' of '+cap+'</b>'+(inForce.length?' ('+inForce.join(', ')+')':'')+'. '
+    +(left?'The charter was changed: another edict can be adopted in <b>'+T_(left)+'</b>.':'An edict can be adopted now.')
+    +' Adopting costs nothing and starts a wait of '+T_(cd)+' before the next edict can be adopted. Repealing is always possible and starts no wait.</div>');
+  EDICTS.forEach(function(e){var on=act.indexOf(e.k)>=0;var why=on?'':act.length>=cap?cap+' of '+cap+' in force':left?'Wait '+T_(left):'';
+    var b=on?'<button type="button" class="btn sm p250btn ghost" data-r0edict="'+E_(e.k)+'">Repeal</button>'
+      :'<button type="button" class="btn sm p250btn" data-r0edict="'+E_(e.k)+'"'+(why?' disabled':'')+'>'+(why?E_(why):'Adopt')+'</button>';
+    out.push(row(E_(e.n)+(on?' <span class="p250c">in force</span>':''),effects(e),b));});
+  return '<div class="p250h">Charter</div>'+out.join('');}
+function ledgerHTML(c){var pj=null;try{pj=projection(c);}catch(e){W_('pj',e);}if(!pj||!pj.prod)return '';
+  var rs=(typeof RES!=='undefined'?RES:Object.keys(pj.prod));var nr=rs.map(function(k){var m=!!(RMETA[k]&&RMETA[k].money);var n=(pj.net&&pj.net[k])||0;
+    return '<tr><td>'+E_((RMETA[k]&&RMETA[k].i)||'')+' '+E_(RL(k))+'</td><td class="r pos">'+FM(pj.prod[k]||0,m)+'</td><td class="r neg">'+FM((pj.cons&&pj.cons[k])||0,m)+'</td><td class="r '+(n>=0?'pos':'neg')+'">'+SG(n,m)+'</td></tr>';}).join('');
+  var op=window.__r0ledger?' open':'';
+  return '<div class="p250h">Ledger</div><details class="r0led"'+op+'><summary>Produced, consumed and net per turn \u00b7 GDP '+FM(pj.gdp||0,true)+'</summary>'
+    +'<div class="r0tw"><table class="r0tab"><thead><tr><th>Resource</th><th class="r">Produced</th><th class="r">Consumed</th><th class="r">Net</th></tr></thead><tbody>'+nr+'</tbody></table></div></details>';}
+function costText(c,g,d){var o=[];var n=0;if(g&&g!==c.gov)n+=POL.gov;if(d&&d!==c.doc)n+=POL.doc;
+  if(n)o.push(n+' '+RL('influence').toLowerCase());if(g&&g!==c.gov)o.push('\u2212'+POL.stab+' stability');return o.join(', ');}
+function policyCost(v,c){try{var gs=v.querySelector('select[data-gov]'),ds=v.querySelector('select[data-doc]');if(!gs||!ds)return;
+  var add=function(sel,t){var r=sel.closest('.p250row');var m=r&&r.querySelector('.p250m');if(!m||m.querySelector('.r0cost'))return;var d=document.createElement('div');d.className='p250s r0cost';d.textContent=t;m.appendChild(d);};
+  add(gs,'A new government costs '+POL.gov+' '+RL('influence').toLowerCase()+' and lowers stability by '+POL.stab+'.');
+  add(ds,'A new doctrine costs '+POL.doc+' '+RL('influence').toLowerCase()+'. You have '+FM((c.res&&c.res.influence)||0)+' '+RL('influence').toLowerCase()+'.');
+  var b=v.querySelector('[data-p250="policy"]');if(!b)return;if(!b.dataset.r0lab)b.dataset.r0lab=b.textContent;
+  var upd=function(){var t=costText(c,gs.value,ds.value);b.textContent=b.dataset.r0lab+(t?' \u00b7 '+t:'');};upd();
+  if(!gs.dataset.r0)gs.addEventListener('change',upd);if(!ds.dataset.r0)ds.addEventListener('change',upd);gs.dataset.r0=ds.dataset.r0='1';}catch(e){W_('pc',e);}}
+async function act(b){var c=ME();if(!HUMAN(c))return;var r=null;try{r=await cmdSetEdict(c,b.dataset.r0edict);}catch(e){W_('act',e);return;}Z.act++;
+  if(r&&r.ok){try{toast('Charter updated.','good');}catch(e){}}else{try{toast((r&&r.error)||'Not possible right now.','bad');}catch(e){}}
+  try{save();drawTop();}catch(e){}try{go(typeof view!=='undefined'&&view?view:'p250e');}catch(e){W_('go',e);}}
+function ecoHook(v){try{var c=ME();if(!HUMAN(c)||!v||v.querySelector(':scope>.r0charter'))return;
+  var gs=v.querySelector(':scope>.p250box select[data-gov]');var gov=gs&&gs.closest('.p250box');if(!gov)return;
+  policyCost(v,c);
+  var ch=document.createElement('section');ch.className='p250box r0charter';ch.innerHTML=charterHTML(c);
+  var lg=document.createElement('section');lg.className='p250box r0ledger';lg.innerHTML=ledgerHTML(c);
+  gov.after(ch);ch.after(lg);Z.draw++;
+  ch.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-r0edict]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();act(b);});
+  var d=lg.querySelector('details');if(d)d.addEventListener('toggle',function(){window.__r0ledger=d.open;});
+  /* the two boxes belong to the Government box's tab: they follow its visibility */
+  var sync=function(){var s=gov.style.display;if(ch.style.display!==s)ch.style.display=s;if(lg.style.display!==s)lg.style.display=s;};sync();
+  try{new MutationObserver(sync).observe(gov,{attributes:true,attributeFilter:['style']});}catch(e){W_('mo',e);}}catch(e){W_('eco',e);}}
+try{var st=document.createElement('style');st.textContent='.r0led summary{cursor:pointer;padding:8px 0;font-size:.9em}.r0tw{overflow-x:auto}.r0tab{width:100%;border-collapse:collapse;font-size:.88em}.r0tab th,.r0tab td{padding:4px 6px;border-bottom:1px solid var(--line,rgba(128,128,128,.25))}.r0tab .r{text-align:right;white-space:nowrap}.r0top{margin-bottom:6px}';(document.head||document.documentElement).appendChild(st);}catch(e){W_('css',e);}
+try{if(typeof VIEWS!=='undefined'&&typeof VIEWS.p250e==='function'){var _r0e=VIEWS.p250e;VIEWS.p250e=function(v){var r=_r0e.apply(this,arguments);ecoHook(v);return r;};}}catch(e){W_('ve',e);}
+})();
+</script>
+<script>
+/* rr_patch_S0_calc: 26.3.13, one layer for play / romaterra / ironfront (shared names). Screens and texts only: no battle rule,
+   no result and no AI decision changes. Every wrapper calls the previous version (var _o=f; f=function(){...; return _o.apply(this,arguments)}).
+   S0-1 (INV-03, Terrastate) Army > Calculator: the forecast left out the air wing of both sides, because p168AirFor only finds a
+        battle that is already running. r4Calc (Defend card, r4Truth) already adds the coming fight as one of the air wing's choices
+        (layer26_rk RK5). The calculator now does the same, and in defend mode it fights from the landing turn with the intel bonus
+        at landing, as r4Truth does. layer26_rm puts every air-wing side effect of a dry run back (planes, choice, sortie turn).
+   S0-2 (INV-02) "Every factor (turn 1)" showed the last forecast turn: the calculator result now carries the turn-1 detail and
+        phases (the last-turn ones stay in detailLast / phasesLast). One line shows how attack ÷ defence becomes the turn-1 ratio.
+   S0-3 (INV-01) In defend mode the factor rows and the phase notes name whose effect it is (attacker / you).
+   S0-4 (INV-04) The Defend card's "your defence" is attack ÷ battle ratio against THIS attack: it says so. The "Defence was ...
+        now ..." note says when the attack it is measured against changed, instead of putting it all down to troops.
+   S0-5 (INV-05) "(protection stops the capture)" names the protection; the last-land shield says once, 24 turns, about 40% of
+        the building levels (finalizeBattle: lv*0.6 floored).
+   S0-6 (INV-06) While a battle runs on the land and a new wave comes, the Defend card also shows that battle (round, attack,
+        defence, losses so far).
+   S0-7 (INV-07/08) Round 1-2 no longer say "Defence broke, region captured" (the capture is decided after the last round). The
+        calculator's late-season row uses the turn-1 value, the same as the turn-1 phase.
+   S0-8 Nexus finale: "Fortress bonus ×2.2" shows zbFort(nexus) (it decays after 6 turns held, floor 1.3), 2 decimals. */
+(function(){'use strict';
+if(typeof window==='undefined'||window.__S0calc)return;window.__S0calc=1;
+var NODE=(typeof process!=='undefined'&&process.versions&&process.versions.node);
+function FM(n){try{return fmt(Math.round(n||0));}catch(e){return String(Math.round(n||0));}}
+function T_(){try{return (typeof p168T==='function')?p168T():'';}catch(e){return '';}}
+var BT=function(){return (typeof BATTLE_TICKS!=='undefined'&&BATTLE_TICKS>0)?BATTLE_TICKS:3;};
+
+/* ---------- S0-1: the coming fight is one of the air wing's choices (copy of RK5 withVirtualBattle, used for the calculator only) ---------- */
+function withVB(sides,r,fn){var pb=window.p168Battles;if(typeof pb!=='function'||typeof p168Battles!=='function'||T_()!=='terrastate'||!r||!(r.id>=0))return fn();
+  var now=G.tick,atk=null;for(var i in sides)if(sides[i]==='atk')atk=G.countries[i];
+  var wrapped=function(x){var L=pb.apply(this,arguments);try{var s=x&&sides[x.id],T=G.tick;if(!s)return L;
+    if(L.length&&T>now){var m=p168Map();L=L.filter(function(b){return b.rid===r.id||(m[b.rid]||[]).some(function(z){return (z.f.bTick||0)+T-now<=BT();});});}
+    var add=function(q){if(q&&!L.some(function(b){return b.rid===q.id;}))L=L.concat([{rid:q.id,side:s,name:q.name,coord:q.coord,ratio:null,size:0}]);};
+    ((atk&&atk.fleets)||[]).forEach(function(f){if(!f||f.status!=='outbound'||f.intent==='garrison'||f.intent==='reinforce'||f.eta==null||!(f.eta<T&&T-f.eta<=BT()))return;var q=_rgId(f.target);if(q&&(s==='atk'?q.owner!==x.id:q.owner===x.id))add(q);});
+    add(r);L=L.slice().sort(function(a,b){return a.rid-b.rid;});}catch(e){}return L;};
+  p168Battles=wrapped;window.p168Battles=wrapped;try{return fn();}finally{p168Battles=pb;window.p168Battles=pb;}}
+
+var CALC=null,bcD=0,REC=null;
+function landOf(atkC,r){var e=null;try{(atkC.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&f.status==='outbound'&&f.intent!=='garrison'&&f.intent!=='reinforce'&&f.eta!=null&&(e==null||f.eta<e.eta))e=f;});}catch(x){}return e;}
+if(typeof battleCalc==='function'){var _bc=battleCalc;
+  battleCalc=function(atkC,atkU0,r,defC,defU0,o){
+    if(bcD>0||!CALC){if(bcD>0){var kr=REC;REC=null;bcD++;try{return _bc.apply(this,arguments);}finally{bcD--;REC=kr;}}return _bc.apply(this,arguments);}
+    var self=this,args=[].slice.call(arguments),rec={R:null},S=window.__p214;
+    try{if(S&&S.mode==='defend'&&r&&r.id===S.rid&&atkC&&atkC.id===S.atkCid&&!(o&&o.tick0!=null)){var f=landOf(atkC,r);
+      if(f){var o2=Object.assign({},o||{});o2.tick0=f.eta;var cm=1,rt=G.tick;try{G.tick=f.eta;cm=(defC&&typeof intelCombatMod==='function')?(+intelCombatMod(atkC,defC,r)||1):1;}catch(e){cm=1;}finally{G.tick=rt;}
+        o2.coord=((o2.coord||f.coord||1))*cm;args[5]=o2;if(!CALC.co)CALC.co={j:(o&&o.coord)||f.coord||1,cm:cm};}}}catch(e){}
+    var sides={};try{if(atkC&&atkC.id!=null&&atkC.id>=0)sides[atkC.id]='atk';if(defC&&defC.id!=null&&defC.id>=0)sides[defC.id]='def';}catch(e){}
+    var keep=REC;REC=rec;bcD++;var B;
+    try{B=withVB(sides,r,function(){return _bc.apply(self,args);});}finally{bcD--;REC=keep;}
+    try{if(B&&rec.R){B.detailLast=B.detail;B.phasesLast=B.phases;B.detail=rec.R.detail;B.phases=rec.R.phases;B.s0t1=rec.R;}
+      if(B&&S&&atkU0===S.atk&&defU0===S.def&&!CALC.res)CALC.res=B;}catch(e){}
+    return B;};
+  for(var k1 in _bc)try{battleCalc[k1]=_bc[k1];}catch(e){}try{window.battleCalc=battleCalc;}catch(e){}}
+
+/* ---------- S0-2 / S0-7: keep the turn-1 pass; rounds before the last do not say the land is captured ---------- */
+var CAPT='Defence broke, region captured';
+function earlyText(P,round){try{if(!P||!P.forEach||!(round>=1)||round>=BT())return;P.forEach(function(x){if(x&&x.p==='Occupation'&&x.t===CAPT)x.t='Defence broke this round (1.25 or more); the capture is decided after round '+BT();});}catch(e){}}
+if(typeof p168Adj==='function'){var _pa=p168Adj;
+  p168Adj=function(R,lc,lf){var x=_pa.apply(this,arguments);
+    try{if(R&&lf){if(lf.id===-1&&REC&&bcD===1){if(!REC.R){REC.t0=G.tick-1;}var rd=G.tick-REC.t0;earlyText(R.phases,rd);
+        if(!REC.R)REC.R={ratio:R.ratio,detail:Object.assign({},R.detail||{}),phases:(R.phases||[]).map(function(p){return Object.assign({},p);}),late:(typeof balLate==='function'?balLate():1),tick:G.tick};}
+      else if(lf.id!==-1&&lf.bTick!=null&&lf.status==='battle')earlyText(R.phases,lf.bTick);}}catch(e){}
+    return x;};
+  try{window.p168Adj=p168Adj;}catch(e){}}
+
+/* ---------- S0-1/2/3/7: the calculator screen ---------- */
+function rows(f){var s=[].slice.call(f.children);var o=[];for(var i=0;i+1<s.length;i+=2)o.push([s[i],s[i+1]]);return o;}
+var DEFP=[[/^Your (.+?) −(\d+)% enemy readiness/,"The attacker's $1 −$2% your readiness"],[/^Enemy (.+?) −(\d+)% your readiness/,"Your $1 −$2% the attacker's readiness"],
+  [/^Air superiority yours → CAS/,"Air superiority the attacker's → their CAS"],[/^Enemy SAM batteries contest your air/,"Your SAM batteries contest the attacker's air"],[/^Enemy interceptors contest your air/,"Your interceptors contest the attacker's air"],
+  [/^Enemy contests the air/,"You contest the attacker's air"],[/^Enemy Planetary Shield\/SAM −(\d+)% attack strength/,"Your Planetary Shield/SAM −$1% the attacker's strength"],
+  [/^Alliances at war, \+(\d+)% attack/,"Alliances at war: the attacker +$1% attack"],[/^Tired troops:/,"The attacker's troops are tired:"],[/^Defenders tired:/,"Your defenders are tired:"],
+  [/^Scout report/,"The attacker's scout report"],[/^([\d.,]+[KMB]?) aircraft flew support over the attack/,"The attacker's $1 aircraft flew support over the attack"],[/^Defender air wing over the (region|land)/,"Your air wing over the $1"],
+  [/^Attack in (.+) vs defence in /,"The attacker in $1 vs your defence in "],[/^Force ([\d,]+) vs ([\d,]+)/,"Force: theirs $1 vs yours $2"],[/^Joint assault/,"The attackers' joint assault"]];
+var ATKP=[[/^Tired troops:/,"Your troops are tired:"],[/^Defenders tired:/,"The defenders are tired:"],[/^Scout report/,"Your scout report"],[/^([\d.,]+[KMB]?) aircraft flew support over the attack/,"Your $1 aircraft flew support over the attack"],
+  [/^Defender air wing over the (region|land)/,"The defender's air wing over the $1"],[/^Alliances at war, \+(\d+)% attack/,"Alliances at war: your attack +$1%"]];
+function calcDom(v){var q=v&&v.querySelector&&v.querySelector('#p214res');if(!q)return;var S=window.__p214||{};var def=S.mode==='defend';var res=CALC&&CALC.res;
+  var fb=q.querySelector('.p214f');if(fb&&!fb.dataset.s0){fb.dataset.s0='1';
+    rows(fb).forEach(function(p){var l=p[0],t=l.textContent.trim();
+      if(/^Your commanders and alliance \(attack\)$/.test(t)&&def)l.textContent="The attacker's commanders and alliance (attack)";
+      else if(/^[^:]+: enemy readiness hit \/ yours$/.test(t)&&def)l.textContent=t.replace(/enemy readiness hit \/ yours$/,"your readiness hit / the attacker's");
+      else if(/^[A-Za-z]+ support$/.test(t))l.textContent=t+' (attacker)';
+      else if(/^Attack (power|strength)$/.test(t))l.textContent=t+(def?' (theirs)':' (yours)');
+      else if(/^Defen[cs]e (power|strength)$/.test(t))l.textContent=t+(def?' (yours)':' (theirs)');
+      else if(t==='Joint strike'&&CALC.co&&Math.abs(CALC.co.cm-1)>1e-6)l.textContent=(CALC.co.j>1?'Joint strike and intel at landing':'Intel at landing (scout report, spies)');
+      else if(/^Late season/.test(t)&&res&&res.s0t1&&res.s0t1.late>0)p[1].textContent='×'+(+res.s0t1.late).toFixed(2);});
+    try{var d=res&&res.detail;if(d&&d.aRaw>0&&d.dRaw>0&&res.ticks&&res.ticks.length){var b=d.aRaw/d.dRaw,r1=res.ticks[0].ratio;var n=document.createElement('div');n.className='small muted mt s0t1';
+      n.textContent='Turn 1: attack ÷ defence = '+b.toFixed(2)+'; with the effects below (×'+(r1/b).toFixed(2)+') the turn-1 ratio is '+r1.toFixed(2)+'.';fb.insertAdjacentElement('afterend',n);}}catch(e){}}
+  var ph=fb&&q.querySelector('.p214f ~ div.small.muted.mt:not(.s0t1)');if(ph&&!ph.dataset.s0){ph.dataset.s0='1';var L=def?DEFP:ATKP;
+    ph.textContent=ph.textContent.split(' · ').map(function(s){var i=s.indexOf(': ');if(i<0)return s;var a=s.slice(0,i+2),b=s.slice(i+2);for(var j=0;j<L.length;j++){if(L[j][0].test(b)){b=b.replace(L[j][0],L[j][1]);break;}}return a+b;}).join(' · ');}}
+if(typeof VIEWS!=='undefined'&&typeof VIEWS.calc==='function'){var _vc=VIEWS.calc;
+  VIEWS.calc=function(v){var keep=CALC;CALC={res:null};var out;try{out=_vc.apply(this,arguments);try{calcDom(v||document.getElementById('view'));}catch(e){}}finally{CALC=keep;}return out;};}
+
+/* ---------- S0-4: per land and turn, which attack the Defend figure is measured against ---------- */
+var HIST={};
+function atkKey(r,d){var ids=[];try{if(d&&d.fight){G.countries.forEach(function(o){(o&&o.fleets||[]).forEach(function(f){if(f&&f.status==='battle'&&f.target===r.id)ids.push(f.id);});});return 'B'+ids.sort().join(',');}
+  (incomingTo(r.owner)||[]).forEach(function(x){if(x&&x.region&&x.region.id===r.id&&(x.eta||0)<=(d.eta||0)&&x.fleet)ids.push(x.fleet.id);});
+  G.countries.forEach(function(o){(o&&o.fleets||[]).forEach(function(f){if(f&&f.status==='battle'&&f.target===r.id)ids.push('b'+f.id);});});}catch(e){}return ids.sort().join(',');}
+if(typeof window.__p308def==='function'){var _pd=window.__p308def;
+  window.__p308def=function(rid){var d=_pd.apply(this,arguments);
+    try{if(d&&d.rid!=null&&!(window.sgRun&&sgRun())){var h=HIST[d.rid]||(HIST[d.rid]={});if(!h[G.tick]){var r=_rgId(d.rid);if(r){h[G.tick]={A:d.attack,k:atkKey(r,d)};var ks=Object.keys(h);if(ks.length>16)delete h[ks[0]];}}}}catch(e){}
+    return d;};}
+
+/* ---------- S0-4/5/6/8: Defend tab, notes and lines (drawn after the page painted them; idempotent) ---------- */
+var PROT={shield:'your planetary shield stops the capture',beginner:'beginner protection stops the capture',admin:'an administrator shield stops the capture',
+  emergency:'the last-land shield is still up and stops the capture',last:'the last-land shield stops the capture, once: the land is then safe for 24 turns and your buildings lose about 40% of their levels'};
+function nxl(){try{return ((typeof nxrList==='function')?nxrList():(typeof nexuses==='function'?nexuses():[])).filter(Boolean);}catch(e){return [];}}
+function regs(){try{return Array.isArray(G.regions)?G.regions:Object.values(G.regions||{});}catch(e){return [];}}
+function byCoord(co){var L=regs();for(var i=0;i<L.length;i++)if(L[i]&&L[i].coord===co)return L[i];return null;}
+function fightLine(r){try{var me=G.countries[G.you];var fl=[];G.countries.forEach(function(o){if(!o||o.id===me.id||o.retired)return;(o.fleets||[]).forEach(function(f){if(f&&f.status==='battle'&&f.target===r.id&&f.intent!=='garrison'&&f.intent!=='reinforce')fl.push({o:o,f:f});});});
+  if(!fl.length)return '';var round=Math.min(BT(),Math.max.apply(null,fl.map(function(x){return (x.f.bTick||0)+1;})));var aL=0,dL=0;
+  fl.forEach(function(x){(x.f.bLog||[]).forEach(function(l){try{aL+=fleetSize(l.aLostT||{});}catch(e){}try{dL+=fleetSize(l.dLostT||{});}catch(e){}});});
+  var F=null;try{F=typeof window.sgFight==='function'?window.sgFight(r):null;}catch(e){}
+  var names=[];fl.forEach(function(x){if(names.indexOf(x.o.name)<0)names.push(x.o.name);});
+  var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  return '<b class="bad">Battle on this land now</b>: round '+round+' of '+BT()+' against '+E(names.join(', '))+(F&&F.ratio>0?' · their attack <b>'+FM(F.attack)+'</b> · your defence in this fight <b>'+FM(F.attack/F.ratio)+'</b>':'')+' · lost so far: yours '+FM(dL)+', theirs '+FM(aL);}catch(e){return '';}}
+function walkText(root,fn){try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);var n,L=[];while((n=w.nextNode()))L.push(n);L.forEach(fn);}catch(e){}}
+function s0Paint(){try{var v=document.getElementById('view');if(!v||typeof G==='undefined'||!G||!G.countries)return;var me=G.countries[G.you];if(!me)return;
+  // S0-5 / S0-6 / S0-4 on the Defend cards
+  [].forEach.call(v.querySelectorAll('.p312card'),function(cd){if(cd.dataset.s0===String(G.tick))return;var t=cd.querySelector('.t'),s=cd.querySelector('.s');if(!t||!s)return;
+    var m=/(\d+:\d+:\d+)\s*$/.exec(t.textContent.trim());var r=m&&byCoord(m[1]);if(!r)return;cd.dataset.s0=String(G.tick);var d=null;try{d=window.__p308def(r);}catch(e){}
+    [].forEach.call(s.querySelectorAll('span.muted'),function(sp){if(sp.textContent==='(protection stops the capture)'&&d&&d.protectedBy)sp.textContent='('+(PROT[d.protectedBy]||'protection stops the capture')+')';});
+    var old=cd.querySelector('.s0fight');var fh=fightLine(r);if(old)old.remove();if(fh&&!(d&&d.fight)){var e=document.createElement('div');e.className='s s0fight';e.innerHTML=fh;s.insertAdjacentElement('beforebegin',e);}});
+  // S0-5: the short verdict note (rows, overview)
+  [].forEach.call(v.querySelectorAll('span.muted'),function(sp){if(sp.textContent==='(last-land shield: it stops the capture once)')sp.textContent='(last-land shield: it stops the capture once; the land is then safe for 24 turns and your buildings lose about 40% of their levels)';});
+  // S0-4: the defence figure is measured against this attack
+  walkText(v,function(n){var x=n.nodeValue;if(/· your defence $/.test(x)&&n.nextSibling&&n.nextSibling.nodeName==='B'){var p=n.parentNode;if(p&&p.closest&&p.closest('.p312card,.p276,.p278inc,.p250row'))n.nodeValue=x.replace(/your defence $/,'your defence against this attack ');}});
+  // S0-4: the 'Defence was ... now ...' note
+  [].forEach.call(v.querySelectorAll('.p308dn'),function(n){var tx=n.textContent;if(n.dataset.s0===tx)return;var mm=/^(Defence was [^:]* on turn (\d+), now [^:]*): (.*)\.$/.exec(tx);if(!mm)return;
+    var row=n.closest('.p250row');var co=row&&(row.querySelector('[data-coord],[data-p278xy]'));var r=co&&byCoord(co.getAttribute('data-coord')||co.getAttribute('data-p278xy'));if(!r)return;
+    var h=HIST[r.id]||{},a=h[+mm[2]],b=h[G.tick];var nt=tx;
+    if(a&&b&&a.k&&b.k&&a.k!==b.k){var rest=mm[3].replace(/^it is now worked out for the battle \(matchups, terrain, readiness\);?\s*/,'');nt=mm[1]+': it is measured against a different attack now (their attack '+FM(a.A)+' then, '+FM(b.A)+' now)'+(rest?'; also '+rest:'')+'.';}
+    if(nt!==tx)n.textContent=nt;n.dataset.s0=n.textContent;});
+  // S0-8: the fortress bonus of the Nexus on the Defence list
+  try{if(typeof zbFort==='function'&&window.ZB){var lab='· Fortress bonus ×'+ZB.FORT+' (';[].forEach.call(v.querySelectorAll('.p280t .p280sum span.muted'),function(sp){if(sp.dataset.s0||sp.textContent.indexOf(lab)!==0)return;var tt=sp.closest('.p280t');var nm=(tt&&tt.querySelector('.p280h b')||{}).textContent;
+    var nx=nxl().filter(function(x){return x&&x.name===nm;})[0];if(!nx)return;sp.dataset.s0='1';sp.textContent=sp.textContent.replace('×'+ZB.FORT+' (','×'+zbFort(nx).toFixed(2)+' (');});}}catch(e){}
+  }catch(e){}}
+if(typeof finaleLeadLine==='function'){var _fl=finaleLeadLine;
+  finaleLeadLine=function(c){var h=_fl.apply(this,arguments);try{if(typeof h==='string'&&window.ZB&&typeof zbFort==='function'){var s0=' Fortress bonus ×'+ZB.FORT+' on the Nexus.';if(h.indexOf(s0)>=0){var L=nxl();
+      var V=L.map(function(n){return zbFort(n).toFixed(2);});var u=V.filter(function(x,i){return V.indexOf(x)===i;});
+      var txt=u.length===1?' Fortress bonus ×'+u[0]+' on the Nexus.':u.length?' Fortress bonus '+L.map(function(n,i){return '×'+V[i]+' at '+n.name;}).join(', ')+'.':s0;h=h.replace(s0,txt);}}}catch(e){}return h;};
+  try{window.finaleLeadLine=finaleLeadLine;}catch(e){}}
+if(!NODE&&typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
+  var q=0;var run=function(){q=0;s0Paint();};
+  var hook=function(){try{var vv=document.getElementById('view');if(vv)new MutationObserver(function(){if(!q)q=requestAnimationFrame(run);}).observe(vv,{childList:true,subtree:true,characterData:false});}catch(e){}
+    try{if(window.__p316&&window.__p316.add)window.__p316.add(s0Paint,'s0def');}catch(e){}};
+  if(document.getElementById('view'))hook();else document.addEventListener('DOMContentLoaded',hook);}
+window.__S0={paint:s0Paint,hist:HIST};
 })();
 </script>
 </body>
