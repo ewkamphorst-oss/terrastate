@@ -1315,7 +1315,7 @@ const SCENARIOS=[
   prog:c=>{const nx=nexus();return (nx&&nx.owner===c.id?(nx.commandCenter?'Nexus + Center':'Nexus held, build the Center'):'Nexus not yours')+' · turn '+scTurns()+'/250';}},
  {k:'iron_crown',n:'Iron Crown',ic:'👑',diff:'warlord',len:'standard',turns:400,
   brief:'The final test. Warlord difficulty: the AI is stronger than you and it knows where you live. Win the season anyway.',
-  goal:'Win the season: hold the Nexus with a Command Center for '+NEXUS_HOLD+' turns, or hold the Nexus the most turns in the Last Battle at the end of the 400-turn season.',
+  goal:'Win the season: hold the Nexus with a Command Center for '+(NEXUS_HOLD*2)+' turns, or hold the Nexus the most turns in the Last Battle at the end of the 400-turn season.',
   tips:'Everything you learned: economy first, a defensible core, an alliance that fights, and a late push for the Nexus when the world is exhausted.',
   check:c=>{if(G._winner!=null)return G._winner===c.id?'win':'lose';if(G._seasonEnd){if(G._finale&&G._finale.winner!=null)return finaleWonBy(c)?'win':'lose';return rankTitle(c.id).pos===1?'win':'lose';}if(!regionsOf(c).length)return 'lose';return null;},
   prog:c=>'rank #'+(rankTitle(c.id).pos||'?')+' · '+Math.max(0,SEASON_TICKS-scTurns())+' turns left'}];
@@ -7550,7 +7550,7 @@ function cmdP18Prestige(c){if(!c||c.isAI!==false)return err('Only a commander ca
   if(pre.n>=P18.PRESTIGE_MAX)return {ok:false,error:'Used '+P18.PRESTIGE_MAX+' times this season'};if(G.tick-pre.at<P18.PRESTIGE_CD)return {ok:false,error:'Ready again in '+(P18.PRESTIGE_CD-(G.tick-pre.at))+' turns'};if((c.res.money||0)<cost)return {ok:false,error:'It costs '+fmt(cost,true)};
   c.res.money-=cost;pre.n++;pre.at=G.tick;c.stab=clamp((c.stab||0)+10,0,100);const bits=['+10 stability'];
   if(p18Pts(c.id)>0&&!(G._finale&&G._finale.done)){const F=p18Hold();F.hold[c.id]=(F.hold[c.id]||0)+P18.PRESTIGE_PTS;bits.push('+'+P18.PRESTIGE_PTS+' hold points');}
-  if(w.g==='ironfront'){const o=typeof p14RecOrder==='function'?p14RecOrder(c,cost*0.4):null;if(o){for(const k in o)c.units[k]=(c.units[k]||0)+o[k];bits.push(full(fleetSize(o))+' fresh troops');}}
+  if(w.g==='ironfront'){const o=typeof p14RecOrder==='function'?p14RecOrder(c,cost*0.4,1):null;if(o){for(const k in o)c.units[k]=(c.units[k]||0)+o[k];bits.push(full(fleetSize(o))+' fresh troops');}}
   else{c.res.influence=Math.min(capOf(c,'influence'),(c.res.influence||0)+1500);bits.push('+1,500 influence');}
   return {ok:true,txt:w.pre+': '+bits.join(', ')};}
 function p18SinkHTML(c){const full_=p18Full(c);const out=[];const m=c.res.money||0;const mc=capOf(c,'money');
@@ -8250,9 +8250,9 @@ function renderLanding(){
       <a class="card" href="updates.html" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.14 · TIME YOUR ATTACK</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.14: Time your attack</div>
-            <div class="muted small mt">Leave now or 1 to 6 turns later, and attack in waves. Alliance, Defence shows every battle on one line, with only the buttons that still work in time. Forecasts now count troops on their way home and troops in training. A pull back is called PULLED BACK, not a defeat.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.15 · KNOW YOUR ODDS</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.15: Know your odds</div>
+            <div class="muted small mt">Joint attacks show their ratio before you join, and what your own troops add. A pull back no longer costs army experience. Computer-led alliances always have a seat for you. The attack window scrolls on a phone.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -8859,7 +8859,7 @@ function renderSetup(scenarioKey){const SC=scenarioKey?scenarioOf(scenarioKey):n
       const nx=b.querySelector('#wnext');if(nx)nx.onclick=()=>{if(!st.sel)return;st.step=3;render();};
     } else {
       b.innerHTML=`<div class="mono" style="color:var(--accent2);font-size:11px;letter-spacing:2px">STEP 3 OF 3</div>
-        <h3 style="margin:4px 0 2px">Pick a playstyle</h3><div class="small" style="border-left:3px solid var(--gold);padding:6px 10px;margin:6px 0 4px;background:var(--bg2);border-radius:6px"><b>🏛 The goal:</b> capture the Nexus, build the Earth Command Center, hold it ${(()=>{try{const _T=SOLO_LENGTHS[st.len].ticks;return Math.max(4,Math.floor(Q_HOLD0*Math.min(1,(_T/3)/(Q_BUILD0+Q_HOLD0))));}catch(e){return NEXUS_HOLD;}})()} ticks, or collect the most hold points by the end of the ${SOLO_LENGTHS[st.len].ticks}-turn season. Everything below is a means to that.</div>
+        <h3 style="margin:4px 0 2px">Pick a playstyle</h3><div class="small" style="border-left:3px solid var(--gold);padding:6px 10px;margin:6px 0 4px;background:var(--bg2);border-radius:6px"><b>🏛 The goal:</b> capture the Nexus, build the Earth Command Center, hold it ${(()=>{try{const _T=SOLO_LENGTHS[st.len].ticks;return Math.max(4,Math.floor(Q_HOLD0*Math.min(1,(_T/3)/(Q_BUILD0+Q_HOLD0))))*(_T>=400?2:1);}catch(e){return NEXUS_HOLD;}})()} ticks, or collect the most hold points by the end of the ${SOLO_LENGTHS[st.len].ticks}-turn season. Everything below is a means to that.</div>
         <p class="muted small" style="margin:2px 0 6px">New here? Pick one, it sets a sensible government and economy for you. You can fine-tune below.</p>
         <div class="grid g3" id="presets">${PLAY_PRESETS.map(pr=>`<div class="regi card${st.preset===pr.k?' sel':''}" data-preset="${pr.k}" style="padding:11px;cursor:pointer"><div class="row between"><strong>${pr.ic} ${esc(pr.n)}</strong></div><div class="muted small mt">${esc(pr.d)}</div></div>`).join('')}</div>
         <details class="mt"${st.preset?'':' open'}><summary class="small muted" style="cursor:pointer">⚙ Fine-tune government &amp; doctrine</summary>
@@ -25075,7 +25075,7 @@ function aiWonder(c){try{if(G.tick%25!==(c.id%25)||!costOk(c)||(c.res.money||0)<
 const RANK=[{n:'Recruits',xp:0,a:0,d:0},{n:'Seasoned',xp:5,a:0.04,d:0.02},{n:'Veteran',xp:15,a:0.08,d:0.04},{n:'Elite',xp:30,a:0.12,d:0.06}];
 function rank(c){const x=(c&&c._p274xp)||0;let i=0;RANK.forEach((r,j)=>{if(x>=r.xp)i=j;});return i;}
 function addXp(c,n,why){try{if(!c)return;const r0=rank(c);c._p274xp=Math.max(0,Math.min(60,(c._p274xp||0)+n));const r1=rank(c);if(r1!==r0&&c.isAI===false){try{sitrep(c,'battle',(r1>r0?'Your army is now ':'Your army fell back to ')+RANK[r1].n+(RANK[r1].a?' (+'+Math.round(RANK[r1].a*100)+'% attack)':'')+'.',{go:'p250a'});}catch(e){}}}catch(e){}}
-if(typeof finalizeBattle==='function'){const _fb=finalizeBattle;finalizeBattle=function(c,f,r,defC,R,retreated){const res=_fb.apply(this,arguments);try{if(SOLO()&&R){if(R.captured)addXp(c,2);else if(R.success)addXp(c,1);else addXp(c,-2);
+if(typeof finalizeBattle==='function'){const _fb=finalizeBattle;finalizeBattle=function(c,f,r,defC,R,retreated){const res=_fb.apply(this,arguments);try{if(SOLO()&&R&&retreated){/* 26.3.15: a pull back costs no army experience and gives none */if(defC&&defC!==c&&!R.success)addXp(defC,1);}else if(SOLO()&&R){if(R.captured)addXp(c,2);else if(R.success)addXp(c,1);else addXp(c,-2);
       if(defC&&defC!==c){if(R.captured)addXp(defC,-3);else if(!R.success)addXp(defC,1);}}}catch(e){}return res;};try{window.finalizeBattle=finalizeBattle;}catch(e){}}
 /* ---------- the effects ---------- */
 if(typeof resolveBattle==='function'){const _rb=resolveBattle;resolveBattle=function(atkC,atkU,r,defC){const R=_rb.apply(this,arguments);try{if(!R||!(R.ratio>0))return R;
@@ -27701,7 +27701,7 @@ try{const t=TECH.find(x=>x.k==='mil_juggernaut');const hub=(typeof BUILD!=='unde
 // 4. Solo: you can join a computer-led alliance that has room, as a plain member (no treasury, no leadership).
 //    In the live world this stays closed (the rule against inheriting a bot alliance).
 const SOLO4=()=>{try{return !(typeof window!=='undefined'&&window.__MP__)&&typeof isSoloGame==='function'&&isSoloGame();}catch(e){return false;}};
-const canJoin=cl=>{try{return SOLO4()&&!!cl&&!!cl.ai&&clanMembers(cl).length<clanCap(cl);}catch(e){return false;}};
+const canJoin=cl=>{try{return SOLO4()&&!!cl&&!!cl.ai&&clanMembers(cl).length<=clanCap(cl);/* 26.3.15: one seat above the cap for the player */}catch(e){return false;}};
 try{if(typeof window!=='undefined')window.__p304Join=canJoin;}catch(e){}
 function joinAI(c,clanId){const cl=(G.clans||[]).find(x=>x.id===clanId||String(x.id)===String(clanId));if(!c||c.isAI!==false||!cl||!cl.ai||!canJoin(cl))return null;
   if(c.clan!=null)return err('Leave your current alliance first');
@@ -30109,7 +30109,7 @@ function forecast(m){const kind=m.fi.kind,r=m.r,rt=m.ratio!=null?(+m.ratio).toFi
       return (m.blocked&&m.take?'You are stronger, but <b class="warn">'+E(PROT[m.blocked]||'protection')+' stops the capture</b>':m.take?'If it landed now you take <b class="good">'+nm+'</b>':(m.ratio>=1?'It would win the fight but <b class="warn">not take the land</b>':'It would <b class="bad">lose</b>'))+': attack '+F(m.atkP)+' against defence '+F(m.defP)+' ('+rt+' times, 1.25 is needed to take it).'+(m.stale?' Your scout report is old, scout again.':m.sway&&!m.blocked?' It is close enough that troops arriving before the landing or during the three rounds can turn it.':'');}
     if(m.blocked)return 'You are stronger (ratio '+rt+') but <b class="warn">'+E(PROT[m.blocked]||'protection')+' stops the capture</b>. Your army still fights.';
     if(m.sw)return 'Battle orders decide <b class="warn">'+nm+'</b>: '+m.sw+', 1.25 is needed.';
-    return m.take?'On this course you <b class="good">take '+nm+'</b>: ratio '+rt+', 1.25 is needed.':(m.ratio>=1?'On this course you <b class="warn">win the fight but not the ground</b>: ratio '+rt+', 1.25 is needed.':'On this course you <b class="bad">lose</b>: ratio '+rt+', the land holds.');}
+    {let z=null;try{const L9=m.take&&m.same&&window.sgFight?sgFight(r):null;z=L9&&G.countries[L9.lead];}catch(e){}const y=ME_();if(z&&y&&z.id!==y.id){const al=y.clan!=null&&z.clan===y.clan;return 'On this course '+E(z.name)+' takes <b class="'+(al?'good':'bad')+'">'+nm+'</b>: '+(al?'your ally':'not your ally, and it')+' has the larger army there. Ratio '+rt+' with all attackers together, 1.25 is needed.';}}return m.take?'On this course you <b class="good">take '+nm+'</b>: ratio '+rt+', 1.25 is needed.':(m.ratio>=1?'On this course you <b class="warn">win the fight but not the ground</b>: ratio '+rt+', 1.25 is needed.':'On this course you <b class="bad">lose</b>: ratio '+rt+', the land holds.');}
   const L=m.level||0;
   if(m.state==='battle')return m.blocked&&m.take?'The attack is stronger (ratio '+rt+'), but '+nm+' <b class="good">holds</b> because '+E(PROT[m.blocked]||'protection')+' stops the capture.':'On this course '+nm+' <b class="'+VC[L]+'">'+VW[L]+'</b> (ratio '+rt+').'+(window.__lhForce?__lhForce(m):'')+((typeof balLate==='function'&&balLate()>1.05)?' Late season: every attack counts +'+Math.round((balLate()-1)*100)+'%.':'');
   const d=m.d;if(!d)return '';let sh='';try{const c=ME_();if(c&&c.shield){const t=c.shield.status==='active'?0:c.shield.armAt-G.tick;if(t<=m.left)sh=' Your shield '+(t>0?'is up in '+T(t)+' and ':'is up and ')+'stops the capture.';}}catch(e){}
@@ -34330,7 +34330,7 @@ function sheets(c){const cl=clanOf(c);if(!cl)return [];const ids=new Set();try{c
     /* gz: show the power the fight itself counts (morale, supply, coordination), like the battle report; t.A stays the plain army power for the rules */t.sc=t.B&&t.B.R&&t.B.R.atkP>0&&t.A>0?t.B.R.atkP/t.A:1;
     return t;}).sort((a,b)=>a.eta-b.eta);}
 function verdict(t){const K=t.K;if(!K)return '<b class="bad">defence unknown</b>, scout it before the attack lands';const age=G.tick-K.t;const by=G.countries[K.by];
-  let v='defence <b title="what really fights when it lands: troops, walls, home army, tech, terrain and morale, on the same scale as the attack">'+F(t.B&&t.B.ratio>0?t.A*t.sc/t.B.ratio:K.d)+'</b> (scout by '+(K.by===G.you?'you':E(by?(by.tag||by.name):'an ally'))+', '+(age===0?'this turn':T(age)+' old')+') · ';
+  let v='defence <b title="what really fights when it lands: troops, walls, home army, tech, terrain and morale, on the same scale as the attack">'+F(t.B&&t.B.ratio>0?(t.B.R&&t.B.R.defP>0&&t.A*t.sc/t.B.R.defP>t.B.ratio*1.02?t.B.R.defP:t.A*t.sc/t.B.ratio):K.d)+'</b> (scout by '+(K.by===G.you?'you':E(by?(by.tag||by.name):'an ally'))+', '+(age===0?'this turn':T(age)+' old')+') · ';
   if(t.B){const aL=sz(t.B.aLost),dL=sz(t.B.dLost);v+=t.B.wouldTake?(t.B.blocked?'<b class="good">wins the fight</b> but cannot take it ('+E({last:'emergency shield on a last land',shield:'the land is shielded',beginner:'beginner protection'}[t.B.blocked]||t.B.blocked)+')':'<b class="good">takes it</b>'):t.B.success?'<b class="bad">wins the fight, does not take it</b>':'<b class="bad">fails</b>';if(aL>0)v+=', your side loses about '+F(aL)+' troops';}
   else{const q=t.A/Math.max(1,K.d);v+=q>=1.25?'<b class="good">should take it</b>':q>=1?'<b class="bad">close call</b>':'<b class="bad">likely fails</b>';}
   if(age>=3||(t.eta<=3&&age>=1))v+=' · defenders can move in, scout again close to landing';return v;}
@@ -34643,7 +34643,7 @@ function wrap(k){try{const o=window[k];if(typeof o!=='function'||o.__ex)return;
     try{if(r&&r.ok!==false&&human(c)&&!(r&&typeof r.then==='function')){if(now)saveNow();else dirty=true;}}catch(e){}
     try{if(r&&typeof r.then==='function'&&human(c))r.then(x=>{try{if(x&&x.ok!==false){if(now)saveNow();else dirty=true;}}catch(e){}},()=>{});}catch(e){}
     return r;};
-  w.__ex=1;w.__exO=o;window[k]=w;}catch(e){}}
+  Object.keys(o).forEach(p=>{if(!(p in w))w[p]=o[p];});w.__ex=1;w.__exO=o;window[k]=w;}catch(e){}}
 function wrapAll(){try{Object.getOwnPropertyNames(window).forEach(k=>{if(/^cmd[A-Z]/.test(k))wrap(k);});}catch(e){}}
 wrapAll();
 // later layers sometimes wrap a command after load: wrap again for a while (cheap: only names that lost the mark)
@@ -34704,7 +34704,7 @@ function wrapShield(){try{const o=window.cmdShield;if(typeof o!=='function'||o._
       if(c._exShRest!=null&&c._exShRest>G.tick)return err(c._exShWhy==='late'?'Your shield went down for the last turns of the season. You can raise it again in '+(c._exShRest-G.tick)+' turns.':'Your shield is resting after '+MAX+' turns up. You can raise it again in '+(c._exShRest-G.tick)+' turns.');}
     const was=!!(c&&c.shield);const r=o.apply(this,arguments);
     try{if(on&&human(c)&&r&&r.ok&&c.shield&&!was)c.shield._exAt=G.tick;}catch(e){}return r;};
-  w.__ex3=1;window.cmdShield=w;}catch(e){}}
+  Object.keys(o).forEach(p=>{if(!(p in w))w[p]=o[p];});w.__ex3=1;window.cmdShield=w;}catch(e){}}
 function tick(){try{(G.countries||[]).forEach(c=>{if(!human(c)||!c.shield||c.shield._auto)return;
     if(c.shield._exAt==null)c.shield._exAt=G.tick;
     const age=G.tick-c.shield._exAt;const late=left()<=LATE-SHIELD_ARM_SAFE();
@@ -41557,6 +41557,133 @@ window.__u0.pass=pass;
 function reg(){try{if(window.__p316&&window.__p316.add){window.__p316.add(pass,'u0');return true;}}catch(e){}return false;}
 if(!reg())document.addEventListener('DOMContentLoaded',reg);
 if(typeof go==='function'){var _goU0=go;go=function(){var r=_goU0.apply(this,arguments);try{pass();}catch(e){}return r;};for(var q3 in _goU0)try{go[q3]=_goU0[q3];}catch(e){}try{window.go=go;}catch(e){}}
+})();
+</script>
+<script>
+/* rr_patch_V0_2615 (26.3.15)
+   F2   two separate attackers on one land: when a stranger (not you, not your alliance) takes it, the report no longer says
+        "VICTORY, Your alliance took". It says who took the land. (The course line on the battle card is a source edit in build2615.py.)
+   F3   Overview after a reload was drawn before the last layers were loaded: the open screen is drawn once more after loading.
+   F4   the attack window scrolls when it is taller than the screen (phone).
+   F5   land in your own home sector cannot be attacked by the rules: no attack button, the row and the Calculator say so.
+   F6   a mixed order never asks for more than your steel, research and so on can pay (only for the player's orders).
+   PULL a pull back does not count as a lost battle in the season record (army experience: source edit in build2615.py).
+   JA   Alliance > Joint attacks: one line per attack with the ratio, in sections that fold; the send box shows what the joint
+        attack becomes with the amount you chose.
+   Wrappers call the previous version: p14RecOrder, p205After, p13Hero, finalizeBattle, VIEWS.p250al, VIEWS.calc. No timers that wrap again. */
+(function(){'use strict';
+if(typeof window==='undefined'||typeof document==='undefined'||window.__v0)return;var V=window.__v0={log:[]};
+var W=function(k,e){try{if(V.log.length<40)V.log.push(k+': '+String(e&&e.message||e));}catch(x){}};
+var ME=function(){try{return G.countries[G.you];}catch(e){return null;}};
+var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var F=function(n){try{return fmt(Math.round(n));}catch(e){return String(Math.round(n));}};
+var R2=function(x){return x>=100?String(Math.round(x)):(+x).toFixed(2);};
+var T=function(n){return n+' turn'+(n===1?'':'s');};
+var SZ=function(u){try{return fleetSize(u||{});}catch(e){return 0;}};
+var RO=/Romaterra/i.test(document.title),TW=RO?'legions':'troops';
+
+/* ---------- F4 and styles ---------- */
+var css=document.createElement('style');css.id='v0css';css.textContent=
+ '.p287bg{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.p287bg>.p287{margin:auto}'+
+ '.p287bg,.p287{scrollbar-color:rgba(150,170,190,.45) transparent;scrollbar-width:thin}'+
+ '@supports (align-items:safe center){.p287bg{align-items:safe center}}'+
+ '.v0sec{margin:8px 0}.v0sec>summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:32px}.v0cnt{opacity:.7;font-weight:400}'+
+ '.v0b{border:1px solid var(--border,#2a3a52);border-radius:8px;margin:6px 0;padding:0 10px}.v0b>summary{cursor:pointer;padding:9px 0;line-height:1.5;}#view details.v0b>summary{font-family:inherit!important;font-variant:normal!important;font-size:14px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:var(--text,#dfe8f2)!important}'+
+ '.v0b>.av11sh{margin:0 0 10px}.v0jo{margin:6px 0;padding:6px 8px;border-left:2px solid var(--accent,#3ddc84);font-size:13px;line-height:1.4;flex:1 1 100%}'+
+ '.v0no{font-size:13px;color:var(--muted,#9fb0a6)}@media(max-width:600px){.v0sec>summary,.v0b>summary{min-height:44px;box-sizing:border-box}}';
+(document.head||document.documentElement).appendChild(css);
+
+/* ---------- F6: an order you can really pay ---------- */
+if(typeof p14RecOrder==='function'){var _po=p14RecOrder;p14RecOrder=function(c,budget,free){var o=_po.apply(this,arguments);
+  try{if(!o||free||!c||c.isAI!==false)return o;var q={},k;for(k in o)if(o[k]>0)q[k]=o[k];
+    for(var n=0;n<4;n++){var need={},ch=false;for(k in q){var cs=(UBYK[k]||{}).cost||{};for(var r in cs)need[r]=(need[r]||0)+cs[r]*q[k];}
+      for(var z in need){if(z==='money')continue;var have=Math.max(0,c.res[z]||0);if(need[z]>have){var f=have/need[z];for(k in q)if((((UBYK[k]||{}).cost||{})[z]||0)>0)q[k]=Math.floor(q[k]*f);ch=true;break;}}
+      if(!ch)break;}
+    for(k in q)if(!(q[k]>0))delete q[k];return Object.keys(q).length?q:null;}catch(e){W('order',e);}return o;};
+  try{window.p14RecOrder=p14RecOrder;}catch(e){}}
+
+/* ---------- PULL: a pull back is not a lost battle in the season record ---------- */
+if(typeof finalizeBattle==='function'){var _fb=finalizeBattle;finalizeBattle=function(c,f,r,defC,R,ret){var L=null,n=0;
+  try{if(ret&&c&&c.isAI===false&&typeof slog==='function'){L=slog(c);n=L.battlesLost||0;}}catch(e){L=null;}
+  var out=_fb.apply(this,arguments);try{if(L&&L.battlesLost>n)L.battlesLost=n;}catch(e){}return out;};
+  try{window.finalizeBattle=finalizeBattle;}catch(e){}}
+
+/* ---------- F2: the land went to a stranger ---------- */
+if(typeof p205After==='function'){var _pa=p205After;p205After=function(){var out=_pa.apply(this,arguments);
+  try{var me=ME();(G.battles||[]).slice(0,12).forEach(function(b){if(!b||!b._p205||!b.youAtk||!b.youHelp||b._v0s!=null||b.tick!==G.tick||!me)return;b._v0s=0;
+    var o=b.atkId!=null?G.countries[b.atkId]:null;if(!o||o.id===me.id||(me.clan!=null&&o.clan===me.clan))return;
+    b._v0s=1;b._v0won=b.outcome==='captured';b.outcome='repelled';
+    b.why=b._v0won?o.name+' attacked the same land with the larger army and took it. You are not allies, so the land is theirs.':o.name+' attacked the same land at the same time. The defence held against both armies.';
+    b.narr='Your force and the army of '+o.name+' both attacked '+b.region+'. You are not in the same alliance.';});}catch(e){W('p205',e);}return out;};
+  try{window.p205After=p205After;}catch(e){}}
+if(typeof p13Hero==='function'){var _he=p13Hero;p13Hero=function(b){var s=_he.apply(this,arguments);try{if(b&&b._v0s&&b._v0won&&typeof s==='string')
+   s=s.replace(/(font-size:clamp\(24px,6vw,34px\);[^"]*?color:)[^";]*(;?">)[^<]*</,'$1var(--text)$2TAKEN BY ANOTHER NATION<');}catch(e){W('hero',e);}return s;};
+  try{window.p13Hero=p13Hero;}catch(e){}}
+function strangerText(){document.querySelectorAll('.p13m .p314rs').forEach(function(rs){if(rs.dataset.v0)return;var bx=rs.closest('.p13m'),m=/(\d+:\d+:\d+)\s*[·.]\s*turn #(\d+)/.exec(bx.textContent||'');if(!m)return;
+  var b=(G.battles||[]).find(function(x){return x&&x._v0s&&x.coord===m[1]&&(String(x.tick)===m[2]||String(x.tick-(((G.season||{}).startTick)||0))===m[2]);});if(!b)return;rs.dataset.v0=1;
+  rs.textContent=b.why+(b.yourLost>0?' You lost '+F(b.yourLost)+' '+TW+'.':'');});}
+
+/* ---------- F5: home sector ---------- */
+function ownSector(c,r){try{return !!(c&&r&&r.owner!==c.id&&typeof sameTheaterAlly==='function'&&sameTheaterAlly(c,r));}catch(e){return false;}}
+var NO='In your home sector: nations cannot attack each other here.';
+function sectorRows(v,c){v.querySelectorAll('button[data-p250="take"],button[data-p192atk],button[data-p84]').forEach(function(b){var id=b.dataset.p192atk!=null?b.dataset.p192atk:b.dataset.p84!=null?b.dataset.p84.split('|')[0]:b.dataset.id;
+  var r=id!=null&&id!==''?_rgId(+id):null;if(!r||r.owner==null||!ownSector(c,r))return;var s=document.createElement('span');s.className='v0no';s.textContent=NO;var row=b.closest('.p250row,.p278wr,.p312row,.p312card');
+  if(row){row.querySelectorAll('.amt,button[data-p278acs]').forEach(function(x){x.remove();});if(row.querySelector('.v0no')){b.remove();return;}}b.replaceWith(s);});}
+if(typeof VIEWS!=='undefined'&&VIEWS.calc){var _ca=VIEWS.calc;VIEWS.calc=function(v){var out=_ca.apply(this,arguments);try{var S=window.__p214||{},c=ME(),r=S.mode==='attack'&&S.rid!=null?_rgId(S.rid):null;
+  if(r&&r.owner!=null&&(S.atkCid==null||S.atkCid===G.you)&&ownSector(c,r)){var h=(v&&v.querySelector)?v:document.getElementById('view');if(h&&!h.querySelector('.v0calc')){var d=document.createElement('div');d.className='card mb v0calc';d.textContent=r.name+' lies in your home sector: nations cannot attack each other here. The result below is only arithmetic, the game does not send this attack.';h.insertBefore(d,h.firstChild);}}}catch(e){W('calc',e);}return out;};}
+
+/* ---------- JA: joint attacks ---------- */
+var ST=(function(){try{return JSON.parse(localStorage.getItem('rrV0sec')||'{}')||{};}catch(e){return {};}})(),OPEN={},ALL={};
+function keep(){try{localStorage.setItem('rrV0sec',JSON.stringify(ST));}catch(e){}}
+/* the figures the fight itself counts; Ironfront stops counting the ratio at 9, so the defence is never worked back from a capped ratio */
+function defOf(A,B){var R=B&&B.R,d=R&&R.defP>0?R.defP:0;return d&&A/d>=B.ratio*0.98?d:A/B.ratio;}
+function ratOf(A,B){return R2(B.ratio)+(A/defOf(A,B)>B.ratio*1.02?' or more':'');}
+/* attack after morale, supply and coordination, also when nobody scouted the land: counted against one soldier on unclaimed land, so it tells nothing about the defence */
+function atkOf(t){if(t.B)return t.A*(t.sc||1);try{var one={};one[Object.keys(t.U)[0]]=1;var x=battleCalc(t.lead,t.U,t.r,null,one,{tick0:G.tick+Math.max(0,t.eta),coord:t.co});if(x&&x.R&&x.R.atkP>0)return x.R.atkP;}catch(e){W('atk',e);}return t.A;}
+function verdictOf(B){return !B?'':B.wouldTake?(B.blocked?'wins, but the land is protected':'land taken'):B.success?'wins the fight, land not taken':'fails';}
+function lineOf(c,t){var o=t.r.owner!=null?G.countries[t.r.owner]:null,mine=t.rows.filter(function(x){return x.o.id===c.id;}).reduce(function(s,x){return s+SZ(x.u);},0),B=t.B&&t.B.ratio>0?t.B:null,A=atkOf(t);
+  return '<b>'+E(t.r.name)+'</b> <span class="muted">'+E(t.r.coord||'')+' · '+E(o?(o.tag||o.name):'unclaimed')+'</span> · lands in '+T(t.eta)+' · '+t.n+(t.n===1?' army':' armies')+' · attack '+F(A)+
+   (B?' against defence '+F(defOf(A,B))+' · <b class="'+(B.wouldTake&&!B.blocked?'good':'bad')+'">ratio '+ratOf(A,B)+'</b> ('+verdictOf(B)+')':t.K?' · defence '+F(t.K.d)+' at the last scout':' · <b class="bad">defence unknown</b>, not scouted')+(mine>0?' · yours: '+F(mine)+' '+TW:'');}
+function foldSheets(v,c){var host=v.querySelector('.av11sheets');if(!host||host.dataset.v0)return;var S=window.__av11sh&&window.__av11sh.sheets(c)||[];if(!S.length)return;host.dataset.v0=1;
+  var by={you:[],open:[],ally:[]};S.forEach(function(t){var me=t.rows.some(function(x){return x.o.id===c.id;});by[me?'you':t.ops.length?'open':'ally'].push(t);});
+  [['you','You take part',true],['open','Open to join',true],['ally','Attacks by your allies',false]].forEach(function(d){var L=by[d[0]];if(!L.length)return;
+    var sec=document.createElement('details');sec.className='v0sec';sec.dataset.v0s=d[0];sec.open=ST[d[0]]!=null?!!ST[d[0]]:d[2];sec.innerHTML='<summary>'+d[1]+' <span class="v0cnt">'+L.length+'</span></summary>';
+    L.forEach(function(t,i){var sh=host.querySelector(':scope>.av11sh[data-rid="'+t.r.id+'"]');if(!sh)return;var b=document.createElement('details');b.className='v0b';b.dataset.v0r=t.r.id;b.open=!!OPEN[t.r.id];if(i>=10&&!ALL[d[0]])b.style.display='none';
+      b.innerHTML='<summary>'+lineOf(c,t)+'</summary>';b.appendChild(sh);sec.appendChild(b);});
+    if(L.length>10){var m=document.createElement('button');m.type='button';m.className='btn sm ghost';m.dataset.v0all=d[0];m.textContent=ALL[d[0]]?'Show the first 10':'Show all '+L.length;sec.appendChild(m);}
+    host.appendChild(sec);});}
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||!d.matches)return;if(d.matches('details.v0sec')){ST[d.dataset.v0s]=d.open;keep();}else if(d.matches('details.v0b'))OPEN[d.dataset.v0r]=d.open;},true);
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-v0all]');if(!b)return;var k=b.dataset.v0all,s=b.closest('.v0sec');ALL[k]=!ALL[k];
+  s.querySelectorAll(':scope>.v0b').forEach(function(x,i){x.style.display=ALL[k]||i<10?'':'none';});b.textContent=ALL[k]?'Show the first 10':'Show all '+s.querySelectorAll(':scope>.v0b').length;});
+if(typeof VIEWS!=='undefined'&&VIEWS.p250al){var _al=VIEWS.p250al;VIEWS.p250al=function(v){var out=_al.apply(this,arguments);try{var c=ME();if(c&&c.clan!=null)foldSheets((v&&v.querySelector)?v:document.getElementById('view'),c);}catch(e){W('fold',e);}return out;};}
+
+/* the joint attack as it is now, and with the amount chosen in the send box: the same calculation as the sheet */
+function sheetOf(c,op){try{_r4Memo={t:-1,m:{}};}catch(e){}var L=window.__av11sh.sheets(c);return L.find(function(x){return x.r.id===op.target;})||null;}
+var OC={};
+function joinOdds(c,op,n){var it=(c._regionIntel||{})[op.target]||{},key=[op.id,n,G.tick,it.tick,(op.fleets||[]).length,SZ(c.units)].join('|');if(OC.k===key)return OC.v;
+  var t0=sheetOf(c,op),h=null;if(!t0)return null;var a={A:atkOf(t0),B:t0.B},b=null;if(n>0){try{h=homeFor(c,_rgId(op.target));}catch(e){}
+    var fk={owner:c.id,home:h?h.id:(regionsOf(c)[0]||{}).id,travel:1,units:window.__amt.dist(c,n)};op.fleets.push(fk);try{var t1=sheetOf(c,op);if(t1)b={A:atkOf(t1),B:t1.B};}finally{var i=op.fleets.indexOf(fk);if(i>=0)op.fleets.splice(i,1);try{_r4Memo={t:-1,m:{}};}catch(e){}}}
+  OC={k:key,v:{a:a,b:b}};return OC.v;}
+V.joinOdds=joinOdds;
+function opOf(b){var d=b.dataset,id=null;try{if(d.p250==='join')id=d.id;else if(d.p305j!=null)id=d.p305j;else if(d.p309&&/^acs\|/.test(d.p309))id=d.p309.split('|')[1];else if(d.pbt9==='join')id=JSON.parse(d.d||'{}').op;}catch(e){}
+  return id==null?null:(G.acs||[]).find(function(o){return String(o.id)===String(id);})||null;}
+function oddsLines(v,c){if(!window.__amt||!window.__av11sh)return;v.querySelectorAll('button[data-p250="join"],[data-p305j],[data-p309^="acs|"],[data-pbt9="join"]').forEach(function(b){if(b.closest('.p309t'))return;/* the member list repeats the same attack per member */var op=opOf(b);if(!op||op.clan!==c.clan||(op.fleets||[]).some(function(f){return f.owner===c.id;}))return;
+  var e=window.__amt.eff(b);if(!e)return;var host=b.closest('.v0b,.p250row,.pbt9c,.p312row,.p278wr')||b.parentElement,el=host.querySelector('.v0jo[data-op="'+op.id+'"]');
+  var o=joinOdds(c,op,e.n);if(!o)return;var P=function(x){return x&&x.B&&x.B.ratio>0?'attack '+F(x.A)+' against defence '+F(defOf(x.A,x.B))+', ratio <b>'+ratOf(x.A,x.B)+'</b> ('+verdictOf(x.B)+')':null;};
+  var h=P(o.a)?'Now: '+P(o.a)+'.'+(o.b&&P(o.b)?'<br>With '+F(e.n)+' of your '+TW+': '+P(o.b)+'.':'')+' 1.25 takes the land.':'Ratio unknown: nobody in your alliance has scouted this land. The joint attack is about '+F(o.a.A)+' now'+(o.b?' and about '+F(o.b.A)+' when you add '+F(e.n)+' '+TW:'')+'.';
+  if(!el){el=document.createElement('div');el.className='v0jo';el.dataset.op=op.id;(b.closest('.av11b,.p250b')||b).insertAdjacentElement('beforebegin',el);}if(el.__h!==h){el.__h=h;el.innerHTML=h;}});}
+
+/* ---------- after every redraw ---------- */
+var q=0,mo=null;
+function pass(){q=0;try{var c=ME(),v=document.getElementById('view');if(!c||!v)return;var pg=typeof view!=='undefined'?view:'';
+  if(pg==='p250a'||pg==='p250o')sectorRows(v,c);if(c.clan!=null&&(pg==='p250al'||pg==='p250o'))oddsLines(v,c);strangerText();}catch(e){W('pass',e);}finally{try{if(mo)mo.takeRecords();}catch(e){}}}
+V.pass=pass;
+function hook(){mo=new MutationObserver(function(){if(!q)q=setTimeout(pass,60);});mo.observe(document.body,{childList:true,subtree:true});}
+if(document.body)hook();else document.addEventListener('DOMContentLoaded',hook);
+
+/* ---------- F3: draw the open screen once more when everything is loaded ---------- */
+window.addEventListener('load',function(){setTimeout(function(){try{var a=document.getElementById('app');if(!a||!a.classList.contains('on')||typeof G==='undefined'||!G||!G.countries||!G.countries.length||typeof go!=='function'||typeof view!=='string')return;
+  var f=document.activeElement;if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;var y=window.scrollY;go(view);window.scrollTo(0,y);V.redrawn=G.tick;}catch(e){W('redraw',e);}},0);});
 })();
 </script>
 </body>
