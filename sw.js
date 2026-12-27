@@ -1,6 +1,6 @@
 // Terrastate / Romaterra / Ironfront service worker: makes the site installable and playable offline.
 // Bump VERSION whenever a page changes, so players get the new build.
-const VERSION='terrastate-v26.3.31';
+const VERSION='terrastate-v26.3.33';
 const FILES=['./','index.html','updates.html','site.css?v=115','play.html','romaterra.html','ironfront.html','ww2-strategy-game.html','privacy.html','presskit.html','terrastate.webmanifest','romaterra.webmanifest','ironfront.webmanifest',
   'icons/terrastate-64.png','icons/terrastate-180.png','icons/terrastate-192.png','icons/terrastate-512.png',
   'icons/romaterra-64.png','icons/romaterra-180.png','icons/romaterra-192.png','icons/romaterra-512.png',
@@ -14,7 +14,7 @@ const FILES=['./','index.html','updates.html','site.css?v=115','play.html','roma
 // 18.7: one missing file no longer blocks the whole update (before, the old version stayed in charge),
 // and the precache always fetches fresh copies instead of what the browser cache still holds.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.allSettled(FILES.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('terrastate-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const KEEP=new Set(FILES.map(u=>new URL(u,self.registration.scope).href));
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const url=new URL(req.url);if(url.origin!==location.origin)return;
   // network first (a new upload always shows). Pages and scripts ask the server whether they changed (no stale copy
