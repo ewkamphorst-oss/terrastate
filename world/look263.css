@@ -1,0 +1,22 @@
+/* 26.3 look for all /world/ pages: colours of the games, straight buttons, small corners. Load after world.css. */
+:root{--bg:#070c17;--panel:#0f192c;--panel2:#14223a;--border:#1f3354;--border2:#2c4672;--text:#e6f0fb;--muted:#8fa6c6}
+body.w-ts{--acc:#2bb6e6;--acc2:#27c98f}body.w-ro{--acc:#d4a73a}body.w-if{--acc:#9fb057}
+body{background:radial-gradient(1400px 700px at 70% -160px,#0f2142,rgba(7,12,23,0) 70%) no-repeat,var(--bg)}
+.tb{background:rgba(7,12,23,.95)}
+.btn,.chip,.toc a,.tbl a,.tag{border-radius:0}
+.panel,.tile,.feat,.ws a,.facts div,.ent,.md,.tlc{border-radius:4px}
+.btn{letter-spacing:.03em}
+@media(max-width:760px){.tb .wrap{min-height:52px;justify-content:space-between;row-gap:0}.tbl{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.tbl a{flex:none}}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* cards that grow, and commanders you have */
+.mkl{position:absolute;left:0;bottom:0;background:rgba(4,7,14,.86);color:#dfe7f2;font:800 10px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;padding:5px 8px}
+.card .art{position:relative}
+.card.mk2{box-shadow:0 0 0 2px #dfe7f2,0 6px 22px rgba(223,231,242,.28)}
+.card.mk3{box-shadow:0 0 0 2px #fbbf24,0 6px 26px rgba(251,191,36,.42)}.card.mk3 .mkl{color:#fbbf24}
+.sf.on{border-color:rgba(251,191,36,.55)}
+.tlc.own{grid-template-columns:1fr;border-color:var(--acc)}
+@media print{.mkl{display:none}.card.mk2,.card.mk3{box-shadow:none}}
+.tlt h2{margin:0 0 6px;font-size:21px}
+/* a card that is taller than the screen can be scrolled from the top */
+.mb{align-items:flex-start;justify-content:flex-start}.mb .md{margin:auto}.md .x{z-index:2;background:var(--panel)}
+@media(max-width:700px){.card.big{width:min(270px,70vw)}.md{padding:50px 16px 18px}}

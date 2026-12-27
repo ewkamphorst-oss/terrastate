@@ -14,7 +14,9 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../icons/terrastate-64.png">
 <link rel="stylesheet" href="world.css?v=3">
+<link rel="stylesheet" href="look263.css?v=5">
 <script data-goatcounter="https://playterrastatenl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>.xhero{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:26px 24px;min-height:190px;text-decoration:none;color:var(--text);border:1px solid var(--acc);background:linear-gradient(90deg,rgba(7,12,23,.94) 25%,rgba(7,12,23,.35)),url(img/p/ts-p1.jpg) center 38%/cover}.xhero>span:first-child{max-width:34em;display:grid;gap:6px}.xhero b{font-size:clamp(22px,3vw,30px);line-height:1.2}.xhero .muted{color:#c3d1e6}</style>
 </head>
 <body>
 <div id="top"></div>
@@ -22,29 +24,35 @@
 <h1>Three worlds. One story that keeps going.</h1>
 <p class="lead">The games are where the wars are fought. This is where the worlds live: the units you command, the people who lead them, and the history your seasons write.</p></div></header>
 <main>
+<section style="padding-bottom:0"><div class="wrap"><a class="xhero" id="xhero" href="explore.html"><span><span class="kick">New in the worlds</span><b>Three worlds, three mysteries, one key</b><span class="muted">22 places to search, 66 hidden finds and three stories that turn out to be one. The first place of every world is open to everyone. Play to reach the rest.</span></span><span class="btn">Start exploring ▶</span></a></div></section>
 <section><div class="wrap"><h2>Choose a world</h2><div class="grid g3" id="worlds"></div></div></section>
 <section style="padding-top:0"><div class="wrap"><h2>What you will find here</h2><div class="grid g2" id="feats"></div></div></section>
 </main>
 <div id="foot"></div>
-<script src="data.js?v=3"></script>
-<script src="lore.js?v=3"></script>
+<script src="data.js?v=5"></script>
+<script src="lore.js?v=5"></script>
 <script src="lz.js?v=3"></script>
-<script src="world.js?v=3"></script>
+<script src="collect.js?v=5"></script>
+<script src="world.js?v=5"></script>
 <script>
-
-var P=PT;document.getElementById('top').innerHTML=P.topbar('index.html');document.getElementById('foot').innerHTML=P.footer();
+PT_COLLECT.load().then(function(){
+var P=PT;document.getElementById('xhero').href=P.link('explore.html');document.getElementById('top').innerHTML=P.topbar('index.html');document.getElementById('foot').innerHTML=P.footer();
 document.getElementById('hero').style.backgroundImage='url(img/'+P.w+'-hero.jpg)';
-var h='';P.WORLDS.forEach(function(w){var l=P.L[w],have=Object.keys(P.collected(w)).length,tot=P.D[w].units.length+P.D[w].cmd.length;
- h+='<div class="tile"><a href="cards.html?w='+w+'" style="text-decoration:none;color:inherit"><div class="im" style="background-image:url(img/'+w+'-hero.jpg)"></div></a><div class="bd" style="position:relative"><img src="img/'+l.back+'" alt="" width="54" style="position:absolute;right:14px;top:-40px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.6)"><div class="kick">'+P.esc(l.era)+'</div><h3>'+P.esc(l.name)+'</h3><p class="muted small" style="margin:0 0 10px">'+P.esc(l.tagline)+'</p>'+
- '<div class="toc"><a href="cards.html?w='+w+'">Cards '+have+'/'+tot+'</a><a href="codex.html?w='+w+'">Codex</a><a href="chronicle.html?w='+w+'">Chronicle</a><a href="heroes.html?w='+w+'">Heroes</a><a href="history.html?w='+w+'">History</a></div></div></div>';});
+var h='';P.WORLDS.forEach(function(w){var l=P.L[w],have=Object.keys(P.collected(w)).length,tot=P.deck(w).length;
+ h+='<div class="tile"><a href="explore.html?w='+w+'" aria-label="Explore '+P.esc(l.name)+'" style="text-decoration:none;color:inherit"><div class="im" style="background-image:url(img/'+w+'-hero.jpg)"></div></a><div class="bd" style="position:relative"><img src="img/'+l.back+'" alt="" width="54" style="position:absolute;right:14px;top:-40px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.6)"><div class="kick">'+P.esc(l.era)+'</div><h3>'+P.esc(l.name)+'</h3><p class="muted small" style="margin:0 0 10px">'+P.esc(l.tagline)+'</p>'+
+ '<div class="toc"><a href="explore.html?w='+w+'">Explore</a><a href="museum.html?w='+w+'">Museum</a><a href="cards.html?w='+w+'">Cards '+have+'/'+tot+'</a><a href="codex.html?w='+w+'">Codex</a><a href="chronicle.html?w='+w+'">Chronicle</a><a href="heroes.html?w='+w+'">Heroes</a><a href="history.html?w='+w+'">History</a></div></div></div>';});
 document.getElementById('worlds').innerHTML=h;
-var F=[['🃏','Collect the cards','Every unit and each of the six first commanders has a card: 27 per world, from Common to Legendary. Play on this device and every unit you train unlocks its card here. Print them at real card size.','cards.html'],
+var F=[['🧭','Explore the worlds','A map in the mist for every world. Search each place for hidden finds, see which units and commanders belong there, and take the small trail of the week.','explore.html'],['🏛','Your own museum','Everything you found, trained and earned: finds, stories, cards, medals and titles. It stays in your browser.','museum.html'],
+['🃏','Collect the cards','All units and all 50 commanders have a card: 71 per world, from Common to Supreme. Play on this device and they light up here, and grow to silver and gold. Print them at real card size.','cards.html'],
 ['📖','Read the Codex','The encyclopedia of each world: what the world is, how its governments and doctrines work, the whole staff of commanders, the research tree and every unit with its numbers from the game.','codex.html'],
 ['📰','Your own newspaper','After every season the Chronicle prints a front page about what happened in your world: who won, the biggest battle and how you did.','chronicle.html'],
 ['📜','The history','How each world came to this: the fall of the old order, the rise of the rivals and the road to Season 1.','history.html'],
 ['🎖','Meet the commanders','Fifty commanders per world: six with a short story, all with a face and a line. They sit in your staff in the game. Here you learn who they are.','heroes.html']];
 document.getElementById('feats').innerHTML=F.map(function(f){return '<a class="feat" href="'+P.link(f[3])+'"><i aria-hidden="true">'+f[0]+'</i><div><h3 style="margin:0 0 4px">'+f[1]+'</h3><div class="muted small">'+f[2]+'</div></div></a>';}).join('');
 
+
+if(location.hash){var hn=document.getElementById(location.hash.slice(1));if(hn)hn.scrollIntoView();}
+});
 </script>
 </body>
 </html>

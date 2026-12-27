@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../icons/terrastate-64.png">
 <link rel="stylesheet" href="world.css?v=3">
+<link rel="stylesheet" href="look263.css?v=5">
 <script data-goatcounter="https://playterrastatenl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -27,12 +28,13 @@
 <p class="muted small noprint" style="text-align:center;margin-top:16px"><button class="btn ghost sm" onclick="window.print()">🖨 Print this front page</button> <button class="btn ghost sm" id="shr">📤 Save front page as image</button></p>
 </div></section></main>
 <div id="foot"></div>
-<script src="data.js?v=3"></script>
-<script src="lore.js?v=3"></script>
+<script src="data.js?v=5"></script>
+<script src="lore.js?v=5"></script>
 <script src="lz.js?v=3"></script>
-<script src="world.js?v=3"></script>
+<script src="collect.js?v=5"></script>
+<script src="world.js?v=5"></script>
 <script>
-
+PT_COLLECT.load().then(function(){
 var P=PT,w=P.w,l=P.L[w],e=P.esc,np=l.paper;document.getElementById('top').innerHTML=P.topbar('chronicle.html');document.getElementById('foot').innerHTML=P.footer();
 document.getElementById('sw').innerHTML=P.switcher('chronicle.html');
 document.getElementById('kick').textContent=l.era;document.getElementById('h1').textContent=np.name;
@@ -63,6 +65,9 @@ draw();
 document.getElementById('shr').onclick=function(){var b=this;b.disabled=true;P.shareFront(document.querySelector('.paper')).then(function(){b.disabled=false;});};
 var A=l.archive||[];if(A.length)document.getElementById('arch').innerHTML='<h2 style="margin-top:34px">From the archive</h2><p class="muted">Old front pages from the presses of '+e(l.name)+'.</p><div class="grid g3">'+A.map(function(a){return '<a class="tile" href="img/'+a.img+'" target="_blank" rel="noopener"><div class="im" style="background-image:url(img/'+a.img+')"></div><div class="bd small">'+e(a.t)+'</div></a>';}).join('')+'</div>';
 
+
+if(location.hash){var hn=document.getElementById(location.hash.slice(1));if(hn)hn.scrollIntoView();}
+});
 </script>
 </body>
 </html>

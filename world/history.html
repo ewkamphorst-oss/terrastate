@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../icons/terrastate-64.png">
 <link rel="stylesheet" href="world.css?v=3">
+<link rel="stylesheet" href="look263.css?v=5">
 <script data-goatcounter="https://playterrastatenl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -22,19 +23,27 @@
 <main><section><div class="wrap"><div id="sw"></div><ol class="tl" id="tl"></ol>
 <p style="text-align:center;margin-top:26px"><a class="btn" id="play" href="#">Write the next chapter ▶</a></p></div></section></main>
 <div id="foot"></div>
-<script src="data.js?v=3"></script>
-<script src="lore.js?v=3"></script>
+<script src="data.js?v=5"></script>
+<script src="lore.js?v=5"></script>
 <script src="lz.js?v=3"></script>
-<script src="world.js?v=3"></script>
+<script src="collect.js?v=5"></script>
+<script src="world.js?v=5"></script>
 <script>
-
+PT_COLLECT.load().then(function(){
 var P=PT,w=P.w,l=P.L[w],e=P.esc;document.getElementById('top').innerHTML=P.topbar('history.html');document.getElementById('foot').innerHTML=P.footer();
 document.getElementById('sw').innerHTML=P.switcher('history.html');
 document.getElementById('hero').style.backgroundImage='url(img/'+w+'-hero.jpg)';
 document.getElementById('kick').textContent=l.era;document.getElementById('h1').textContent='The history of '+l.name;
 document.getElementById('play').href='../'+l.game;
-document.getElementById('tl').innerHTML=(l.timeline||[]).map(function(x,i){return '<li class="tle"><div class="tld"><span>'+e(x.y)+'</span></div><div class="tlc"><div class="tlp" style="background-image:url(img/'+x.img+')"></div><div class="tlt"><h3>'+e(x.t)+'</h3><p>'+e(x.p)+'</p></div></div></li>';}).join('');
+document.getElementById('tl').innerHTML=(l.timeline||[]).map(function(x,i){return '<li class="tle"><div class="tld"><span>'+e(x.y)+'</span></div><div class="tlc"><div class="tlp" style="background-image:url(img/'+x.img+')"></div><div class="tlt"><h2>'+e(x.t)+'</h2><p>'+e(x.p)+'</p></div></div></li>';}).join('')+(function(){var H=P.hall(),LG=P.legacy(),o=[];H.forEach(function(r){if(r&&r.season!=null){o.push({s:r.season,d:r.date,y:r.you||{},r:r});}});LG.forEach(function(g){if(g&&!H.some(function(r){return r&&r.season===g.season;}))o.push({s:g.season,d:g.date,y:g,r:{}});else if(g)o.forEach(function(q){if(q.s===g.season&&!q.g)q.g=g;});});
+ o.sort(function(a,b){return (+a.s||0)-(+b.s||0);});if(!o.length)return '<li class="tle"><div class="tld"><span>Next</span></div><div class="tlc own"><div class="tlt"><h2>Your first season</h2><p>Finish a season on this device and it is written down here, after everything that came before.</p></div></div></li>';
+ function nm(x){return x&&x.name?e(x.name):'an unknown nation';}
+ return o.map(function(q){var y=q.y,b=q.r.biggestAttack,g=q.g||(q.r.you?{}:y),ch=q.r.champion,p=[];p.push(y.won?(y.name?e(y.name):'Your nation')+' won the season.':(y.name?e(y.name):'Your nation')+' finished at rank '+e(y.rank)+' of '+e(y.total)+(ch&&ch.name!==y.name?', behind '+nm(ch):'')+'.');if(g.captures)p.push('It took '+e(g.captures)+(g.captures==1?' region':' regions')+' along the way.');if(b)p.push('The biggest battle was fought at '+e(b.region)+', where '+nm({name:b.atk})+' attacked '+nm({name:b.def})+'. '+(b.captured?'The region fell.':'The line held.'));if(g.nemesis)p.push('The nation it could not forget: '+e(g.nemesis.name||g.nemesis)+'.');
+  return '<li class="tle"><div class="tld"><span>Season '+e(q.s)+'</span></div><div class="tlc own"><div class="tlt"><div class="kick">Written by you</div><h2>'+e(y.title||'A season to remember')+'</h2><p>'+p.join(' ')+'</p>'+(q.r.season!=null?'<p class="small"><a href="chronicle.html?w='+w+'">Read the front page</a></p>':'')+'</div></div></li>';}).join('');})();
 
+
+if(location.hash){var hn=document.getElementById(location.hash.slice(1));if(hn)hn.scrollIntoView();}
+});
 </script>
 </body>
 </html>

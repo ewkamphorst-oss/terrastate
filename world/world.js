@@ -3,7 +3,7 @@
 var D=window.PT_DATA,L=window.PT_LORE;
 var WORLDS=['ts','ro','if'];
 function qs(k){var m=new RegExp('[?&]'+k+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+var ls=window.PT_COLLECT.ls;
 var w=qs('w');if(WORLDS.indexOf(w)<0)w=ls('pt_world');if(WORLDS.indexOf(w)<0)w='ts';ls('pt_world',w);
 document.body.classList.add('w-'+w);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -14,14 +14,43 @@ var CLS={
  if:{inf:'Infantry',recon:'Recon',armor:'Armour',arty:'Artillery',cyber:'Covert',support:'Support',airdef:'Air defence',air:'Air',sam:'Flak'}};
 var SAVE={ts:'earth2026',ro:'romaterra',if:'ironfront'};
 var PRIZE={ts:'the Nexus',ro:'Roma',if:'the Capital Sectors'};
-var PAGES=[['index.html','Worlds'],['cards.html','Cards'],['codex.html','Codex'],['chronicle.html','Chronicle'],['heroes.html','Heroes'],['history.html','History']];
+var PAGES=[['index.html','Worlds'],['explore.html','Explore'],['museum.html','Museum'],['cards.html','Cards'],['codex.html','Codex'],['chronicle.html','Chronicle'],['heroes.html','Heroes'],['history.html','History']];
 function link(p,ww){return p+'?w='+(ww||w);}
 
-/* every collectible of a world, in card order: the units, then the six first commanders */
-function deck(ww){ww=ww||w;var d=D[ww],l=L[ww],out=[];
- d.units.forEach(function(u){out.push({id:'u:'+u.k,k:u.k,kind:'unit',n:u.n,tier:u.tier,cls:u.cls,phase:u.phase,atk:u.atk,def:u.def,bt:u.bt,fast:u.fast,req:u.req,art:u.art?'img/'+u.art:null,photo:u.art&&/\.jpg$|^v3\/eenheden\//.test(u.art),lore:l.units[u.k]||''});});
- d.cmd.forEach(function(c){var lc=l.cmd[c.k]||{};out.push({id:'c:'+c.k,k:c.k,kind:'cmd',n:c.n,role:c.role,d:c.d,alt:c.alt,art:'img/'+c.art,photo:/\.jpg$|^v3\/portretten\//.test(c.art),lore:lc.bio||''});});
+/* Cards of all units and all 50 commanders, how they grow, and where they live on the map. Part of world.js (see bouw/maak_site.py). */
+/* every collectible of a world, in card order: 21 units, the six first commanders, then the rest of the staff */
+var CR={c:['Common',0],r:['Rare',2],e:['Epic',3],l:['Legendary',4],g:['Supreme',4]},ORD=['army','defense','economy','science','diplomacy','intel','grand'];
+function deck(ww){ww=ww||w;var d=D[ww],l=L[ww],out=[],S={};(d.staff||[]).forEach(function(s){S[s.k]=s;});
+ d.units.forEach(function(u){out.push({id:'u:'+u.k,k:u.k,kind:'unit',n:u.n,tier:u.tier,rk:u.tier,rn:RAR[u.tier],cls:u.cls,phase:u.phase,atk:u.atk,def:u.def,bt:u.bt,fast:u.fast,req:u.req,art:u.art?'img/'+u.art:null,photo:u.art&&/\.jpg$|^v3\/eenheden\//.test(u.art),lore:l.units[u.k]||''});});
+ d.cmd.forEach(function(c){var lc=l.cmd[c.k]||{},s=S[c.k]||{};out.push({id:'c:'+c.k,k:c.k,kind:'cmd',start:true,n:c.n,role:c.role,rl:s.role,rk:0,rn:'Common',d:c.d,ord:c.ord,alt:c.alt,art:'img/'+c.art,photo:/\.jpg$|^v3\/portretten\//.test(c.art),lore:lc.bio||''});});
+ (d.staff||[]).filter(function(s){return !s.start;}).sort(function(a,b){return ORD.indexOf(a.role)-ORD.indexOf(b.role);}).forEach(function(s){var r=CR[s.rar]||CR.c;out.push({id:'c:'+s.k,k:s.k,kind:'cmd',n:s.n,role:(d.roles||{})[s.role]||s.role,rl:s.role,rk:r[1],rn:r[0],d:s.b,ord:{n:s.ord,d:s.od},deed:String(s.deed||'').replace(/\b1 (\w+)\(s\)/g,'1 $1').replace(/\(s\)/g,'s'),art:s.face?'img/'+s.face:null,photo:true,lore:s.bio});});
  out.forEach(function(x,i){x.no=i+1;x.of=out.length;});return out;}
+
+/* a card grows from bronze to silver and gold: units by the most you ever had at one time, commanders by rank. Only the look of the card changes. */
+var MARK=['','Bronze','Silver','Gold'],GROW=[[2500,25000],[1000,10000],[500,5000],[200,2000],[100,1000]],RANK=[10,50];
+function steps(x){return x.kind==='cmd'?RANK:GROW[x.tier]||GROW[0];}
+function mark(x,sc){if(!sc.cards[x.id])return 0;var n=(sc.max||{})[x.id]||0,s=steps(x);return n>=s[1]?3:n>=s[0]?2:1;}
+function growth(x,sc){var m=mark(x,sc),n=(sc.max||{})[x.id]||0,s=steps(x);if(!m)return '';var a=s[0].toLocaleString('en-GB'),b=s[1].toLocaleString('en-GB'),now=x.kind==='cmd'?'Highest rank so far: '+Math.max(1,n)+'. ':n?'Most at one time: '+n.toLocaleString('en-GB')+'. ':'';
+ return MARK[m]+' card. '+now+(m===3?'This card is as good as it gets.':(m===1?'Silver':'Gold')+(x.kind==='cmd'?' at rank ':' at ')+(m===1?a:b)+'.');}
+
+/* where a card lives: units are listed with their place, commanders are divided over the two places of their role. Needs finds.js. */
+var HOMES={};
+function homes(ww){ww=ww||w;var F=window.PT_FINDS&&window.PT_FINDS[ww];if(!F)return {};if(HOMES[ww])return HOMES[ww];var h={},n={};
+ F.places.forEach(function(p,i){p.u.split(',').forEach(function(k){h['u:'+k]=i;});});
+ deck(ww).forEach(function(x){if(x.kind!=='cmd')return;var r=F.roles[x.rl]||[0],c=n[x.rl]=(n[x.rl]||0)+1;h[x.id]=r[(c-1)%r.length];});return HOMES[ww]=h;}
+
+/* what opens when you press a card, the same on every page */
+function cardInfo(x,ww){ww=ww||w;var l=L[ww],cl=CLS[ww],sc=window.PT_COLLECT.scan(ww),got=!!sc.cards[x.id],hi=homes(ww)[x.id],F=window.PT_FINDS&&window.PT_FINDS[ww],pl=F&&hi!=null?F.places[hi]:null;
+ var rows=x.kind==='cmd'?[['Role',x.role],['Rarity',x.rn],['Bonus at rank 1',x.d],x.ord?['Order',x.ord.n+': '+x.ord.d]:null,['Unlocked by',x.start?'In your staff from the start':x.deed||'']]
+  :[['Rarity',x.rn+' (tier '+x.tier+')'],['Type',x.phase===(cl[x.cls]||x.cls)?x.phase:x.phase+' · '+(cl[x.cls]||x.cls)],['Attack',x.atk],['Defence',x.def],['Training',x.bt+' turn'+(x.bt>1?'s':'')],['Speed',x.fast?'Fast':'Normal'],['Unlocked by',x.req||'Available from the start']];
+ var kv=rows.filter(Boolean).map(function(r){return '<b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span>';}).join('');
+ if(pl)kv+='<b>Seen at</b><span><a data-place="'+pl.k+'" href="explore.html?w='+ww+'#'+pl.k+'">'+esc(l.places[pl.i].n)+'</a></span>';
+ var more=x.kind==='cmd'?(x.start?'<a class="btn ghost sm" href="heroes.html?w='+ww+'#'+x.k+'">Read the story</a>':'<a class="btn ghost sm" href="heroes.html?w='+ww+'#staff">The whole staff</a>'):'<a class="btn ghost sm" href="codex.html?w='+ww+'#'+x.k+'">Open in the Codex</a>';
+ return cardHTML(x,{big:true,world:ww,mark:mark(x,sc)})+'<div class="tx"><div class="kick">'+(got?'Collected':'Not yet collected')+'</div><h2>'+esc(x.n)+'</h2><p>'+esc(x.lore)+'</p><div class="kv">'+kv+'</div>'+
+  '<p class="muted small">'+(got?esc(growth(x,sc)):(x.kind==='cmd'?(x.start?'Start a season of ':'Unlock this commander in '):'Train this unit in ')+esc(l.name)+' on this device to collect the card. A card you have collected stays yours.')+'</p>'+
+  '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'+more+'<button class="btn ghost sm" data-share>📤 Save as image</button><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+'</a></div></div>';}
+function wireCard(el,x,ww){var sb=el.querySelector('[data-share]');if(sb)sb.onclick=function(){sb.disabled=true;shareCard(x,ww,mark(x,window.PT_COLLECT.scan(ww||w))).then(function(){sb.disabled=false;});};}
+function openCard(x,ww){var m=modal(cardInfo(x,ww));wireCard(m,x,ww);var b=m.querySelector('.x');if(b)b.focus();return m;}
 
 /* fallback for the few units without art: air units get a silhouette, the rest an empty frame */
 function svgArt(x){var col='#c9d1e3';
@@ -31,29 +60,20 @@ function svgArt(x){var col='#c9d1e3';
 
 function texture(ww){return 'img/'+(ww||w)+'-tex.jpg';}
 function cardHTML(x,o){o=o||{};var ww=o.world||w,cl=CLS[ww];
- var cls='card '+(x.kind==='cmd'?'cm':'t'+x.tier)+(o.lock?' lock':'')+(o.big?' big':'');
+ var cls='card '+(x.kind==='cmd'?'cm':'t'+x.tier)+(o.lock?' lock':'')+(o.big?' big':'')+(o.mark?' mk mk'+o.mark:'');
  var art=x.art?'<img src="'+esc(x.art)+'" alt="'+esc(x.n)+'" loading="lazy" onerror="this.style.display=\'none\'"'+(x.photo?' class="ph"':'')+'>':svgArt(x);
  var cn=cl[x.cls]||x.cls,ty=x.kind==='cmd'?'Commander · '+esc(x.role):(x.phase===cn?esc(cn):esc(x.phase)+' · '+esc(cn));
  var st=x.kind==='cmd'?'<span><b>'+esc(x.d.split(' ')[0])+'</b>'+esc(x.d.split(' ').slice(1).join(' '))+'</span>'
    :'<span><b>'+x.atk+'</b>attack</span><span><b>'+x.def+'</b>defence</span><span><b>'+x.bt+'</b>turns</span>';
- var rar=x.kind==='cmd'?'Commander':RAR[x.tier];
- return '<div class="'+cls+'" data-id="'+esc(x.id)+'" tabindex="0" role="button" aria-label="'+esc(x.n)+'"><div class="in" style="background-image:url('+texture(ww)+')">'+
+ var rar=esc(x.rn);
+ return '<div class="'+cls+'" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="in" style="background-image:url('+texture(ww)+')">'+
   '<div class="nm"><span>'+esc(x.n)+'</span><small>'+rar+'</small></div>'+
-  '<div class="art">'+art+'</div><div class="ty">'+ty+'</div><div class="st">'+st+'</div>'+
-  '<div class="fl">'+esc(x.lore)+'</div><div class="ft"><span>'+esc(L[ww].name)+'</span><span>'+x.no+' / '+(x.of||27)+'</span></div></div></div>';}
+  '<div class="art">'+art+(o.mark>1?'<span class="mkl">'+MARK[o.mark]+'</span>':'')+'</div><div class="ty">'+ty+'</div><div class="st">'+st+'</div>'+
+  '<div class="fl">'+esc(x.lore)+'</div><div class="ft"><span>'+esc(L[ww].name)+'</span><span>'+x.no+' / '+x.of+'</span></div></div></div>';}
 
 /* ---- reading your own game save (same website, so the browser shares it) ---- */
 function readSave(ww){try{var s=ls(SAVE[ww||w]);if(!s)return null;var j=s.slice(0,3)==='LZ1'?PT_LZ.d(s.slice(3)):s;return JSON.parse(j);}catch(e){return null;}}
-function collected(ww){ww=ww||w;var key='pt_cards_'+ww,have={};
- try{(JSON.parse(ls(key))||[]).forEach(function(id){have[id]=1;});}catch(e){}
- var G=readSave(ww);
- if(G&&G.countries&&G.you!=null){var me=G.countries[G.you];if(me){
-  var add=function(k){if(k)have['u:'+k]=1;};
-  for(var k in (me.units||{}))if(me.units[k]>0)add(k);
-  (me.fleets||[]).forEach(function(f){for(var k2 in (f.units||{}))if(f.units[k2]>0)add(k2);});
-  (me.queue||[]).forEach(function(q){if(q&&q.k&&D[ww].units.some(function(u){return u.k===q.k;}))add(q.k);});
-  (me.commanders||[]).forEach(function(c){var ck=typeof c==='string'?c:(c&&c.k);if(ck)have['c:'+ck]=1;});}}
- var arr=Object.keys(have);ls(key,JSON.stringify(arr));return have;}
+function collected(ww){return window.PT_COLLECT.scan(ww||w).cards;}
 function hall(ww){try{return JSON.parse(ls(SAVE[ww||w]+'_hall'))||[];}catch(e){return [];}}
 function legacy(ww){try{return JSON.parse(ls(SAVE[ww||w]+'_legacy'))||[];}catch(e){return [];}}
 
@@ -63,7 +83,7 @@ function topbar(active){var l=L[w];
  h+='</nav><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+' ▶</a></div></header>';return h;}
 function switcher(page){var h='<div class="ws" role="tablist" aria-label="Choose a world">';
  WORLDS.forEach(function(ww){h+='<a href="'+page+'?w='+ww+'"'+(ww===w?' class="on" aria-selected="true"':'')+' role="tab"><b>'+esc(L[ww].name)+'</b><span>'+esc(L[ww].era)+'</span></a>';});return h+'</div>';}
-function footer(){return '<footer><div class="wrap"><a href="../index.html">playterrastate.nl</a> · <a href="'+link('cards.html')+'">Cards</a> · <a href="'+link('codex.html')+'">Codex</a> · <a href="'+link('chronicle.html')+'">Chronicle</a> · <a href="'+link('heroes.html')+'">Heroes</a> · <a href="'+link('history.html')+'">History</a> · <a href="https://discord.gg/aYPtmqCHvU" target="_blank" rel="noopener">Discord</a><br>All nations, people and events in these worlds are fiction. Unit names and numbers come from the games. © 2026 Wim Kamphorst</div></footer>';}
+function footer(){return '<footer><div class="wrap"><a href="../index.html">playterrastate.nl</a> · <a href="'+link('cards.html')+'">Cards</a> · <a href="'+link('explore.html')+'">Explore</a> · <a href="'+link('museum.html')+'">Museum</a> · <a href="'+link('codex.html')+'">Codex</a> · <a href="'+link('chronicle.html')+'">Chronicle</a> · <a href="'+link('heroes.html')+'">Heroes</a> · <a href="'+link('history.html')+'">History</a> · <a href="https://discord.gg/aYPtmqCHvU" target="_blank" rel="noopener">Discord</a><br>All nations, people and events in these worlds are fiction. Unit names and numbers come from the games. © 2026 Wim Kamphorst</div></footer>';}
 
 function modal(inner){var bg=document.createElement('div');bg.className='mb';bg.innerHTML='<div class="md" role="dialog" aria-modal="true">'+inner+'<button class="btn ghost sm x" data-x aria-label="Close">✕</button></div>';
  document.body.appendChild(bg);var close=function(){bg.remove();document.removeEventListener('keydown',kd);};var kd=function(e){if(e.key==='Escape')close();};
@@ -79,22 +99,22 @@ function deliver(cv,name){cv.toBlob(function(b){if(!b)return;var f=null;try{f=ne
  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}
  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);},'image/png');}
 var RCOL=['#9aa5bd','#4ade80','#60a5fa','#c084fc','#fbbf24'];
-function shareCard(x,ww){ww=ww||w;var W=630,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),col=x.kind==='cmd'?'#f5d27a':RCOL[x.tier],F='system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+function shareCard(x,ww,mk){ww=ww||w;var W=630,H=880,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),col=x.kind==='cmd'?'#f5d27a':RCOL[x.tier],F='system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
  return Promise.all([loadImg(texture(ww)),x.art?loadImg(x.art):Promise.resolve(null)]).then(function(r){var tex=r[0],art=r[1];
   var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,col);g.addColorStop(.45,'#0b0f17');g.addColorStop(1,col);c.fillStyle=g;rr(c,0,0,W,H,36);c.fill();
   c.save();rr(c,18,18,W-36,H-36,24);c.clip();c.fillStyle='#0f1420';c.fillRect(0,0,W,H);
   if(tex){c.globalAlpha=.35;for(var tx=0;tx<W;tx+=180)for(var ty=0;ty<H;ty+=180)c.drawImage(tex,tx,ty,180,180);c.globalAlpha=1;}
   c.fillStyle='rgba(9,12,20,.62)';c.fillRect(0,0,W,H);
   c.fillStyle='#fff';c.font='800 34px '+F;c.textBaseline='top';wrapText(c,x.n,40,40,W-210,38,2);
-  c.fillStyle=col;c.font='700 18px '+F;c.textAlign='right';c.fillText((x.kind==='cmd'?'COMMANDER':RAR[x.tier].toUpperCase()),W-40,48);c.textAlign='left';
+  c.fillStyle=col;c.font='700 18px '+F;c.textAlign='right';c.fillText(x.rn.toUpperCase(),W-40,48);c.textAlign='left';
   var ax=40,ay=120,aw=W-80,ah=430;var rg=c.createRadialGradient(W/2,ay+ah*.45,20,W/2,ay+ah/2,ah*.7);rg.addColorStop(0,'#2a3248');rg.addColorStop(1,'#0c1019');c.fillStyle=rg;rr(c,ax,ay,aw,ah,16);c.fill();
   if(art){c.save();rr(c,ax,ay,aw,ah,16);c.clip();var s=Math.min(aw/art.width,ah/art.height);var dw=art.width*s,dh=art.height*s;c.drawImage(art,ax+(aw-dw)/2,ay+(ah-dh)*(x.photo?0.14:0.5),dw,dh);c.restore();}
-  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;rr(c,ax,ay,aw,ah,16);c.stroke();
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;rr(c,ax,ay,aw,ah,16);c.stroke();if(mk>1){c.fillStyle='rgba(4,7,14,.8)';c.fillRect(ax+14,ay+ah-52,130,38);c.fillStyle=mk===3?'#fbbf24':'#dfe7f2';c.font='800 20px '+F;c.textAlign='center';c.fillText(MARK[mk].toUpperCase(),ax+79,ay+ah-44);c.textAlign='left';}
   var cl=CLS[ww],cn=x.kind==='cmd'?'':(cl[x.cls]||x.cls);c.fillStyle='#c9d1e3';c.font='600 18px '+F;c.fillText((x.kind==='cmd'?'COMMANDER · '+x.role:(x.phase===cn?cn:x.phase+' · '+cn)).toUpperCase(),40,570);
   var stats=x.kind==='cmd'?[[x.d.split(' ')[0],x.d.split(' ').slice(1).join(' ')]]:[[x.atk,'attack'],[x.def,'defence'],[x.bt,'turns']];var bw=(W-80-(stats.length-1)*12)/stats.length;
   stats.forEach(function(st,i){var bx=40+i*(bw+12);c.fillStyle='rgba(0,0,0,.5)';rr(c,bx,604,bw,74,12);c.fill();c.strokeStyle='rgba(255,255,255,.14)';c.stroke();c.textAlign='center';c.fillStyle='#fff';c.font='800 32px '+F;c.fillText(String(st[0]),bx+bw/2,612);c.fillStyle='#b9c2d6';c.font='500 16px '+F;c.fillText(String(st[1]),bx+bw/2,650);c.textAlign='left';});
   c.fillStyle='#d6dceb';c.font='italic 20px Georgia,serif';wrapText(c,x.lore,40,700,W-80,27,3);
-  c.fillStyle='#8d97ad';c.font='700 16px '+F;c.fillText((L[ww].name+' · '+x.no+' / '+(x.of||27)).toUpperCase(),40,812);c.textAlign='right';c.fillText('PLAYTERRASTATE.NL/WORLD',W-40,812);c.textAlign='left';
+  c.fillStyle='#8d97ad';c.font='700 16px '+F;c.fillText((L[ww].name+' · '+x.no+' / '+x.of).toUpperCase(),40,812);c.textAlign='right';c.fillText('PLAYTERRASTATE.NL/WORLD',W-40,812);c.textAlign='left';
   c.restore();deliver(cv,(L[ww].name+'-'+x.n).replace(/[^A-Za-z0-9]+/g,'-')+'.png');});}
 function shareFront(el){var W=1200,H=1600,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),S='Georgia,"Times New Roman",serif';
  var q=function(s){var n=el.querySelector(s);return n?n.textContent.trim():'';};var mt=[].map.call(el.querySelectorAll('.mt span'),function(n){return n.textContent;});var ph=el.querySelector('.ph');var paras=[].map.call(el.querySelectorAll('.cols p'),function(n){return n.textContent;});
@@ -110,5 +130,5 @@ function shareFront(el){var W=1200,H=1600,cv=document.createElement('canvas');cv
   var cv2=document.createElement('canvas');cv2.width=W;cv2.height=Hn;cv2.getContext('2d').drawImage(cv,0,0);cv=cv2;
   deliver(cv,q('.mast h1').replace(/[^A-Za-z0-9]+/g,'-')+'.png');});}
 
-window.PT={shareCard:shareCard,shareFront:shareFront,w:w,D:D,L:L,WORLDS:WORLDS,RAR:RAR,CLS:CLS,PRIZE:PRIZE,esc:esc,deck:deck,cardHTML:cardHTML,collected:collected,hall:hall,legacy:legacy,readSave:readSave,topbar:topbar,switcher:switcher,footer:footer,modal:modal,link:link,fmt:fmt,ls:ls};
+window.PT={mark:mark,MARK:MARK,growth:growth,homes:homes,cardInfo:cardInfo,wireCard:wireCard,openCard:openCard,shareCard:shareCard,shareFront:shareFront,w:w,D:D,L:L,WORLDS:WORLDS,RAR:RAR,CLS:CLS,PRIZE:PRIZE,esc:esc,deck:deck,cardHTML:cardHTML,collected:collected,hall:hall,legacy:legacy,readSave:readSave,topbar:topbar,switcher:switcher,footer:footer,modal:modal,link:link,fmt:fmt,ls:ls};
 })();

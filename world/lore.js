@@ -238,7 +238,7 @@ L.ts.places.push(
  {n:'The Broken Capital',img:'p/ts-p8.jpg',p:'Once the seat of a great government, now a city of empty ministries and full black markets. Whoever holds it gains prestige, and a lot of problems.'});
 L.ro.rivals.push(
  {n:'The Bull Legions of Hispania',tag:'TAU',flag:'r/ro-r4-flag.jpg',p:'Hard men from hard mountains, who fight under a green banner with a charging bull. They do not win often, but they never stop coming.',style:'Stubborn, mountain fighters'},
- {n:'Gens Taurina',tag:'GTA',flag:'r/ro-r5-flag.jpg',p:'A rich old family with a private army and a red bull banner. They back whoever is winning, until the moment they back someone else.',style:'Rich, unpredictable allies'});
+ {n:'Gens Taurina',tag:'GTA',flag:'r/ro-r5-flag2.jpg',p:'A rich old family with a private army and a red bull banner. They back whoever is winning, until the moment they back someone else.',style:'Rich, unpredictable allies'});
 L.ro.places.push(
  {n:'Alexandria',img:'p/ro-p5.jpg',p:'The great city at the mouth of the Nile, with its harbour, library and pyramids on the horizon. Grain, gold and knowledge all pass through here.'},
  {n:'Athenae',img:'p/ro-p6.jpg',p:'Marble temples on a hill above the sea. Athenae has more philosophers than soldiers, and its academies are worth more than its walls.'},
@@ -265,7 +265,7 @@ L.ts.timeline=[
  {y:'Day 80',t:'Ironhaven never stops',p:'The steel city builds tanks for anyone who pays. By winter, half the armies on the map roll on Ironhaven tracks.',img:'p/ts-p3.jpg'},
  {y:'Day 112',t:'The Obsidian Accord is born',p:'A quiet bloc of technocracies forms around one idea: the Nexus belongs to whoever understands it. They build laboratories while others build barracks.',img:'r/ts-r1-flag.jpg'},
  {y:'Day 150',t:'The Deep Mines open',p:'A crater kilometres wide begins to pour out steel and rare metals. Within a week, three nations claim it. Within a month, two of them are gone.',img:'p/ts-p6.jpg'},
- {y:'Season 1',t:'The race for the Nexus begins',p:'The wall of light around the Nexus flickers. Whoever builds the Command Center there and holds it for 12 turns writes the next chapter. Your nation is one of hundreds. Make it count.',img:'ts-map.jpg'}];
+ {y:'Season 1',t:'The race for the Nexus begins',p:'The wall of light around the Nexus flickers. Whoever builds the Command Center there and holds it for 12 turns writes the next chapter. Your nation is one of hundreds. Make it count.',img:'ts-map2.jpg'}];
 L.ro.timeline=[
  {y:'The old days',t:'One empire, one road',p:'For centuries, every road led to Roma, and every province paid its tribute. Then the money stopped, and the legions stopped being paid.',img:'p/ro-p1.jpg'},
  {y:'The year of four kings',t:'Governors become kings',p:'Provincial governors keep the taxes for themselves and crown their own heads. In a single year, the empire becomes a hundred kingdoms.',img:'ro-hero.jpg'},
@@ -275,7 +275,7 @@ L.ro.timeline=[
  {y:'Autumn',t:'Grain ships from Alexandria',p:'Whoever controls the Nile controls the bread of the world. The harbour of Alexandria fills with warships pretending to be merchants.',img:'p/ro-p5.jpg'},
  {y:'Autumn',t:'The Old Guard swears its oath',p:'Veterans and noble families gather on the Capitol and swear to defend Roma, whoever rules it. Their red eagle has never fallen.',img:'r/ro-r3-flag.jpg'},
  {y:'Winter',t:'The Bull Legions come down',p:'From the mountains of Hispania, hard men under a green bull banner march east. They lose often, and they never go home.',img:'r/ro-r4-flag.jpg'},
- {y:'Anno I',t:'Roma stands unclaimed',p:'The city waits. Whoever raises the Imperial Palace and holds it for 48 turns will be remembered for a thousand years. Your people are one of hundreds. March.',img:'ro-map.jpg'}];
+ {y:'Anno I',t:'Roma stands unclaimed',p:'The city waits. Whoever raises the Imperial Palace and holds it for 48 turns will be remembered for a thousand years. Your people are one of hundreds. March.',img:'ro-map2.jpg'}];
 L.if.timeline=[
  {y:'Winter 1943',t:'The old treaties burn',p:'One after another, the treaties that kept the peace are torn up. Invented nations with old grudges begin to fill their depots.',img:'if-hero.jpg'},
  {y:'January',t:'Vallmark mobilises',p:'The Federated Republic of Vallmark calls up three classes of reservists. Marshal Kessler orders fuel, shells and patience, in that order.',img:'r/if-r1-flag.jpg'},
@@ -284,7 +284,7 @@ L.if.timeline=[
  {y:'April',t:'The Cliff Coast is fortified',p:'Bunkers and gun pits appear along the high cliffs. Every beach below becomes a gamble with the tide.',img:'p/if-p1.jpg'},
  {y:'May',t:'Burgwald becomes a headquarters',p:'An old castle in a dark forest fills with radios and maps. Its walls were built for arrows. Its cellars are perfect for secrets.',img:'p/if-p3.jpg'},
  {y:'June',t:'The Danube Front opens',p:'A great river, a burning town and one bridge still standing. Both sides know that whoever holds the crossing decides where the war goes next.',img:'p/if-p2.jpg'},
- {y:'Summer',t:'The Capital Sectors are named',p:'Three sectors on the map become the targets of every plan. Hold two of them with a GHQ Bunker for 12 turns, and the war is yours.',img:'if-map.jpg'},
+ {y:'Summer',t:'The Capital Sectors are named',p:'Three sectors on the map become the targets of every plan. Hold two of them with a GHQ Bunker for 12 turns, and the war is yours.',img:'if-map2.jpg'},
  {y:'1944',t:'Season 1',p:'The fronts are drawn, the depots are full and the radios are warm. Your nation is one of many. Give the first order.',img:'p/if-p5.jpg'}];
 L.tips={
  inf:'Cheap and sturdy. Keep a solid core at home, so a surprise attack never finds an empty region.',

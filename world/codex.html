@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../icons/terrastate-64.png">
 <link rel="stylesheet" href="world.css?v=3">
+<link rel="stylesheet" href="look263.css?v=5">
 <script data-goatcounter="https://playterrastatenl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -34,10 +35,11 @@
 <h2 id="table" style="margin-top:34px;scroll-margin-top:80px">All numbers</h2><div class="panel" style="overflow-x:auto"><table class="t" id="tbl"></table></div>
 </div></section></main>
 <div id="foot"></div>
-<script src="data.js?v=3"></script>
-<script src="lore.js?v=3"></script>
+<script src="data.js?v=5"></script>
+<script src="lore.js?v=5"></script>
 <script src="lz.js?v=3"></script>
-<script src="world.js?v=3"></script>
+<script src="collect.js?v=5"></script>
+<script src="world.js?v=5"></script>
 <script>
 
 var P=PT,w=P.w,l=P.L[w],d=P.D[w],e=P.esc;document.getElementById('top').innerHTML=P.topbar('codex.html');document.getElementById('foot').innerHTML=P.footer();
@@ -45,7 +47,7 @@ document.getElementById('sw').innerHTML=P.switcher('codex.html');
 document.getElementById('hero').style.backgroundImage='url(img/'+w+'-hero.jpg)';
 document.getElementById('kick').textContent=l.era;document.getElementById('h1').textContent='The '+l.name+' Codex';document.getElementById('tag').textContent=l.tagline;
 document.title='Codex of '+l.name+': world, governments, doctrines, commanders and units';
-document.getElementById('world').innerHTML='<div class="grid g2"><div>'+l.intro.map(function(p){return '<p>'+e(p)+'</p>';}).join('')+(l.final?'<div class="panel" id="final" style="margin-top:14px"><h3 style="margin:0 0 6px">'+e(l.final.h)+'</h3>'+l.final.p.map(function(p){return '<p class="muted" style="margin:0 0 8px">'+e(p)+'</p>';}).join('')+'</div>':'')+'</div><div><div class="facts">'+l.facts.map(function(f){return '<div><b>'+e(f[0])+'</b>'+e(f[1])+'</div>';}).join('')+'</div><a class="btn" href="../'+l.game+'">Play '+e(l.name)+' ▶</a></div></div><figure style="margin:22px 0 0"><a href="img/'+w+'-map.jpg" target="_blank" rel="noopener"><img src="img/'+w+'-map.jpg" alt="Map of '+e(l.name)+'" loading="lazy" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:12px;border:1px solid var(--border)"></a><figcaption class="muted small" style="text-align:center;margin-top:6px">The world of '+e(l.name)+'. Tap to open the full map.</figcaption></figure>';
+document.getElementById('world').innerHTML='<div class="grid g2"><div>'+l.intro.map(function(p){return '<p>'+e(p)+'</p>';}).join('')+(l.final?'<div class="panel" id="final" style="margin-top:14px"><h3 style="margin:0 0 6px">'+e(l.final.h)+'</h3>'+l.final.p.map(function(p){return '<p class="muted" style="margin:0 0 8px">'+e(p)+'</p>';}).join('')+'</div>':'')+'</div><div><div class="facts">'+l.facts.map(function(f){return '<div><b>'+e(f[0])+'</b>'+e(f[1])+'</div>';}).join('')+'</div><a class="btn" href="../'+l.game+'">Play '+e(l.name)+' ▶</a></div></div><figure style="margin:22px 0 0"><a href="img/'+w+'-map2.jpg" target="_blank" rel="noopener"><img src="img/'+w+'-map2.jpg" alt="Map of '+e(l.name)+'" loading="lazy" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:12px;border:1px solid var(--border)"></a><figcaption class="muted small" style="text-align:center;margin-top:6px">The world of '+e(l.name)+'. Tap to open the full map.</figcaption></figure>';
 document.getElementById('plc').innerHTML=(l.places||[]).map(function(x){return '<div class="tile"><div class="im" style="background-image:url(img/'+x.img+')"></div><div class="bd"><h3>'+e(x.n)+'</h3><div class="muted">'+e(x.p)+'</div></div></div>';}).join('');
 document.getElementById('riv').innerHTML=(l.rivals||[]).map(function(x){return '<div class="ent"><div class="pic"><img src="img/'+x.flag+'" alt="Flag of '+e(x.n)+'" loading="lazy" style="object-fit:contain;background:#151515"></div><div><h3>'+e(x.n)+' <span class="muted small">['+e(x.tag)+']</span></h3>'+(x.who?'<span class="tag">Led by '+e(x.who)+'</span>':'')+'<span class="tag">'+e(x.style)+'</span><p style="margin:6px 0 0">'+e(x.p)+'</p></div>'+(x.lead?'<div class="pic rl"><img src="img/'+x.lead+'" alt="'+e(x.who)+'" loading="lazy" style="object-fit:cover;object-position:50% 12%;object-position:center top"></div>':'')+'</div>';}).join('');
 document.getElementById('govs').innerHTML=d.gov.map(function(g){return '<div class="panel"><h3>'+e(g.n)+'</h3><div class="muted">'+e(g.d)+'</div></div>';}).join('');
@@ -54,7 +56,7 @@ document.getElementById('docs').innerHTML=d.doc.map(function(g){return '<div cla
 var all=P.deck(),cl=P.CLS[w];
 var SN=d.staffName||'Staff',SR=d.roles||{},RR=d.rar||{};
 document.getElementById('cmdp').textContent='Your '+SN.toLowerCase()+' is the group of commanders who give your nation its bonuses. Every world has 50 of them in seven roles: Army, Defence, Economy, Science, Diplomacy, Intelligence and two Supreme commanders. Every season starts with the six first commanders. The others are unlocked by deeds during the season. The '+SN.toLowerCase()+' has 2 places, up to 5 as your best commander reaches rank 10, 25 and 50. Commanders rank up to 100 and choose a trait at rank 10, 25, 50, 75 and 100, and each can give one order with a cooldown.';
-document.getElementById('cmds').innerHTML=all.filter(function(x){return x.kind==='cmd';}).map(function(x){return '<div class="ent" id="'+x.k+'"><div class="pic"><img src="'+e(x.art)+'" alt="'+e(x.n)+'" width="120" height="120" loading="lazy" onerror="this.style.display=\'none\'"></div><div><h3>'+e(x.n)+'</h3><span class="tag">'+e(x.role)+'</span><span class="tag">Rank 1: '+e(x.d)+'</span>'+(x.ord?'<span class="tag">Order, '+e(x.ord.n)+': '+e(x.ord.d)+'</span>':'')+'<p style="margin:6px 0 0">'+e(x.lore)+' <a href="heroes.html?w='+w+'#'+x.k+'">Read the story</a></p></div></div>';}).join('');
+document.getElementById('cmds').innerHTML=all.filter(function(x){return x.start;}).map(function(x){return '<div class="ent" id="'+x.k+'"><div class="pic"><img src="'+e(x.art)+'" alt="'+e(x.n)+'" width="120" height="120" loading="lazy" onerror="this.style.display=\'none\'"></div><div><h3>'+e(x.n)+'</h3><span class="tag">'+e(x.role)+'</span><span class="tag">Rank 1: '+e(x.d)+'</span>'+(x.ord?'<span class="tag">Order, '+e(x.ord.n)+': '+e(x.ord.d)+'</span>':'')+'<p style="margin:6px 0 0">'+e(x.lore)+' <a href="heroes.html?w='+w+'#'+x.k+'">Read the story</a></p></div></div>';}).join('');
 var RO=['army','defense','economy','science','diplomacy','intel','grand'],ST=(d.staff||[]).filter(function(x){return !x.start;});
 document.getElementById('morep').textContent='Each one has a bonus at rank 1 that grows with every rank, a rarity, one order and one deed that unlocks them. The faces are the ones the game shows.';
 function sCard(x){var rk=x.rar==='c'?'Common':x.rar==='r'?'Rare':x.rar==='e'?'Epic':x.rar==='l'?'Legendary':'Supreme';
