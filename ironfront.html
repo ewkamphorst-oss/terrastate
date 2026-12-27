@@ -1187,15 +1187,15 @@ const UNIT=[
  {k:'cyber_cell',   n:'Saboteur Cells',        cls:'cyber',  tier:1,req:'mil_combined',phase:'Covert', fast:true, atk:8, def:16,bt:2,cost:{money:20000,electronics:20,research:6},up:{money:400,energy:8}},
  {k:'supply_truck', n:'Supply Trucks',      cls:'support',tier:1,req:'mil_combined',phase:'Ground',fast:true, atk:2, def:6, bt:1,cost:{money:24000,steel:8},                 up:{money:180,fuel:4}},
  {k:'interceptor',  n:'Fighter Interceptors',       cls:'airdef', tier:2,req:'mil_air',     phase:'Air',   fast:true, atk:18,def:24,bt:3,cost:{money:40000,electronics:30,fuel:15},   up:{money:700,fuel:5}},
- {k:'strike_fighter',n:'Strike Fighters',   cls:'air',    tier:2,req:'mil_air',     phase:'Air',   fast:true, atk:28,def:16,bt:3,cost:{money:60000,electronics:35,fuel:20},   up:{money:1000,fuel:5}} /* v2 air balance */,
+ {k:'strike_fighter',n:'Strike Fighters',   cls:'air',    tier:2,req:'mil_air',     phase:'Air',   fast:true, atk:26,def:16,bt:3,cost:{money:60000,electronics:35,fuel:20},   up:{money:1000,fuel:5}} /* v2 air balance */,
  {k:'sam',          n:'Flak Batteries',      cls:'sam',    tier:2,req:'mil_air',     phase:'Air',   fast:false,atk:6, def:30,bt:2,cost:{money:37000,steel:15,electronics:20}, up:{money:300,energy:10}},
- {k:'powered_armor',n:'Shock Troopers',      cls:'inf',    tier:3,req:'mil_advanced',phase:'Ground',fast:false,atk:36,def:32,bt:3,cost:{money:50000,steel:40,electronics:30},up:{money:700,energy:10}} /* testchat 6 dec: upkeep halved, was 1300 money + 20 energy */,
- {k:'strat_bomber', n:'Strategic Bombers',  cls:'air',    tier:3,req:'mil_advanced',phase:'Air',   fast:true, atk:40,def:18,bt:4,cost:{money:80000,electronics:50,fuel:30}, up:{money:1500,fuel:6}},
+ {k:'powered_armor',n:'Shock Troopers',      cls:'inf',    tier:3,req:'mil_advanced',phase:'Ground',fast:false,atk:36,def:32,bt:3,cost:{money:50000,steel:15,electronics:28},up:{money:700,energy:10}} /* testchat 6 dec: upkeep halved, was 1300 money + 20 energy */,
+ {k:'strat_bomber', n:'Strategic Bombers',  cls:'air',    tier:3,req:'mil_advanced',phase:'Air',   fast:true, atk:36,def:18,bt:4,cost:{money:80000,electronics:50,fuel:30}, up:{money:1500,fuel:6}},
  {k:'quantum_hacker',n:'Master Spies',   cls:'cyber',  tier:4,req:'mil_quantum', phase:'Covert', fast:true, atk:14,def:26,bt:3,cost:{money:60000,electronics:40,research:15},up:{money:900,energy:12}},
  // v3.13.4 DOCTRINE UNITS (Tier 4). Asymmetric: cheap glass-cannon drones that shred armour in the Air phase, and recon that
  // dominates the intel phase. Juggernaut: hugely powerful, few-unit tanks (concentrate force in a SMALL fleet → dodge the
  // logistics penalty, the anti-militia-spam answer) plus a mobile air-defence (cls airdef) that shoots the drones down.
- {k:'loitering_munition',n:'Partisan Raiders',      cls:'air',   tier:4,req:'mil_asymmetric',phase:'Air',   fast:true, atk:22,def:4, bt:2,cost:{money:21000,electronics:28,steel:6}, up:{money:400,energy:6}},
+ {k:'loitering_munition',n:'Partisan Raiders',      cls:'air',   tier:4,req:'mil_asymmetric',phase:'Air',   fast:true, atk:26,def:12, bt:2,cost:{money:21000,electronics:28,steel:6}, up:{money:400,energy:6}},
  {k:'ghost_squad',       n:'Night Raiders',   cls:'recon', tier:4,req:'mil_asymmetric',phase:'Recon', fast:true, atk:20,def:16,bt:3,cost:{money:55000,electronics:40,research:10},up:{money:880,food:5}},
  {k:'titan_mech',        n:'Heavy Tank Battalions',       cls:'armor', tier:4,req:'mil_juggernaut',phase:'Ground',fast:false,atk:68,def:62,bt:4,cost:{money:140000,steel:140,fuel:48},up:{money:2400,fuel:20}},
  {k:'mobile_shield',     n:'Smoke Screen Units',cls:'airdef',tier:4,req:'mil_juggernaut',phase:'Air',fast:false,atk:5,def:50,bt:3,cost:{money:45000,electronics:40,fuel:15},up:{money:700,energy:25}},
@@ -1719,7 +1719,7 @@ function cmdAcceptOffer(c,msgId){const m=findMailMsg(c,msgId);if(!m||!m.offer)re
     o.status='accepted';_aiSay(c,ai,'Shipment released, '+full(o.qty)+' '+(RMETA[o.res]?RMETA[o.res].l:o.res)+' is yours. Good doing business.');return ok();}
   if(o.kind==='intel'){const r0=_rgId(o.rid);if(!r0){o.status='expired';return err('That region no longer exists');}
     const conf=clamp(0.55+reconLevel(ai)*0.05,0.4,0.9),truth=regionDef(r0),spread=(1-conf)*0.8;
-    (c._regionIntel=c._regionIntel||{})[r0.id]={tick:G.tick,lo:Math.max(0,Math.round(truth*(1-spread))),hi:Math.round(truth*(1+spread)),conf:Math.round(conf*100),comp:{},tag:(r0.owner!=null&&G.countries[r0.owner])?G.countries[r0.owner].tag:null};
+    (c._regionIntel=c._regionIntel||{})[r0.id]={tick:G.tick,lo:Math.max(0,Math.round(truth*scNoise(ai,r0.id,'land',spread)*(1-Math.min(.39,spread)))),hi:Math.round(truth*scNoise(ai,r0.id,'land',spread)*(1+Math.min(.64,spread/(1-spread)))),w:Math.min(.39,spread),mv:0,conf:Math.round(conf*100),comp:scTraded(ai,r0,spread),tag:(r0.owner!=null&&G.countries[r0.owner])?G.countries[r0.owner].tag:null};
     o.status='accepted';_aiSay(c,ai,'Report sent, '+r0.name+' ('+r0.coord+'). Use it well.');return ok();}
   if(o.kind==='coalition'){const tgt=G.countries[o.targetId];if(!tgt||tgt.retired){o.status='expired';return err('That power is already gone');}
     ai._focus={id:o.targetId,until:G.tick+(o.ticks||24)};o.status='accepted';
@@ -2865,14 +2865,14 @@ function regionInbound(rid){
   return G._inbMap[rid]||{n:0,ap:0};}
 // A target is "already doomed": at least DOGPILE_CAP attackers inbound AND their force overwhelms the defence. No point joining.
 const DOGPILE_CAP=3;
-function regionOverwhelmed(r){const inb=regionInbound(r.id);return inb.n>=DOGPILE_CAP&&inb.ap>=Math.max(1,regionDef(r))*2.5;}
+function regionOverwhelmed(r,c){const inb=regionInbound(r.id);return inb.n>=DOGPILE_CAP&&inb.ap>=Math.max(1,c?aiGuessDef(c,r):regionDef(r))*2.5;}
 // 26.3: a target that the asker's own alliance already takes (its members' armies on the way, joint strike included, are enough) is not picked again by another member: no staggered solo attacks on a land the alliance is about to win.
 let _acM={t:-1,m:null};
 function allyDoomed(c,r){try{if(!c||c.clan==null||!r)return false;if(_acM.t!==G.tick||!_acM.m){const m={};const add=(cl,rid,ap)=>{const k=cl+'|'+rid;m[k]=(m[k]||0)+ap;};
     G.countries.forEach(o=>{if(!o||o.retired||o.clan==null)return;(o.fleets||[]).forEach(f=>{if(f&&f.status==='outbound'&&f.intent!=='garrison'&&f.intent!=='reinforce'&&f.target!=null)add(o.clan,f.target,f._atkP!=null?f._atkP:power(o,'atk',f.units));});});
     (G.acs||[]).forEach(op=>{if(op.target==null||op.clan==null)return;const lead=G.countries[op.leader];const comb={};(op.fleets||[]).forEach(f=>{for(const k in (f.units||{}))comb[k]=(comb[k]||0)+(f.units[k]||0);});if(lead)add(op.clan,op.target,op._atkP!=null?op._atkP:power(lead,'atk',comb));});
     _acM={t:G.tick,m};}
-  return (_acM.m[c.clan+'|'+r.id]||0)>=Math.max(1,regionDef(r))*1.3;}catch(e){return false;}}
+  const w=_acM.m[c.clan+'|'+r.id]||0;return w>0&&w>=Math.max(1,aiGuessDef(c,r))*1.3;}catch(e){return false;}}
 function threatBand(t){return t>0.5?{k:'major',pill:'b',label:'MAJOR'}:t>0.2?{k:'moderate',pill:'w',label:'moderate'}:t>=0.02?{k:'minor',pill:'n',label:'minor'}:{k:'skirmish',pill:'n',label:'skirmish'};}
 function hostileSet(cid){const h=new Set();const me=G.countries[cid];(me.fleets||[]).forEach(f=>{const r=_rgId(f.target);if(r&&r.owner!=null)h.add(r.owner);});
   G.countries.forEach(c=>{if(c.id===cid)return;(c.fleets||[]).forEach(f=>{if(f.status==='outbound'){const r=_rgId(f.target);if(r&&r.owner===cid)h.add(c.id);}});});return h;}
@@ -2905,29 +2905,91 @@ function cmdScan(c,fid){const hit=findFleet(fid);if(!hit)return err('Army not fo
 // ---- Regional reconnaissance: scout a target BEFORE you commit. You never get exact numbers —
 // you get a range and a confidence, so strong recon (and weak enemy radar) means a tighter estimate.
 var SCOUT_COST=200;const SCOUT_TTL=12; // intel goes stale after SCOUT_TTL ticks
-function regionIntel(c,rid){const it=(c&&c._regionIntel||{})[rid];if(!it||it.miss)return null;const age=G.tick-it.tick;if(age>SCOUT_TTL)return null;if(it.exact&&age>8){const mid=(it.lo+it.hi)/2,sp=Math.min(.35,.1+.06*(age-8));return Object.assign({},it,{exact:false,lo:Math.max(0,Math.round(mid*(1-sp))),hi:Math.round(mid*(1+sp)),conf:Math.max(50,Math.round(100*(1-sp)))});}return it;}
+function regionIntel(c,rid){const it=(c&&c._regionIntel||{})[rid];if(!it||it.miss)return null;const age=G.tick-it.tick;if(age>SCOUT_TTL)return null;if(c.isAI!==false&&it.tag!==undefined){const r=_rgId(rid),o=r&&r.owner!=null?G.countries[r.owner]:null;if((o?o.tag:null)!==it.tag)return null;}return scAge(it);}
 function scanMissed(c,rid){const it=(c&&c._regionIntel||{})[rid];return !!(it&&((it.miss&&(G.tick-it.tick)<=4)||(it.missT!=null&&(G.tick-it.missT)<=4)));}
-function cmdScoutRegion(c,rid){const r=_rgId(rid);if(!r)return err('Region not found');
+/* ---- Scouting: one model for power, success, detection, losses and depth. Every outcome is bounded and changes smoothly. ----
+   S = party: sum of troops x scouting weight x (1 + 10% per recon level)
+   V = watch over the land: (3 + 1.2% of the troops standing there, recon troops and EW drones count 4x) x (1 + 18% per radar level) x (1 + 35% per point of alert)
+   x = S / (S + V)            how well the party gets through, between 0 and 1
+   price     half to double SCOUT_COST by the size of the party
+   success   2% to 98%        margin of the report 0% to 39%        detected 5% to 90%        lost 0% to 60% of the party */
+const SC_W={spec_ops:1,ghost_squad:1.6,cyber_cell:.4,quantum_hacker:.5,ew_drone:.6,strike_fighter:.35,interceptor:.35,loitering_munition:.4,infantry:.3,militia:.15,powered_armor:.2};
+const SC_MUL={small:.3,medium:1,large:3},SC_MAXSHARE=.4;
+function scHead(u){let n=0;for(const k in u||{}){const v=+u[k]||0,d=UBYK[k];if(v>0&&d)n+=v*(d.cls==='recon'||k==='ew_drone'?4:1);}return n;}
+function scBase(u){return 3+.012*scHead(u);}
+function scAlert(o){const a=o&&o._scAl;return a?Math.min(5,a.v*Math.pow(.75,Math.max(0,G.tick-a.t))):0;}
+function scSolve(S,n,V,head,radar,recon,alert){S=Math.max(0,S);V=Math.max(1e-6,V);const x=S/(S+V),q=1-x,u=n/(n+30+.04*head);
+  return {x,p:.02+.96*(1-q*q),w:Math.min(.39,Math.max(0,.42*Math.pow(q,1.3)-.03)),d:.05+.85/(1+Math.exp(1.7-.4*radar+.2*recon-1.8*u-.4*alert)),lossSeen:.10+.50*q,lossFail:.04};}
+/* troops at home that are not already scouting this turn */
+function scFree(c,k){const b=c._scB&&c._scB.t===G.tick?(c._scB.u[k]||0):0;return Math.max(0,Math.floor((c.units||{})[k]||0)-b);}
+function scPower(c,u){let s=0;for(const k in u)s+=u[k]*(SC_W[k]||0);return s*(1+.10*Math.max(0,reconLevel(c)));}
+/* a size, or exact troops by type. Returns {u,n,S} or {error}. A size aims at a nation with an army like your own. */
+function scParty(c,q){if(q==null)q='medium';
+  if(typeof q==='string'){if(!Object.prototype.hasOwnProperty.call(SC_MUL,q))return {error:'Choose a small, medium or large party'};
+    const goal=SC_MUL[q]*scBase(c.units),f=1+.10*Math.max(0,reconLevel(c));const u={};let S=0,n=0,room=Math.max(1,Math.floor(fleetSize(c.units||{})*SC_MAXSHARE));
+    Object.keys(SC_W).filter(k=>UBYK[k]).sort((a,b)=>UBYK[a].cost.money/SC_W[a]-UBYK[b].cost.money/SC_W[b]).forEach(k=>{if(S>=goal||room<1)return;const m=Math.min(scFree(c,k),room,Math.ceil((goal-S)/(SC_W[k]*f)));if(m>0){u[k]=m;n+=m;room-=m;S+=m*SC_W[k]*f;}});
+    return n?{u,n,S}:{error:'No troops at home that can scout'};}
+  if(typeof q!=='object'||Array.isArray(q))return {error:'Choose the troops that go scouting'};
+  const u={};let n=0;for(const k of Object.keys(q)){const v=q[k];if(v===0)continue;const d=Object.prototype.hasOwnProperty.call(UBYK,k)?UBYK[k]:null;if(!d||!(SC_W[k]>0))return {error:(d?d.n:'These troops')+' cannot scout'};
+    if(typeof v!=='number'||!Number.isInteger(v)||v<0)return {error:'Enter whole numbers of troops'};if(v>scFree(c,k))return {error:'Not enough '+d.n+' free at home'};u[k]=v;n+=v;}
+  return n?{u,n,S:scPower(c,u)}:{error:'Send at least one unit'};}
+/* a larger party costs more influence: from half to double the normal price, without steps */
+function scPrice(c,S){const f=S/Math.max(1e-6,scBase(c.units));return Math.round(SCOUT_COST*clamp(Math.pow(f,.6),.5,2)/10)*10;}
+/* a fixed number between 0 and 1 for this nation, land and period of 6 turns: scouting again cannot average the error away */
+function scHash(c,rid,i){let h=((c.id+1)*73856093)^((+rid+1)*19349663)^((Math.floor(G.tick/6)+1)*83492791)^((i+1)*2654435761);h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);return ((h^(h>>>16))>>>0)/4294967296;}
+/* a report gets less sure with every turn, without a jump */
+function scAge(it){const age=G.tick-(it.tick||0);if(it.lo==null||age<=0)return it;const mid=(it.lo+it.hi)/2,w0=mid>0?(it.hi-it.lo)/2/mid:0,w=Math.min(.45,w0+.0025*age*age);if(w<.015)return it;
+  return Object.assign({},it,{exact:false,lo:Math.max(0,Math.round(mid*(1-w))),hi:Math.round(mid*(1+w)),conf:Math.round(100*(1-w))});}
+/* the report a nation may use: its own, else the newest its alliance shared */
+function scKnown(c,r){const own=regionIntel(c,r.id);if(own&&own.comp&&Object.keys(own.comp).length)return own;const B=_aiCtx(c).B,sh=B&&B.intel&&B.intel[r.id];if(!sh||sh.miss||G.tick-sh.tick>SCOUT_TTL)return own||null;
+  const m=G.countries[sh.by],it=m&&regionIntel(m,r.id);return it&&it.comp?it:own||null;}
+/* the army a computer nation expects on a land: its report, or its general guess in the shape of a local guard */
+function scPool(c,r,o){const it=scKnown(c,r);if(it&&it.comp&&Object.keys(it.comp).length)return Object.assign({},it.comp);
+  try{const g=garrisonUnits(r),gp=power(GARRISON_DUMMY,'def',g)||1,k=Math.max(1,aiGuessDef(c,r)/gp),u={};for(const i in g)u[i]=Math.round(g[i]*k);return u;}catch(e){return null;}}
+function scNoise(c,rid,k,w){let i=0;for(let j=0;j<k.length;j++)i=i*31+k.charCodeAt(j)|0;return 1+w*(1.2*(scHash(c,rid,0)-.5)+.8*(scHash(c,rid,Math.abs(i%997)+1)-.5));}
+function scTraded(ai,r,w){const o=r.owner!=null?G.countries[r.owner]:null,u={};let p={};try{p=o?defenderPool(r,o).units:garrisonUnits(r);}catch(e){}for(const k in p)if(p[k]>=1)u[k]=Math.max(1,Math.round(p[k]*scNoise(ai,r.id,k,Math.min(.39,w))));return u;}
+function scFlags(L,it){return (L||[]).filter(f=>!/^(Army abroad|Energy shortage)/.test(f[1])||it.mv==null||it.mv>=.5);}
+function cmdScoutRegion(c,rid,party){const r=_rgId(rid);if(!r)return err('Region not found');
+  if(!c||c.retired)return err('This nation is no longer in the game');
   if(r.owner===c.id)return err("That's your own region, you already know what's there");
-  if(c.res.influence<SCOUT_COST)return err(infNote(c,SCOUT_COST));if(c.cp<1)return err(cpNote(c,1));
-  c.res.influence-=SCOUT_COST;c.cp--;
-  const owner=r.owner!=null?G.countries[r.owner]:null;
-  const block=owner?clamp(0.08+radarLevel(owner)*0.12-reconLevel(c)*0.05,0.08,0.62):0;
-  if(owner&&Math.random()<block){
-    (c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,miss:true};
-    sitrep(c,'intel','🔍 Scouts sent to '+r.name+' were turned back by '+owner.name+'\'s radar. You learned nothing.',{coord:r.coord,sev:1,go:'covert'});
-    if(owner&&radarLevel(owner)>=1&&Math.random()<0.7)sitrep(owner,'intel','👁 Radar swallowed a scan over '+r.name+(radarLevel(owner)>=2?', origin: '+c.name+' ['+c.tag+']':''),{coord:r.coord,sev:1,go:'fleets'});
-    return ok({miss:true});
-  }
-  const conf=1;
-  const truth=regionDef(r),spread=(1-conf)*0.8;
-  const lo=Math.max(0,Math.round(truth*(1-spread))),hi=Math.round(truth*(1+spread));
-  const comp={};{let pu={};try{pu=owner?defenderPool(r,owner).units:garrisonUnits(r);}catch(e){pu=owner?owner.units:{};}for(const k in pu)if((pu[k]||0)>=1)comp[k]=Math.round(pu[k]);}
-  (c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,lo,hi,conf:Math.round(conf*100),comp,tag:owner?owner.tag:null,exact:true};try{const rt=[],qq=[];if(owner){(owner.fleets||[]).forEach(f=>{if(f&&f.status==='returning'&&!f._cancel&&f.rEta!=null){const u={};for(const k in f.units)if((f.units[k]||0)>=1)u[k]=Math.round(f.units[k]);if(Object.keys(u).length)rt.push({eta:f.rEta,units:u});}});(owner.mq||[]).forEach(q=>{if(q&&q.count>0)qq.push({k:q.k,n:Math.round(q.count),eta:G.tick+Math.max(0,q.ticks)});});const hh=[];try{if(typeof r4Dry==='function')r4Dry(owner,G.tick+1,G.tick+SCOUT_TTL,r).forEach(x=>{if(x.h)hh.push({o:x.o,units:x.units,eta:x.eta});else if(x.n>0)qq.push({k:x.k,n:Math.round(x.n),eta:x.eta,x:1});});}catch(e){}try{G.countries.forEach(oc=>{(oc.fleets||[]).forEach(x=>{if(x&&x.status==='outbound'&&x.target===r.id&&(x.intent==='garrison'||x.intent==='reinforce')&&oc.id!==c.id)hh.push({o:oc.id,units:Object.assign({},x.units),eta:x.eta});});});}catch(e){}if(hh.length)c._regionIntel[rid].help=hh;}const it4=c._regionIntel[rid];const st4=((G.season&&G.season.startTick)||0);if(rt.length)it4.ret=rt;if(qq.length)it4.q=qq;const bits=[];if(rt.length){const n=rt.reduce((s,x)=>s+Object.keys(x.units).reduce((a,k)=>a+x.units[k],0),0);bits.push('an army of about '+Math.round(n)+' is on its way home (back by turn '+(Math.min.apply(null,rt.map(x=>x.eta))-st4)+')');}if(qq.length){const n=qq.reduce((s,x)=>s+x.n,0);bits.push('about '+Math.round(n)+' troops are in training or due from its regular mobilisation (the last home by turn '+(Math.max.apply(null,qq.map(x=>x.eta))-st4)+')');}if(bits.length)sitrep(c,'intel','🔍 '+r.name+': '+bits.join(' and ')+'. The forecast counts them once they are home.',{coord:r.coord,go:'covert'});}catch(e){}
-  sitrep(c,'intel','🔍 Scouted '+r.name+(owner?' ('+owner.name+')':'')+': the exact defending army is known for '+SCOUT_TTL+' turns. The report is on Army, Scout.',{coord:r.coord,go:'covert'});
+  const owner=r.owner!=null?G.countries[r.owner]:null;if(owner&&c.clan!=null&&owner.clan===c.clan)return err('That land belongs to an ally, you already see its defence');
+  const free=!!c._freeScout,agents=Math.max(8,scBase(c.units));
+  if(!free&&!(c.cp>=1))return err(cpNote(c,1));
+  const P=free?{u:{},n:5,S:agents*(1+.10*Math.max(0,reconLevel(c)))}:scParty(c,party);if(P.error)return err(P.error);
+  const cost=free?0:scPrice(c,P.S);if(!(c.res.influence>=cost))return err(infNote(c,cost));
+  if(!free){c.res.influence-=cost;c.cp--;}
+  let pool={};try{pool=owner?defenderPool(r,owner).units:garrisonUnits(r);}catch(e){pool=owner?owner.units:{};}
+  const radar=owner?radarLevel(owner):0,al=scAlert(owner),head=scHead(pool),V=owner?(3+.012*head)*(1+.18*radar)*(1+.35*al):1e-6;
+  const M=scSolve(P.S,P.n,V,head,radar,reconLevel(c),al);const seen=!!owner&&Math.random()<M.d,miss=!!owner&&scHash(c,rid,3)>=M.p;/* luck is fixed per land for 6 turns: the same party again fails again, a larger one can still get through */
+  const frac=seen?M.lossSeen:miss?M.lossFail:0,lost={};let lostN=0;
+  for(const k in P.u){const z=P.u[k]*frac,n=Math.min(P.u[k],Math.floor(z)+(Math.random()<z%1?1:0));if(n>0){lost[k]=n;lostN+=n;c.units[k]-=n;}}
+  if(!free){const B=c._scB&&c._scB.t===G.tick?c._scB:(c._scB={t:G.tick,u:{}});for(const k in P.u)B.u[k]=(B.u[k]||0)+P.u[k]-(lost[k]||0);}
+  if(owner)owner._scAl={t:G.tick,v:Math.min(5,al+(seen?1:.25))};
+  const lossT=lostN?' '+full(lostN)+' of your '+full(P.n)+' scouts did not come back.':'';
+  if(owner&&seen)sitrep(owner,'intel','👁 Enemy scouts were seen over '+r.name+(radar>=2?', sent by '+c.name+' ['+c.tag+']':', sender unknown (radar level 2 shows it)')+(lostN?'. '+full(lostN)+' of them were lost':'')+'.',{coord:r.coord,sev:1,go:'fleets'});
+  const out={miss,cost,seen,sent:P.n,lost,lostN};
+  if(miss){(c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,miss:true};
+    sitrep(c,'intel','🔍 Your scouts were turned back at '+r.name+'. You learned nothing.'+lossT,{coord:r.coord,sev:1,go:'covert'});return ok(out);}
+  const old=(c._regionIntel||{})[rid],w=M.w,W=w/(1-w),truth=regionDef(r),e=owner?scNoise(c,rid,'land',w):1;
+  /* two reports in one turn: the better one stays */
+  if(old&&!old.miss&&old.tick===G.tick&&old.w!=null&&old.w<=w&&(old.tag||null)===(owner?owner.tag:null)){if(lossT)sitrep(c,'intel','🔍 '+r.name+': nothing new, your report of this turn was better.'+lossT,{coord:r.coord,sev:0,go:'covert'});return ok(Object.assign(out,{lo:old.lo,hi:old.hi,conf:old.conf,kept:1}));}
+  const comp={};for(const k in pool)if((pool[k]||0)>=1)comp[k]=Math.max(1,Math.round(pool[k]*(owner?scNoise(c,rid,k,w):1)));
+  const lo=Math.max(0,Math.round(truth*e*(1-W))),hi=Math.round(truth*e*(1+W)),conf=Math.round(100*(1-w));
+  const it=(c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,lo,hi,conf,comp,tag:owner?owner.tag:null,exact:w===0,w:+w.toFixed(4),x:+M.x.toFixed(3),e:+e.toFixed(4)};if(seen)it.seen=1;
+  /* movements and training: each one is seen or missed on its own; a deeper look shows more of them */
+  try{const rt=[],qq=[],hh=[],mv=clamp((M.x-.25)/.5,0,1);it.mv=+mv.toFixed(2);let i=0;const see=()=>scHash(c,rid,2000+i++)<mv,nz=(k,n)=>Math.max(1,Math.round(n*scNoise(c,rid,k,w)));
+    if(owner){(owner.fleets||[]).forEach(f=>{if(f&&f.status==='returning'&&!f._cancel&&f.rEta!=null){const u={};for(const k in f.units)if((f.units[k]||0)>=1)u[k]=nz(k,f.units[k]);if(Object.keys(u).length&&see())rt.push({eta:f.rEta,units:u});}});
+      (owner.mq||[]).forEach(q=>{if(q&&q.count>0&&see())qq.push({k:q.k,n:nz(q.k,q.count),eta:G.tick+Math.max(0,q.ticks)});});
+      try{if(typeof r4Dry==='function')r4Dry(owner,G.tick+1,G.tick+SCOUT_TTL,r).forEach(x=>{if(!see())return;if(x.h)hh.push({o:x.o,units:x.units,eta:x.eta});else if(x.n>0)qq.push({k:x.k,n:nz(x.k,x.n),eta:x.eta,x:1});});}catch(e){}
+      try{G.countries.forEach(oc=>{(oc.fleets||[]).forEach(x=>{if(x&&x.status==='outbound'&&x.target===r.id&&(x.intent==='garrison'||x.intent==='reinforce')&&oc.id!==c.id&&see()){const u={};for(const k in x.units)if(x.units[k]>=1)u[k]=nz(k,x.units[k]);hh.push({o:oc.id,units:u,eta:x.eta});}});});}catch(e){}
+      try{it.pl=Math.round(power(owner,'def',comp));}catch(e){}}
+    if(hh.length)it.help=hh;if(rt.length)it.ret=rt;if(qq.length)it.q=qq;const st4=((G.season&&G.season.startTick)||0),bits=[];
+    if(rt.length){const n=rt.reduce((s,x)=>s+fleetSize(x.units),0);bits.push('an army of about '+Math.round(n)+' is on its way home (back by turn '+(Math.min.apply(null,rt.map(x=>x.eta))-st4)+')');}
+    if(qq.length){const n=qq.reduce((s,x)=>s+x.n,0);bits.push('about '+Math.round(n)+' troops are in training or due from its regular mobilisation (the last home by turn '+(Math.max.apply(null,qq.map(x=>x.eta))-st4)+')');}
+    if(bits.length)sitrep(c,'intel','🔍 '+r.name+': '+bits.join(' and ')+'. The forecast counts them once they are home.',{coord:r.coord,go:'covert'});}catch(e){}
+  sitrep(c,'intel','🔍 Scouted '+r.name+(owner?' ('+owner.name+')':'')+': '+(w===0?'their army seen clearly':'their army seen, accurate to about '+Math.max(1,Math.round(w*100))+'%')+'.'+(seen?' They saw your scouts.':'')+lossT+' The report is on Army, Scout.',{coord:r.coord,go:'covert'});
   if(c.id===G.you)toast('Scouting report in: the army at '+r.name+' is known.');
-  if(owner){const rl=radarLevel(owner);if(rl>=1&&Math.random()<Math.min(0.9,0.35+rl*0.15))sitrep(owner,'intel','👁 Radar detected a scouting mission over '+r.name+(rl>=2?', origin: '+c.name+' ['+c.tag+']':', origin unknown (Radar L2+ identifies)'),{coord:r.coord,sev:1,go:'fleets'});}
-  return ok({lo,hi,conf:Math.round(conf*100)});}
+  return ok(Object.assign(out,{lo,hi,conf}));}
 // What the defender can tell about an inbound fleet (composition hidden by default).
 function forceView(defender,fleet){if(fleet.seen)return {mode:'full',units:fleet.units};
   const rl=radarLevel(defender),size=fleetSize(fleet.units);
@@ -4093,7 +4155,7 @@ function aiPickACSTarget(o,cl){const home=regionsOf(o)[0];if(!home)return null;l
   for(const r of G.regions){if(r.owner==null||r.nexus)continue;const ow=G.countries[r.owner];if(!ow||ow.retired)continue;
     if(cl&&ow.clan===cl.id)continue;if(sameTheaterAlly(o,r))continue;if(typeof sameAllianceMember==='function'&&sameAllianceMember(o,r))continue;
     if(napActive(o,ow.id))continue;if(typeof bullyBlocked==='function'&&bullyBlocked(o,r))continue;if(typeof newbieProtected==='function'&&newbieProtected(ow))continue;
-    const tv=travelFor(o,home,r);if(tv>ACS_MAX_WINDOW-1)continue;const score=regionDef(r)+tv*400;if(score<bs){bs=score;best={r,tv};}}
+    const tv=travelFor(o,home,r);if(tv>ACS_MAX_WINDOW-1)continue;const score=(botAan()?aiGuessDef(o,r):regionDef(r))+tv*400;if(score<bs){bs=score;best={r,tv};}}
   return best;}
 function aiHumanAllianceTools(cl){if(typeof window!=='undefined'&&window.__MP__)return;const lead=G.countries[cl.leader];
   if(!lead||lead.isAI!==false||lead.id!==G.you)return;const since=G.tick-(cl.founded||0);
@@ -4112,8 +4174,8 @@ function clanTick(){(G.clans||[]).forEach(cl=>{
     // Respects the same anti-feeder cap and minimum age as human donations (cmdDonate enforces both), and only gives real surplus.
     try{clanMembers(cl).forEach(m=>{if(!m.isAI||m.retired||m.clan==null)return;if((G.tick-(m._born||0))<DONATE_MIN_AGE)return;if(Math.random()>0.06)return;
       if((donationCap(m)-(m._donated||0))<3e5)return;const pj=m._pj||projection(m);
-      if((pj.net.money||0)>0&&(m.res.money||0)>4e6){const amt=Math.floor((m.res.money||0)*0.05);if(amt>2e5)cmdDonate(m,'money',amt,true);}
-      else{['steel','fuel'].forEach(r=>{if(Math.random()<0.4&&(pj.net[r]||0)>0){const spare=Math.floor((m.res[r]||0)*0.06);if(spare>300)cmdDonate(m,r,spare,true);}});}});}catch(e){}
+      if((pj.net.money||0)>0&&(m.res.money||0)>4e6){const amt=Math.floor((m.res.money||0)*0.05);if(amt>2e5&&botGift(m,'money',amt))cmdDonate(m,'money',amt,true);}
+      else{['steel','fuel'].forEach(r=>{if(Math.random()<0.4&&(pj.net[r]||0)>0){const spare=Math.floor((m.res[r]||0)*0.06);if(spare>300&&botGift(m,r,spare))cmdDonate(m,r,spare,true);}});}});}catch(e){}
     // v3.15: AI-led alliances answer diplomacy offers and occasionally propose a NAP, so the diplomacy layer feels alive in solo.
     try{const lead=G.countries[cl.leader];if(lead&&lead.isAI&&!lead.retired){
       const inO=(G.dipOffers||[]).find(o=>o.to===cl.id);
@@ -4342,18 +4404,42 @@ function aiChoosePath(c){if(c.path||!c.pers)return;const want=AI_PATH[c.pers.arc
   const line=(arch==='aggressive'||arch==='expansionist'||arch==='industrial')?('I am building '+pn+'. Stay off my steel.'):(arch==='defensive')?('I am building '+pn+'. Test the wall and you will meet it.'):('I chose '+pn+' this season. That is what I will be.');
   aiSay(c,line,'',20);}
 let _r10w=null;/* vrije landen waar al een leger van een computerland heen gaat: niet nog eens proberen, dat kostte honderden vergeefse berekeningen per beurt */
+/* bots: shared checks for computer nations. The engine still judges every order; these only stop a nation from choosing what the engine refuses. */
+function botAan(){try{return !(typeof window!=='undefined'&&(window.__MP__||window.__botUit))&&(typeof isSoloGame!=='function'||isSoloGame())&&((typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0)>=0;}catch(e){return false;}}
+function botNiv(c,rid,k){let lv=blevel(c,rid,k);for(const q of (c.queue||[]))if(q.rid===rid&&q.k===k&&q.target>lv)lv=q.target;return lv;}
+function botPast(c,rid,k){if(botNiv(c,rid,k)>0)return true;const d=_kx(BUILD,k);if(!d||regionFootprintUsed(c,rid)+(d.footprint||1)>REGION_DP)return false;
+  if(d.spec){const o=BUILD.filter(x=>x.spec&&x.k!==k).map(x=>x.k);if((c.buildings||[]).some(b=>b.rid===rid&&o.includes(b.k))||(c.queue||[]).some(x=>x.rid===rid&&o.includes(x.k)))return false;}return true;}
+function botPlek(c,rg,k){let best=null,bl=1e9;for(const r of rg){const lv=botNiv(c,r.id,k);if(lv<bl&&botPast(c,r.id,k)){bl=lv;best=r;}}return best||rg[0];}
+function botKan(c,rid,k,nood){if(!botAan())return afford(c,bcost(k,blevel(c,rid,k)));if(!botPast(c,rid,k))return false;const p=bcost(k,botNiv(c,rid,k));return afford(c,p)&&(nood||!botWacht(c,p));}
+/* research that has been ready for a long time goes first: a building waits when it would push that research out of reach again */
+function botWacht(c,p){const t=c._btech||0;return t>0&&(c.res.money||0)-(p.money||0)<t;}
+/* saving: when the next research or building is within reach of the income and no army is coming, training waits */
+/* saving for research, nations with one land first on free land, home troops to own far lands: on Veteran and Warlord (choice of the owner, 26-12-2026) */
+function botSlim(){return botAan();}
+function botDoel(c,tech,k,rg){try{if(!botSlim()){return;}const L=[];c._btech=0;if(tech&&!(c.rq||[]).length&&(c.res.research||0)>=tech.cost.research*2){const n=(c._pj&&c._pj.net.money)||0;if(n>0&&(tech.cost.money-(c.res.money||0))/n<=20)c._btech=tech.cost.money;}if(c._btech){c._bdoel=c._btech;return;}if(tech&&!(c.rq||[]).length&&(c.res.research||0)>=tech.cost.research)L.push(tech.cost.money);const s=botPlek(c,rg,k);if(s&&botPast(c,s.id,k))L.push(bcost(k,botNiv(c,s.id,k)).money||0);c._bdoel=L.length?Math.min.apply(null,L):0;}catch(e){}}
+/* only a nation on its own saves: an alliance defends together, and members who saved had half the troops to help with (measured) */
+function botLeger(c,b){try{const d=c._bdoel||0;if(!d||!botSlim()||c.clan!=null)return b;const m=c.res.money||0;if(m>=d*1.6)return b;const net=(c._pj&&c._pj.net.money)||0;if(!(net>0)||(d-m)/net>25)return b;if((brainInbound()[c.id]||[]).length)return b;return Math.min(b,net*0.3);}catch(e){return b;}}
+/* remember a refusal, so the next choice is another land */
+const BOT_NEE=[[/joint strike|One lone army|take the Nexus|holder|lone nation/,8],[/own sector|own alliance|never gone on the offensive|Peace was bought|Reserved/,20],[/defender does not strike/,12,1],[/Cold Peace/,6,1],[/already marching|Enough armies|already under enough/,3],[/Thought better|Called off/,6]];
+function botNee(c,rid,why){const x=BOT_NEE.find(q=>q[0].test(why));if(!x)return;if(/joint strike|One lone army/.test(why))G._botNx=G.tick+2;const M=c._balCool=c._balCool||{},t=G.tick+x[1];const r=_rgId(rid);if(!r)return;const L=x[2]&&r.owner!=null?regionsOf(G.countries[r.owner]):[r];
+  L.forEach(q=>{if(!(M[q.id]>t))M[q.id]=t;});const K=Object.keys(M);if(K.length>40)K.forEach(k=>{if(!(M[k]>G.tick))delete M[k];});}
+/* an order never asks for more than there is */
+function botMaat(c,o){try{if(!o||!botAan())return o;let f=1;const M=Math.max(1,(typeof lawMult==='function'?lawMult('unitCost'):1)||1),N={};for(const k in o){const u=UBYK[k];if(u)for(const r in u.cost)N[r]=(N[r]||0)+u.cost[r]*o[k]*(r==='money'?M:1);}for(const r in N)if(N[r]>0)f=Math.min(f,(c.res[r]||0)*0.98/N[r]);if(f>=1)return o;const x={};for(const k in o){const n=Math.floor(o[k]*f);if(n>0)x[k]=n;}return Object.keys(x).length?x:null;}catch(e){return o;}}
+/* unknown is not the same as too strong: a nation with influence to spare goes and looks, once every 4 turns */
+function botKijk(c){return botAan()&&(c.cp||0)>=2&&(c.res.influence||0)>=SCOUT_COST*2+800&&!(G.tick-(c._bkijk||-9)<4);}
+function botGift(c,res,amt){try{return !botAan()||(c._donated||0)+donationValue(res,amt)<=donationCap(c);}catch(e){return true;}}
 function r10Expand(c,maxBusy){
   if(typeof R10_EXPAND==='undefined'||!R10_EXPAND||!c||!c.isAI||c.retired||c.cp<2)return false;if(typeof isSoloGame==='function'&&!isSoloGame())return false;
   const sk=(typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0;if(sk<0)return false;
   if(typeof r10LandShut!=='function'||r10LandShut())return false;if(fleetSize(c.units||{})<30)return false;
   const busy=(c.fleets||[]).filter(f=>f&&f.status==='outbound'&&f.intent!=='garrison').length;if(busy>=maxBusy)return false;
   const sites=regionsOf(c).slice(0,10);if(!sites.length)return false;const tg=new Set((c.fleets||[]).map(f=>f.target));let best=null,bd=1e9;
-  const _sv=_snView(),_R=G.regions;for(let i=0;i<_R.length;i++){if(_sv&&_sv.o[i]>=0)continue;const r=_R[i];if(r.owner!=null||r.nexus||r._p183s||r._p186s||tg.has(r.id)||(_r10w&&_r10w.has(r.id)))continue;for(const o of sites){const d=Math.hypot(r.x-o.x,r.y-o.y);if(d<bd){bd=d;best=r;}}}
+  const _sv=_snView(),_R=G.regions;for(let i=0;i<_R.length;i++){if(_sv&&_sv.o[i]>=0)continue;const r=_R[i];if(r.owner!=null||r.nexus||r._p183s||r._p186s||tg.has(r.id)||(_r10w&&_r10w.has(r.id))||(c._balCool&&c._balCool[r.id]>G.tick&&botAan()))continue;for(const o of sites){const d=Math.hypot(r.x-o.x,r.y-o.y);if(d<bd){bd=d;best=r;}}}
   if(!best||bd>=220)return false;let com=null;try{com=aiStrikeForce(c,best,0.5,1.25);}catch(e){}if(!com||!(fleetSize(com)>0))return false;
   const r=cmdOp(c,best.id,com);if(r&&r.ok){if(_r10w)_r10w.add(best.id);if(typeof r10LandTook==='function')r10LandTook();return true;}return false;}
 // De grote rijken (Awakened Empires en de uitbreiders) krijgen als eerste hun beurt bij het vrije land: zo ontstaan er echte grootmachten.
 function r10ExpandPass(active){try{if(typeof window!=='undefined'&&window.__MP__)return;if(typeof isSoloGame==='function'&&!isSoloGame())return;const sk=(typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0;if(sk<0)return;
-  const L=active.filter(c=>c&&c.isAI&&!c.retired&&((c.tier||1)>=3||(c.pers&&c.pers.arch==='expansionist')));const S9=new Set(L),K=active.filter(c=>c&&c.isAI&&!c.retired&&!S9.has(c)&&regionsOf(c).length<3);const n=L.length,m=K.length;if(!n&&!m)return;const o=n?(G.tick*7)%n:0;K.sort((a,b)=>fleetSize(b.units||{})-fleetSize(a.units||{}));
+  const L=active.filter(c=>c&&c.isAI&&!c.retired&&((c.tier||1)>=3||(c.pers&&c.pers.arch==='expansionist')));const S9=new Set(L),K=active.filter(c=>c&&c.isAI&&!c.retired&&!S9.has(c)&&regionsOf(c).length<3);const n=L.length,m=K.length;if(!n&&!m)return;const o=n?(G.tick*7)%n:0;K.sort((a,b)=>(botSlim()?(regionsOf(a).length>1)-(regionsOf(b).length>1):0)||fleetSize(b.units||{})-fleetSize(a.units||{}));
   for(let i=0;i<Math.max(n,m/2);i++){if(r10LandShut())break;if(i<n)try{r10Expand(L[(i+o)%n],sk>0?4:3);}catch(e){}for(let j=2*i;j<2*i+2&&j<m;j++)if(!r10LandShut())try{r10Expand(K[j],1);}catch(e){}}}catch(e){}}
 function r10Ai(c){
   if(!c||!c.isAI||c.retired)return;if(typeof window!=='undefined'&&window.__MP__)return;if(typeof isSoloGame==='function'&&!isSoloGame())return;/* alleen in het solospel; de multiplayer-server houdt zijn eigen computerlanden */
@@ -4374,7 +4460,7 @@ function r10Ai(c){
   let maxB=rich?4:2,built=0;
   const prodB=BUILD.filter(d=>d.eff&&d.eff.prod&&Object.keys(d.eff.prod).length&&buildUnlocked(c,d));
   while(built<maxB&&c.cp>=3&&budget>0){let best=null;
-    for(const d of prodB){let site=null,lv=1e9;for(const rr of sites){const l=blevel(c,rr.id,d.k);if(l<lv&&!(c.queue||[]).some(q=>q.rid===rr.id&&q.k===d.k)){lv=l;site=rr;}}
+    for(const d of prodB){let site=null,lv=1e9;for(const rr of sites){const l=blevel(c,rr.id,d.k);if(l<lv&&!(c.queue||[]).some(q=>q.rid===rr.id&&q.k===d.k)&&(!botAan()||botPast(c,rr.id,d.k))){lv=l;site=rr;}}
       if(!site)continue;const cost=bcost(d.k,lv);if((cost.money||0)>budget||!afford(c,cost))continue;
       let bd=null;try{bd=buildDelta(c,d,lv);}catch(e){}if(!bd||!bd.roi||bd.roi>40)continue;
       let okIn=true;for(const k in bd.drain){if(k==='money')continue;if((pj.net[k]||0)-bd.drain[k]<0&&(c.res[k]||0)<bd.drain[k]*30){okIn=false;break;}}if(!okIn)continue;
@@ -4385,7 +4471,7 @@ function r10Ai(c){
   if(c.cp>=3&&budget>income&&(pj.net.money||0)>income*0.35){const b=Math.min(budget,(c.res.money||0)*0.5);
     try{const order=aiRecruitOrder(c,b);if(order)cmdRecruitBatch(c,order);}catch(e){}}
 }
-function r10LandShut(){try{if(typeof window!=='undefined'&&window.__MP__)return false;if(typeof isSoloGame==='function'&&!isSoloGame())return false;const g=G._r10lg;if(g&&g.t===G.tick)return g.v;let own=0;const N=G.regions.length;G.regions.forEach(r=>{if(r.owner!=null)own++;});if(G._r10n0==null||G.tick<=1)G._r10n0=own;const n0=Math.min(G._r10n0,own);if((((typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0)>=0)){const w=new Set();G.countries.forEach(o=>{if(o&&o.isAI&&!o.retired)(o.fleets||[]).forEach(f=>{if(f&&(f.status==='outbound'||f.status==='battle')&&f.intent!=='garrison'&&f.intent!=='reinforce'){const r=G.regions[f.target];if(r&&r.owner==null)w.add(r.id);}});});own+=w.size;_r10w=w;}else _r10w=null;const _sk22=(typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0;const T=Math.max(20,(typeof SEASON_TICKS!=='undefined'?SEASON_TICKS:80)*(_sk22<0?0.75:_sk22>0?0.4:0.45));const allow=n0+(N-n0)*Math.pow(Math.min(1,(G.tick+1)/T),_sk22<0?1:0.7);const v=own>=allow;G._r10lg={t:G.tick,v:v,own:own,allow:allow};return v;}catch(e){return false;}}function r10LandTook(){try{const g=G._r10lg;if(g&&g.t===G.tick){g.own++;g.v=g.own>=g.allow;}}catch(e){}}
+function r10LandShut(){try{if(typeof window!=='undefined'&&window.__MP__)return false;if(typeof isSoloGame==='function'&&!isSoloGame())return false;const g=G._r10lg;if(g&&g.t===G.tick)return g.v;let own=0;const N=G.regions.length;G.regions.forEach(r=>{if(r.owner!=null)own++;});if(G._r10n0==null||G.tick<=1)G._r10n0=own;const n0=Math.min(G._r10n0,own);if((((typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0)>=0)){const w=new Set();G.countries.forEach(o=>{if(o&&(o.isAI||botAan())&&!o.retired)(o.fleets||[]).forEach(f=>{if(f&&(f.status==='outbound'||f.status==='battle')&&f.intent!=='garrison'&&f.intent!=='reinforce'){const r=G.regions[f.target];if(r&&r.owner==null)w.add(r.id);}});});own+=w.size;_r10w=w;}else _r10w=null;const _sk22=(typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0;const T=Math.max(20,(typeof SEASON_TICKS!=='undefined'?SEASON_TICKS:80)*(_sk22<0?0.75:_sk22>0?0.4:0.45));const allow=n0+(N-n0)*Math.pow(Math.min(1,(G.tick+1)/T),_sk22<0?1:0.7);const v=own>=allow;G._r10lg={t:G.tick,v:v,own:own,allow:allow};return v;}catch(e){return false;}}function r10LandTook(){try{const g=G._r10lg;if(g&&g.t===G.tick){g.own++;g.v=g.own>=g.allow;}}catch(e){}}
 function aiFirstProbe(){/* The first landing is openingProbe: one neighbour, sized so the beginner shield is what holds the ground. A second launcher here put two fleets on the same region. */}
 /* sn: flat per-turn copy of the region fields the computer reads most (regions became slow to read once "owner" was an accessor). Rebuilt on any owner change (P19.rv). */
 let _snc=null;function _snView(){const R=G.regions;if(typeof P19==='undefined'||P19.rArr!==R||P19.rLen!==R.length)return null;const e=_snc;if(e&&e.R===R&&e.v===P19.rv&&e.t===G.tick&&e.l===R.length)return e;const n=R.length;
@@ -4400,7 +4486,7 @@ function aiDecide(c){
   try{if(G._rival!=null&&G._rival===c.id&&typeof rivalTurn==='function')rivalTurn(c);}catch(e){}
   if((!c.edicts||!c.edicts.length)&&(!c._edictCd||G.tick>=c._edictCd)&&G.tick>=3&&Math.random()<0.25)aiSetCharter(c); // v3.23: adopt a National Charter
   const pj=projection(c),p=c.pers,rg=regionsOf(c);if(!rg.length)return;const region=rg[0];
-  const aiSite=k=>{let best=region,bl=1e9;rg.forEach(rr=>{let lv=0;try{lv=blevel(c,rr.id,k);}catch(e){}if(lv<bl){bl=lv;best=rr;}});return best;};
+  const aiSite=k=>{if(botAan())return botPlek(c,rg,k);let best=region,bl=1e9;rg.forEach(rr=>{let lv=0;try{lv=blevel(c,rr.id,k);}catch(e){}if(lv<bl){bl=lv;best=rr;}});return best;};
   // threat / coalition awareness
   const median=G._median||1;const leader=G._leader;
   c.threat=0;
@@ -4417,18 +4503,18 @@ function aiDecide(c){
     if(G.tick>=(c._taskUntil||0)){c._task=null;c._taskBias=null;}
     else if(c._taskBias==='recruit')w.mil+=4;else if(c._taskBias==='defend'){w.surv+=3;c.ready='ready';}else if(c._taskBias==='attack'){w.mil+=2;w.exp+=3;}}
   const threatened=leader&&leader.id!==c.id&&leader.score>median*1.6&&scores(c).overall<leader.score*.6;
-  if(pj.net.food<0){cands.push({s:w.surv*3,f:()=>cmdBuild(c,aiSite('farm').id,'farm')});
-    const q=Math.min(20000,Math.floor(c.res.money*.15/(G.prices.food||60)));if(q>100)cands.push({s:w.surv*2.6,f:()=>cmdMarket(c,'food','buy',q)});}
-  if(pj.net.energy<0)cands.push({s:w.surv*2.6,f:()=>cmdBuild(c,aiSite('power').id,'power')});
+  if(pj.net.food<0){if(!botAan()||botKan(c,aiSite('farm').id,'farm',1))cands.push({v:()=>botKan(c,aiSite('farm').id,'farm',1),s:w.surv*3,f:()=>cmdBuild(c,aiSite('farm').id,'farm')});
+    const q=Math.min(20000,Math.floor(c.res.money*.15/(G.prices.food||60)));if(q>100)cands.push({v:()=>c.res.money>q*(G.prices.food||60)*1.5,s:w.surv*2.6,f:()=>cmdMarket(c,'food','buy',q)});}
+  if(pj.net.energy<0&&(!botAan()||botKan(c,aiSite('power').id,'power',1)))cands.push({v:()=>botKan(c,aiSite('power').id,'power',1),s:w.surv*2.6,f:()=>cmdBuild(c,aiSite('power').id,'power')});
   if((pj.net.fuel||0)<0){const q=Math.min(8000,Math.floor((c.res.money||0)*.08/((G.prices&&G.prices.fuel)||40)));if(q>80)cands.push({s:w.surv*2.1,f:()=>{const r=cmdMarket(c,'fuel','buy',q);if(r&&r.ok&&(p.arch==='trader'||p.arch==='economic')&&G.tick-(c._fuelSay||-99)>30){c._fuelSay=G.tick;const me=you();if(me&&homeCluster(c)===homeCluster(me))aiSay(c,'I bought petrol. You will pay more for it this tick.','',12);}return r;}});}
-  if(G.tick>=8&&!(c.buildings||[]).some(b=>b.k==='intel')&&(p.arch==='scientific'||p.arch==='diplomatic'||p.arch==='defensive')&&afford(c,bcost('intel',0)))cands.push({s:w.res*0.85,f:()=>cmdBuild(c,aiSite('intel').id,'intel')});
+  if(G.tick>=8&&!(c.buildings||[]).some(b=>b.k==='intel')&&(p.arch==='scientific'||p.arch==='diplomatic'||p.arch==='defensive')&&afford(c,bcost('intel',0))&&(!botAan()||botPast(c,aiSite('intel').id,'intel')))cands.push({s:w.res*0.85,f:()=>cmdBuild(c,aiSite('intel').id,'intel')});
   // Hyper-specialisation: each archetype commits to a primary building and stacks it deep,
   // instead of spreading resources thin, so the AI grows as fast as a focused human.
   const spec={aggressive:'base',expansionist:'base',defensive:'shield',economic:'factory',trader:'factory',industrial:'factory',scientific:'lab',research:'lab',diplomatic:'lab',opportunistic:'factory',balanced:p.res>p.eco?'lab':'factory'}[p.arch]||'factory';
   const growth=buildUnlocked(c,_kx(BUILD,spec)||{})?spec:'base'; // fall back to an unlocked building until research opens the specialised one
-  if(afford(c,bcost(growth,blevel(c,aiSite(growth).id,growth))))cands.push({s:w.eco*(.8+p.eco/100)+blevel(c,aiSite(growth).id,growth)*0.15,f:()=>{const s=aiSite(growth);return cmdBuild(c,s.id,growth);}});
+  if(botKan(c,aiSite(growth).id,growth))cands.push({v:()=>botKan(c,aiSite(growth).id,growth),s:w.eco*(.8+p.eco/100)+blevel(c,aiSite(growth).id,growth)*0.15,f:()=>{const s=aiSite(growth);return cmdBuild(c,s.id,growth);}});
   // secondary economic backbone once the primary is established
-  const second=growth==='lab'?'factory':'lab';if(blevel(c,region.id,growth)>=2&&afford(c,bcost(second,blevel(c,region.id,second))))cands.push({s:w.eco*(.4+p.res/200),f:()=>cmdBuild(c,region.id,second)});
+  const second=growth==='lab'?'factory':'lab';const reg2=botAan()?aiSite(second):region;if(blevel(c,region.id,growth)>=2&&botKan(c,reg2.id,second))cands.push({v:()=>botKan(c,reg2.id,second),s:w.eco*(.4+p.res/200),f:()=>cmdBuild(c,reg2.id,second)});
   // v3.14: consolidate conquests — an overextended empire integrates an occupied region into a Core State (same cmdBuild path as humans)
   if(c.homeSec&&c.over>=24){const occR=rg.find(rr=>!regionIsCore(c,rr)&&!(c.queue||[]).some(q=>q.rid===rr.id&&q.k==='provincial_capitol')&&regionFootprintUsed(c,rr.id)<=REGION_DP-2);if(occR&&afford(c,bcost('provincial_capitol',0)))cands.push({s:w.eco*1.1+c.over/18,f:()=>cmdBuild(c,occR.id,'provincial_capitol')});}
   // v3.15: calm a restless conquest so it doesn't revolt (same Pacify path as humans)
@@ -4442,15 +4528,15 @@ function aiDecide(c){
   // v3.13.4: every archetype eventually commits to its Tier-4 doctrine. mil_advanced is the gate, so make sure it and the
   // chosen doctrine are on the wish-list (a warlike bot takes Juggernaut heavy armour, a tech/mobility bot takes Asymmetric drones).
   {const _dp=aiDoctrinePick(c);['mil_advanced',_dp].forEach(k=>{if(!pref.includes(k))pref=pref.concat([k]);});}
-  for(const tk of pref){if(c.tech.includes(tk))continue;const t=_kx(TECH,tk);if(!t)continue;if((t.req||[]).some(r=>!c.tech.includes(r)))continue;if(c.res.research>=t.cost.research&&c.res.money>=t.cost.money){cands.push({s:w.res*(.7+p.res/100),f:()=>cmdResearch(c,tk)});break;}}
+  for(const tk of pref){if(c.tech.includes(tk))continue;if(botAan()&&(c.rq||[]).some(q=>q.k===tk))break;const t=_kx(TECH,tk);if(!t)continue;if((t.req||[]).some(r=>!c.tech.includes(r)))continue;if(c.res.research>=t.cost.research&&c.res.money>=t.cost.money){cands.push({v:()=>c.res.research>=t.cost.research&&c.res.money>=t.cost.money,s:w.res*(.7+p.res/100),f:()=>cmdResearch(c,tk)});break;}}
   // recruit, prefer the archetype's ideal unit, but fall back to the best UNLOCKED unit
   if(c.res.money>3e5){const wish={aggressive:['strike_fighter','tank','infantry'],expansionist:['tank','infantry','militia'],defensive:['sam','powered_armor','infantry'],opportunistic:['strike_fighter','tank','infantry'],scientific:['quantum_hacker','cyber_cell','infantry'],economic:['infantry','militia'],trader:['infantry','militia'],diplomatic:['infantry','militia'],balanced:['tank','infantry','militia']}[p.arch]||['infantry'];
     let uk=wish.find(k=>unitUnlocked(c,UBYK[k]))||'infantry';
-    const budget=c.res.money*(.1+p.mil/100*.25);const d=UBYK[uk],q=Math.floor(budget/(d.cost.money||1));
+    botDoel(c,pref.map(tk=>_kx(TECH,tk)).find(t=>t&&!c.tech.includes(t.k)&&!(t.req||[]).some(r=>!c.tech.includes(r))),growth,rg);const budget=threatened?c.res.money*(.1+p.mil/100*.25):botLeger(c,c.res.money*(.1+p.mil/100*.25));const d=UBYK[uk],q=Math.floor(budget/(d.cost.money||1));
     // research reserve: the next wanted tech's money stays untouched, so an army never starves the lab
     const nextT=(pref.map(tk=>_kx(TECH,tk)).find(t=>t&&!c.tech.includes(t.k)&&!(t.req||[]).some(r=>!c.tech.includes(r))));const reserve=nextT?nextT.cost.money*0.25:0;const dBudget=Math.min(budget,Math.max(0,c.res.money*0.6-reserve));
     // Doctrine order (v3.9): one training order that fills the archetype's composition and counters what this bot has fought, falls back to the old single-type buy if nothing is unlocked yet.
-    if(q>0)cands.push({s:w.mil*(.5+p.mil/100)+(threatened?4:0),f:()=>{const order=dBudget>2e5?aiRecruitOrder(c,dBudget):null;if(order){const r=cmdRecruitBatch(c,order);if(r.ok)return r;}return cmdRecruit(c,uk,q);}});}
+    if(q>0)cands.push({s:w.mil*(.5+p.mil/100)+(threatened?4:0),f:()=>{const order=dBudget>2e5?aiRecruitOrder(c,botAan()?Math.min(dBudget,c.res.money*.6):dBudget):null;if(order){const r=cmdRecruitBatch(c,order);if(r.ok)return r;}const q1=botMaat(c,{[uk]:q});return q1?cmdRecruit(c,uk,q1[uk]):null;}});}
   if(threatened&&c.ready==='standby')cands.push({s:w.surv*1.5,f:()=>cmdReady(c,'ready')});if(!threatened)r25TrainCand(c,w,p,cands);
   // attack nearest weaker region
   if((((G.tick+c.id)&1)===0||c._focus||G._rival===c.id)&&c.cp>=2&&c.res.influence>=800&&(p.aggression>50||p.expand>55||worldWantsRevenge(c)||worldAtWar(c)||G.tick>=45)){/* 23.9 balance: from turn 45 calm nations also weigh an attack */
@@ -4476,7 +4562,7 @@ function aiDecide(c){
       const nearWin=nxR.commandCenter&&(NEXUS_HOLD-(nxR.ccHeld||0))<=5;
       if(nearWin)return 2;
       return (p.aggression>25||(oc&&warFoes&&warFoes.has(oc.id))||nxR.commandCenter||nxR.ccBuild)?1:0;};
-    let _p6pa;const _dm=new Map();const _cl0=clanOf(c);const _wgC=_cl0?_cl0._wg:null;const _bt=(_cl0&&_cl0._brain)?_cl0._brain.target:null;let _x0=1e9,_x1=-1e9,_y0=1e9,_y1=-1e9;for(const o of rg){if(o.x<_x0)_x0=o.x;if(o.x>_x1)_x1=o.x;if(o.y<_y0)_y0=o.y;if(o.y>_y1)_y1=o.y;}const _so=ow=>{if(ow==null)return false;if(ow===G.you&&grudge>0)return true;if(foc!=null&&ow===foc)return true;if((c._wg&&c._wg[ow])||(_wgC&&_wgC[ow]))return true;const oc=G.countries[ow]?G.countries[ow].clan:null;return oc!=null&&((warFoes&&warFoes.has(oc))||oc===_bt);};const _DT=_aiDist(c,rg);const _r10ls=r10LandShut();const _snO=()=>G.regions.filter((r,_i)=>{if(r.owner===c.id)return false;if(_r10ls&&r.owner==null&&!r.nexus)return false;if(r._p183s&&r.owner==null&&G.tick<120)return false;const bx=r.x<_x0?_x0-r.x:r.x>_x1?r.x-_x1:0,by=r.y<_y0?_y0-r.y:r.y>_y1?r.y-_y1:0;const _lim=r.owner===G.you&&r.owner!=null?420:220;if((bx>=_lim||by>=_lim)&&!r.nexus&&!_so(r.owner))return false;const _m2=_DT.m2[_i];const _bo=_DT.bi[_i]>=0?_DT.rg[_DT.bi[_i]]:null;if(_m2>=_lim*_lim*1.0001&&!r.nexus&&!_so(r.owner))return false;const d=_bo?Math.hypot(r.x-_bo.x,r.y-_bo.y):1e9;_dm.set(r.id,d);if(d<_lim||r.nexus)return true;return _so(r.owner);});const _snv=_snView();let _snT;if(!_snv)_snT=_snO();else{_snT=[];const R=G.regions,n=R.length,me=c.id,yo=G.you==null?-2:G.you,early=G.tick<120,M=new Uint8Array(G.countries.length);const sp=ow=>{if(ow<0)return false;const q=M[ow];if(q)return q===1;const v=_so(ow);M[ow]=v?1:2;return v;};for(let i=0;i<n;i++){const ow=_snv.o[i];if(ow===me)continue;const nx=_snv.n[i]===1;if(ow<0&&((_r10ls&&!nx)||(early&&_snv.p[i]===1)))continue;const x=_snv.x[i],y=_snv.y[i],lim=ow>=0&&ow===yo?420:220;if(!nx){const bx=x<_x0?_x0-x:x>_x1?x-_x1:0,by=y<_y0?_y0-y:y>_y1?y-_y1:0;if((bx>=lim||by>=lim||_DT.m2[i]>=lim*lim*1.0001)&&!sp(ow))continue;}const bo=_DT.bi[i]>=0?_DT.rg[_DT.bi[i]]:null,r=R[i],d=bo?Math.hypot(x-bo.x,y-bo.y):1e9;_dm.set(r.id,d);if(d<lim||nx||sp(ow))_snT.push(r);}}let _snG;const _snB=new Map(),_snI=new Map();const _snOB=(ow,r)=>{let v=_snB.get(ow);if(v===undefined){v=!!((typeof coldPeaceBlocks==='function'&&coldPeaceBlocks(c,r))||sameAllianceMember(c,r)||napActive(c,ow)||aiPactBlocks(c,r)||fledglingHuman(ow));_snB.set(ow,v);}return v;};const _snOI=(ow,r)=>{let v=_snI.get(ow);if(v===undefined){v={war:isWarFoe(r),hum:((SOLO_DIFF.humBias&&r.owner===G.you&&G.countries[G.you]&&G.countries[G.you].isAI===false)?SOLO_DIFF.humBias:0)+(typeof rivalBias==='function'?rivalBias(c,r):0),bz:brainFocusBonus(c,r)===0,wb:undefined};_snI.set(ow,v);}return v;};const _snAll=_snT.filter(r=>{const ow=r.owner;if(ow===c.id||_snOB(ow,r))return false;return !sameTheaterAlly(c,r)&&(r.nexus||!(regionOverwhelmed(r)||(_snAD(c,r)&&allyDoomed(c,r))))&&!(c._balCool&&c._balCool[r.id]>G.tick);}).map(r=>{let d=_dm.get(r.id);const ow=r.owner,oi=_snOI(ow,r),rev=(grudge>0&&ow===G.you)?grudge:0;const over=!rev&&(res[r.id]||0)>=regionDef(r)*1.4;const war=oi.war;
+    let _p6pa;const _dm=new Map();const _cl0=clanOf(c);const _wgC=_cl0?_cl0._wg:null;const _bt=(_cl0&&_cl0._brain)?_cl0._brain.target:null;let _x0=1e9,_x1=-1e9,_y0=1e9,_y1=-1e9;for(const o of rg){if(o.x<_x0)_x0=o.x;if(o.x>_x1)_x1=o.x;if(o.y<_y0)_y0=o.y;if(o.y>_y1)_y1=o.y;}const _so=ow=>{if(ow==null)return false;if(ow===G.you&&grudge>0)return true;if(foc!=null&&ow===foc)return true;if((c._wg&&c._wg[ow])||(_wgC&&_wgC[ow]))return true;const oc=G.countries[ow]?G.countries[ow].clan:null;return oc!=null&&((warFoes&&warFoes.has(oc))||oc===_bt);};const _DT=_aiDist(c,rg);const _r10ls=r10LandShut();const _snO=()=>G.regions.filter((r,_i)=>{if(r.owner===c.id)return false;if(_r10ls&&r.owner==null&&!r.nexus)return false;if(r._p183s&&r.owner==null&&G.tick<120)return false;const bx=r.x<_x0?_x0-r.x:r.x>_x1?r.x-_x1:0,by=r.y<_y0?_y0-r.y:r.y>_y1?r.y-_y1:0;const _lim=r.owner===G.you&&r.owner!=null?420:220;if((bx>=_lim||by>=_lim)&&!r.nexus&&!_so(r.owner))return false;const _m2=_DT.m2[_i];const _bo=_DT.bi[_i]>=0?_DT.rg[_DT.bi[_i]]:null;if(_m2>=_lim*_lim*1.0001&&!r.nexus&&!_so(r.owner))return false;const d=_bo?Math.hypot(r.x-_bo.x,r.y-_bo.y):1e9;_dm.set(r.id,d);if(d<_lim||r.nexus)return true;return _so(r.owner);});const _snv=_snView();let _snT;if(!_snv)_snT=_snO();else{_snT=[];const R=G.regions,n=R.length,me=c.id,yo=G.you==null?-2:G.you,early=G.tick<120,M=new Uint8Array(G.countries.length);const sp=ow=>{if(ow<0)return false;const q=M[ow];if(q)return q===1;const v=_so(ow);M[ow]=v?1:2;return v;};for(let i=0;i<n;i++){const ow=_snv.o[i];if(ow===me)continue;const nx=_snv.n[i]===1;if(ow<0&&((_r10ls&&!nx)||(early&&_snv.p[i]===1)))continue;const x=_snv.x[i],y=_snv.y[i],lim=ow>=0&&ow===yo?420:220;if(!nx){const bx=x<_x0?_x0-x:x>_x1?x-_x1:0,by=y<_y0?_y0-y:y>_y1?y-_y1:0;if((bx>=lim||by>=lim||_DT.m2[i]>=lim*lim*1.0001)&&!sp(ow))continue;}const bo=_DT.bi[i]>=0?_DT.rg[_DT.bi[i]]:null,r=R[i],d=bo?Math.hypot(x-bo.x,y-bo.y):1e9;_dm.set(r.id,d);if(d<lim||nx||sp(ow))_snT.push(r);}}let _snG;const _snB=new Map(),_snI=new Map();const _snOB=(ow,r)=>{let v=_snB.get(ow);if(v===undefined){v=!!((typeof coldPeaceBlocks==='function'&&coldPeaceBlocks(c,r))||sameAllianceMember(c,r)||napActive(c,ow)||aiPactBlocks(c,r)||fledglingHuman(ow));_snB.set(ow,v);}return v;};const _snOI=(ow,r)=>{let v=_snI.get(ow);if(v===undefined){v={war:isWarFoe(r),hum:((SOLO_DIFF.humBias&&r.owner===G.you&&G.countries[G.you]&&G.countries[G.you].isAI===false)?SOLO_DIFF.humBias:0)+(typeof rivalBias==='function'?rivalBias(c,r):0),bz:brainFocusBonus(c,r)===0,wb:undefined};_snI.set(ow,v);}return v;};const _snAll=_snT.filter(r=>{const ow=r.owner;if(ow===c.id||_snOB(ow,r))return false;return !sameTheaterAlly(c,r)&&(r.nexus||!(regionOverwhelmed(r,c)||(_snAD(c,r)&&allyDoomed(c,r))))&&!(c._balCool&&c._balCool[r.id]>G.tick)&&!(botAan()&&(r.nexus?r.owner!=null&&G._botNx>G.tick:r.owner==null&&_r10w&&_r10w.has(r.id)));}).map(r=>{let d=_dm.get(r.id);const ow=r.owner,oi=_snOI(ow,r),rev=(grudge>0&&ow===G.you)?grudge:0;const over=!rev&&(res[r.id]||0)>0&&res[r.id]>=aiGuessDef(c,r)*1.4;const war=oi.war;
       // At war, a warring alliance hunts the enemy's ground first, distance matters far less, so wars are actually fought (beta finding: wars stalemated because members never met).
       const rc=r.nexus?race(r):0;const hum=oi.hum; // v3.31 solo difficulty
       const _kd=aiKnownDef(c,r);const bf=(oi.bz?0:brainFocusBonus(c,r))+(r.nexus||r._p18rush?worldBias(c,r):oi.wb===undefined?(oi.wb=worldBias(c,r)):oi.wb);return {r,d:war||rc||bf?d*0.4:d,margin:(_p6pa===undefined?(_p6pa=power(c,'atk')):_p6pa)/Math.max(1,_kd==null?(_snG===undefined?(_snG=aiGuessDef(c,r)):_snG):_kd),unk:_kd==null,rev,over:over&&!rc,foc:(foc!=null&&ow===foc)?1:0,war,rc,hum,bf};})
@@ -4488,13 +4574,13 @@ function aiDecide(c){
     else if(p.risk>60&&Math.random()<0.25)need-=0.12;
     else if(p.patience>65&&p.aggression<45&&Math.random()<0.5)need+=0.15;
     if(best&&best.hum)need+=SOLO_DIFF.needAdj; // v3.31 solo difficulty: Recruit AIs want surer odds vs you, Warlord AIs accept worse
-    need=clamp(need,0.85,1.6);
+    need=clamp(need,0.85,1.6);if(window.__botlog)window.__botlog('doel',c,best,need,_snAll.length);
     // v3.30 anti-snowball: if the best target is a RIVAL-held Nexus within 5 ticks of an outright win, attack even at bad
     // odds — a last-ditch coalition to break the hold beats letting them win the season unopposed. Only this rare moment.
     if(best&&best.r&&best.r.nexus&&nxR&&nxR.commandCenter&&nxR.ccHolder!=null&&nxR.ccHolder!==c.id&&(NEXUS_HOLD-(nxR.ccHeld||0))<=5)need=Math.min(need,0.55);
     // Scout first (v3.9): a careful bot buys the same scout report a human would before committing a big force to an owned region.
-    if(best&&best.r.owner!=null&&best.unk&&best.margin>=need*0.8&&c.cp>=1&&c.res.influence>=SCOUT_COST)cands.push({s:w.exp*1.5+best.r.sv/12+0.5+(best.bf?3:0),f:()=>{const rr=aiScoutAndShare(c,best.r.id);if(rr&&rr.ok&&best.r.owner===G.you)aiSay(c,'I looked at '+best.r.name+' ('+best.r.coord+') before I decide.','',8);return rr;}});
-    if(best&&!best.unk&&best.margin>=need){const com=r25Strike(c,best.r,.5+p.aggression/100*.4,need); // v3.9: composed by class + dry-run, not a flat slice
+    if(best&&best.r.owner!=null&&best.unk&&(best.margin>=need*0.8||botKijk(c))&&c.cp>=1&&c.res.influence>=SCOUT_COST)cands.push({s:w.exp*1.5+best.r.sv/12+0.5+(best.bf?3:0),f:()=>{if(botAan())c._bkijk=G.tick;const rr=aiScoutAndShare(c,best.r.id);if(rr&&rr.ok&&best.r.owner===G.you)aiSay(c,'I looked at '+best.r.name+' ('+best.r.coord+') before I decide.','',8);return rr;}});
+    if(best&&!best.unk&&best.margin>=need){const com=r25Strike(c,best.r,.5+p.aggression/100*.4,need); /* v3.9: composed by class + dry-run, not a flat slice */if(window.__botlog)window.__botlog('leger',c,best,need,com);
       if(com&&Object.values(com).some(n=>n>0))cands.push({s:w.exp*1.5+best.r.sv/12,f:()=>{const useStealth=stealthCapable(c)&&(p.aggression>75||p.arch==='opportunistic')&&Math.random()<0.12;const r=cmdOp(c,best.r.id,com,{stealth:useStealth});if(r.ok){res[best.r.id]=(res[best.r.id]||0)+power(c,'atk',com);
         const tgtC=G.countries[best.r.owner];if(tgtC&&!tgtC.isAI){news('war',`${c.name} launched an operation toward ${best.r.name}.`);
           // FACT-BOUND: the AI names the real force it just committed (unless it slipped in under stealth).
@@ -4502,9 +4588,9 @@ function aiDecide(c){
           if(!useStealth&&(intent==='retaliate'||intent==='prepare_war'||v.grudge>=3))aiSay(c,'I have committed '+full(fleetSize(com))+' troops toward '+best.r.name+' ('+best.r.coord+'). You brought this on yourself.','bad',6);}}return r;}});}
   }
   // (individual nation-to-nation treaties removed, diplomacy is now alliance-level only)
-  cands.sort((a,b)=>b.s-a.s);
+  cands.sort((a,b)=>b.s-a.s);if(window.__botlog)window.__botlog('keuzes',c,cands);
   let steps=0,guard=0;const _q=clamp((p.quality||0.7)+(SOLO_DIFF.skill||0),0.3,0.99);while(steps<3&&c.cp>=1&&cands.length&&guard<8){guard++;const r=Math.random();let idx=0;if(!(r<_q)){if(r<_q+.14&&cands.length>1)idx=1;else idx=Math.floor(Math.random()*Math.min(4,cands.length));}
-    const res=cands[idx].f();cands.splice(idx,1);if(!res||!res.ok)continue;steps++;
+    if(botAan()&&cands[idx].v&&!cands[idx].v()){cands.splice(idx,1);guard--;continue;}const res=cands[idx].f();cands.splice(idx,1);if(!res||!res.ok)continue;steps++;
     // regenerate cheaply: recompute a couple candidates would be costly; just re-run once
     if(c.cp<1)break;}
 }
@@ -4676,7 +4762,7 @@ function aiRecruitOrder(c,budget){const want=aiWantMix(c);const owned=aiOwned(c)
   if(!deficit.length)return null;const dSum=deficit.reduce((s,x)=>s+x.d,0)||1;const order={};let spent=0;
   deficit.forEach(x=>{const share=budget*x.d/dSum;let n=Math.floor(share/x.u.cost.money);for(const r in x.u.cost){if(r==='money')continue;n=Math.min(n,Math.floor(((c.res[r]||0)*0.35)/x.u.cost[r]));} // troops take at most a third of a stockpile, buildings and research need the rest
     if(n>0){order[x.u.k]=(order[x.u.k]||0)+n;spent+=n*x.u.cost.money;}});
-  return spent>0?order:null;}
+  return spent>0?botMaat(c,order):null;}
 // Defender shape the bot can legitimately assume: scout report → fought memory of the owner → default garrison shape, scaled to the public defence number.
 function aiDefShape(c,r){const it=regionIntel(c,r.id);if(it&&it.comp&&Object.keys(it.comp).length)return Object.assign({},it.comp);
   const est=Math.round(aiGuessDef(c,r));const s=r.owner!=null&&c._seen&&c._seen[r.owner]&&(G.tick-c._seen[r.owner].tick)<=AI_SEEN_TTL?c._seen[r.owner].sh:null;const dummy=GARRISON_DUMMY;
@@ -5081,9 +5167,9 @@ function aiPactBlocks(c,r){if(!r||r.owner==null||c.clan==null||!G.diplomacy||!G.
   const st=typeof allianceDipBlocks==='function'?allianceDipBlocks(c,o):null;if(!st)return false;
   const B=_aiCtx(c).B;return !(B&&B.betray===o.clan&&st==='nap');}
 // Scout a region the honest way (influence + command point) and share the report with the alliance.
-function aiScoutAndShare(c,rid){const r0=cmdScoutRegion(c,rid);if(!r0||!r0.ok)return r0;p5ScoutMem(c,rid,r0);const cl=clanOf(c);
+function aiScoutAndShare(c,rid){const r0=cmdScoutRegion(c,rid,scanMissed(c,rid)&&c.res.influence>=SCOUT_COST*2?'large':undefined);if(!r0||!r0.ok)return r0;p5ScoutMem(c,rid,r0);const cl=clanOf(c);
   if(cl&&!(r0.data&&r0.data.miss)){const it=regionIntel(c,rid);if(it){let shared=false;try{const s=cmdShareIntel(c,rid);shared=!!(s&&s.ok);}catch(e){}
-    if(shared){const B=brainOf(cl);B.intel[rid]={lo:it.lo,hi:it.hi,tick:it.tick,by:c.id};}}}
+    if(shared){const B=brainOf(cl);B.intel[rid]={lo:it.lo,hi:it.hi,tick:it.tick,by:c.id,pl:it.pl};}}}
   return r0;}
 // Brain focus for aiDecide: a big pull toward the alliance war target (only regions whose alliance the AI actually knows).
 function brainFocusBonus(c,r){if(r.owner==null||c.clan==null)return 0;const B=_aiCtx(c).B;if(!B||B.target==null)return 0;
@@ -7361,9 +7447,9 @@ function p13NextHTML(b){const c=you();const r=p13Region(b);if(!c||!r)return '';c
     t=`<b>You held ${esc(r.name)}.</b> ${a?esc(a.name)+'’s army is going home weakened. ':''}${back?'Their nearest ground is '+esc(back.name)+': while their army is away, a strike back hurts most.':'Keep the garrison strong; they may come again.'}`;
     btn=(back?`<button class="btn sm" data-p13="attack" data-r="${back.id}" data-k="${esc(p13Key(b))}" style="margin:3px 6px 3px 0">⚔ Strike back</button>`:'')+B('🛡 Strengthen the defence','garrison');}
   return `<div class="card" style="margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--${won?'good':'warn'})"><div class="mono small" style="color:var(--gold);letter-spacing:1px;margin-bottom:4px">NOW WHAT?</div><div class="small">${t}</div><div class="row wrap mt" style="gap:0">${btn}</div></div>`;}
-function p13Hero(b){const bb=battleBadge(b);const won=p13Won(b);const big=b.protected?(b.youAtk?'BLOCKED':'SHIELD HELD'):won?(b.youAtk?'VICTORY':'DEFENDED'):(b.youAtk?'DEFEAT':'GROUND LOST');
-  return `<div style="text-align:center;padding:8px 8px 6px;border-radius:10px;background:linear-gradient(180deg,${won?'rgba(74,222,128,.16)':'rgba(239,68,68,.16)'},transparent)">
-    <div style="font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:2px;line-height:1.1;color:${won?'var(--good)':'var(--bad)'}">${big}</div>
+function p13Hero(b){let k30=0;const bb=battleBadge(b);const won=p13Won(b);const big=b.protected?(b.youAtk?'BLOCKED':'SHIELD HELD'):(!b.youAtk&&half27(b))?'LINE BROKEN':won?(b.youAtk?'VICTORY':'DEFENDED'):(b.youAtk?'DEFEAT':'GROUND LOST');
+  return `<div style="text-align:center;padding:8px 8px 6px;border-radius:10px;background:linear-gradient(180deg,${!b.youAtk&&half27(b)?(k30++?'var(--warn)':'rgba(245,158,11,.16)'):won?'rgba(74,222,128,.16)':'rgba(239,68,68,.16)'},transparent)">
+    <div style="font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:2px;line-height:1.1;color:${!b.youAtk&&half27(b)?(k30++?'var(--warn)':'rgba(245,158,11,.16)'):won?'var(--good)':'var(--bad)'}">${big}</div>
     <div class="mono small" style="color:${bb.bcol};letter-spacing:1px">${esc(bb.badge)}</div>
     <div style="margin-top:4px;font-weight:700">${esc(b.region||'')} <span class="muted small">${esc(b.coord||'')} · tick #${b.tick}</span></div></div>`;}
 function p13Show(list,idx){if(!list||!list.length)return;if(!document.getElementById('p13css')){const st=document.createElement('style');st.id='p13css';st.textContent='body:has(.p13m) .p9nudge{display:none!important}';document.head.appendChild(st);}document.querySelectorAll('.p9nudge').forEach(e=>e.remove());idx=idx||0;document.querySelectorAll('.p13m').forEach(e=>e.remove());const b=list[idx];p13Opened()[p13Key(b)]=1;
@@ -7452,7 +7538,7 @@ function p14After(){try{p14DefendAfter();}catch(e){}try{p14AttackAfter();}catch(
   const orig=lb.onclick;lb._p14=1;
   lb.onclick=async function(e){const tgt=typeof selTarget!=='undefined'&&selTarget!=null?_rgId(selTarget):null;const ui=v.querySelector('#ui');const com=ui&&typeof readInputs==='function'?readInputs(ui):{};
     if(!p14On()||!tgt||!fleetSize(com))return orig.call(this,e);let o=null;try{o=p14Odds(c,tgt,com);}catch(x){}
-    if(o&&o.blind){const a=await p14Ask(`You have never scouted <b>${esc(tgt.name)}</b>. You do not know what stands there, and blind attacks are how armies get lost. A scout costs ${SCOUT_COST} influence and 1 command point and shows the garrison.`,'Launch blind','<button class="btn sm" data-a="scout">🔍 Scout first</button><button class="btn ghost sm" data-a="cancel">Cancel</button>');
+    if(o&&o.blind){const a=await p14Ask(`You have never scouted <b>${esc(tgt.name)}</b>. You do not know what stands there, and blind attacks are how armies get lost. A scouting party costs ${full(SCOUT_COST/2)} to ${full(SCOUT_COST*2)} influence and 1 command point and shows the garrison.`,'Launch blind','<button class="btn sm" data-a="scout">🔍 Scout first</button><button class="btn ghost sm" data-a="cancel">Cancel</button>');
       if(a==='go')return orig.call(this,e);if(a==='scout'){const s=v.querySelector('[data-scout]');if(s)s.click();}return;}
     if(o&&o.ratio<0.7){const bu=p14BestUnit(c);const per=bu?power(c,'atk',{[bu]:1}):0;const more=bu&&per>0&&o.need?Math.ceil(o.need/per):null;
       const a=await p14Ask(`Your <b>${full(o.atk)}</b> attack against about <b>${full(o.def)}</b> defence at <b>${esc(tgt.name)}</b>: <b style="color:var(--bad)">${o.ratio<0.5?'you will be crushed':'you will very likely be repelled'}</b>.${o.need?` To take it you need about <b>${full(o.need)}</b> more attack${more?`, roughly ${full(more)} more ${esc((UBYK[bu]||{n:bu}).n)}`:''}.`:''}`,'Launch anyway','<button class="btn sm" data-a="recruit">Recruit first</button><button class="btn ghost sm" data-a="cancel">Cancel</button>');
@@ -7826,10 +7912,10 @@ function p18RaidTickFor(S,me){if(!me||me.isAI!==false||me.retired)return;const d
   if(G.tick<(S.nextRaids[me.id]||0))return;S.nextRaids[me.id]=G.tick+3;
   const money=me.res.money||0;if(money<2e7)return;const RC=p18RaidCache();const mine=RC.by.get(me.id)||[];if(!mine.length)return;const ais=RC.ais;
   const med=RC.med;if(money<Math.max(2e7,med*(d==='warlord'?1.2:2)))return;
-  const weakR=mine.filter(r=>!r.nexus).map(r=>({r,def:regionDef(r)})).sort((a,b)=>a.def-b.def)[0];if(!weakR)return;
+  const weakR=mine.filter(r=>!r.nexus).map(r=>({r,def:r.sv*45+r.pop/40000+r.infra*20/* the visible garrison, not the hidden army */})).sort((a,b)=>a.def-b.def)[0];if(!weakR)return;
   const busy=new Set(Object.values(S.tribs).filter(Boolean).map(t=>t.by)); // one demand per raider at a time
-  const raider=ais.filter(x=>!busy.has(x.id)&&(me.clan==null||x.clan!==me.clan)&&!(typeof bullyBlocked==='function'&&bullyBlocked(x,weakR.r))&&!(typeof sameTheaterAlly==='function'&&sameTheaterAlly(x,weakR.r))).map(x=>({x,a:power(x,'atk')*(d==='warlord'?0.5:0.4),dd:p18Near(RC.by.get(x.id)||[],[weakR.r]).d}))
-    .filter(o=>o.dd<500&&o.a>=weakR.def*(d==='warlord'?0.8:1.0)).sort((a,b)=>(b.a/Math.max(1,weakR.def)-b.dd/400)-(a.a/Math.max(1,weakR.def)-a.dd/400))[0];
+  const raider=ais.filter(x=>!busy.has(x.id)&&(me.clan==null||x.clan!==me.clan)&&!(typeof bullyBlocked==='function'&&bullyBlocked(x,weakR.r))&&!(typeof sameTheaterAlly==='function'&&sameTheaterAlly(x,weakR.r))).map(x=>({x,g:Math.max(1,aiGuessDef(x,weakR.r)),a:power(x,'atk')*(d==='warlord'?0.5:0.4),dd:p18Near(RC.by.get(x.id)||[],[weakR.r]).d}))
+    .filter(o=>o.dd<500&&o.a>=o.g*(d==='warlord'?0.8:1.0)).sort((a,b)=>(b.a/b.g-b.dd/400)-(a.a/a.g-a.dd/400))[0];
   if(!raider){S.nextRaids[me.id]=G.tick+6;return;}
   const amt=Math.round(money*(d==='warlord'?0.12:0.08));const x=raider.x;
   S.tribs[me.id]={by:x.id,name:x.name,tag:x.tag,amt,rid:weakR.r.id,until:G.tick+3,at:G.tick};
@@ -8021,10 +8107,10 @@ function p19Due(c){if(!c||!c.isAI||p19Off('ai'))return true;const st=(G.season&&
 // On a turn without a full decision an AI still keeps its army training, the way almost every AI does every turn:
 // the same budget rule and the same doctrine order as its own recruit choice (aiDecide), one command point.
 function p19KeepTraining(c){try{if(!c||c.retired||(c.cp||0)<1||typeof aiRecruitOrder!=='function')return;const p=c.pers||{};if(!regionsOf(c).length)return;
-  const budget=(c.res.money||0)*(.1+(p.mil||50)/100*.25);const dB=Math.min(budget,Math.max(0,(c.res.money||0)*0.6));if(dB<=0)return;
+  const budget=botLeger(c,(c.res.money||0)*(.1+(p.mil||50)/100*.25));const dB=Math.min(budget,Math.max(0,(c.res.money||0)*0.6));if(dB<=0)return;
   if(dB>2e5){const order=aiRecruitOrder(c,dB);if(order)cmdRecruitBatch(c,order);return;}
   // small treasuries buy one unit type, like the AI's own fallback: the cheapest unit it can field
-  const u=(typeof UNIT!=='undefined'?UNIT:[]).filter(x=>unitUnlocked(c,x)&&x.cost&&x.cost.money>0).sort((a,b)=>a.cost.money-b.cost.money)[0];if(u){const q=Math.floor(budget/u.cost.money);if(q>0)cmdRecruit(c,u.k,q);}}catch(e){}}
+  const u=(typeof UNIT!=='undefined'?UNIT:[]).filter(x=>unitUnlocked(c,x)&&x.cost&&x.cost.money>0).sort((a,b)=>a.cost.money-b.cost.money)[0];if(u){const q=Math.floor(budget/u.cost.money);const q1=q>0?botMaat(c,{[u.k]:q}):null;if(q1)cmdRecruit(c,u.k,q1[u.k]);}}catch(e){}}
 
 // ---------- SPEED 3: the save waits until the new turn is on screen ----------
 function p19SaveNow(){if(!P19.saveDue)return;P19.saveDue=false;clearTimeout(P19.saveT);P19.saveT=0;try{P19.realSave(P19.saveFast);}catch(e){}}
@@ -8591,9 +8677,9 @@ function renderLanding(){
       <a class="card" href="updates.html#if1" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.29 · RIVALS THAT GROW</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.29: Rivals that grow</div>
-            <div class="muted small mt">Computer nations now claim land from the start and attack with raids, assaults and offensives. Your lands show as cards, and screens carry less text.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.31 · HONEST SCOUTING</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.31: Honest scouting</div>
+            <div class="muted small mt">You choose how many troops to send scouting: more troops see more, but are seen more easily. On Veteran, attackers no longer pick on you as often.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -9929,7 +10015,7 @@ function protLabel(reason){return {shield:'Shield',beginner:'Beginner protection
 function battleBadge(b){let badge,bcol;const youAtk=b.youAtk;
   if(b.protected){badge='CAPTURE BLOCKED · '+protLabel(b.protReason).toUpperCase();bcol='var(--gold)';}
   else if(youAtk){badge=b.outcome==='captured'?'REGION CAPTURED':b.outcome==='partial'?'GROUND WON':b.outcome==='skirmish'?'SKIRMISH':'ASSAULT REPELLED';bcol=b.outcome==='captured'?'var(--good)':b.outcome==='partial'?'var(--warn)':b.outcome==='skirmish'?'var(--muted)':'var(--bad)';}
-  else{badge=b.outcome==='captured'?'REGION LOST':b.outcome==='partial'?'LINE HELD':b.outcome==='skirmish'?'PROBE REPELLED':'ATTACK REPELLED';bcol=b.outcome==='captured'?'var(--bad)':b.outcome==='partial'?'var(--warn)':b.outcome==='skirmish'?'var(--muted)':'var(--good)';}
+  else{badge=b.outcome==='captured'?'REGION LOST':b.outcome==='partial'?(half27(b)?'LAND NOT LOST YET':'LINE HELD'):b.outcome==='skirmish'?'PROBE REPELLED':'ATTACK REPELLED';bcol=b.outcome==='captured'?'var(--bad)':b.outcome==='partial'?'var(--warn)':b.outcome==='skirmish'?'var(--muted)':'var(--good)';}
   return {badge,bcol};}
 // Compact, collapsible battle row, small like the news feed; click to expand the full report.
 function unitBits(o){return Object.entries(o||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,n])=>full(n)+' '+((UBYK[k]||{n:k}).n)).join(' and ');}
@@ -10101,7 +10187,7 @@ function battleReportHTML(b){
   else if(!youAtk&&b.outcome!=='captured'&&eP<0.10&&fL>0)medal=['🧱','IRON WALL',`You held with under ${Math.max(1,Math.ceil(eP*100))}% losses.`];
   else if(kr>=1.4&&(good||b.outcome==='partial'))medal=[youAtk?'🔥':'🔥',youAtk?'CRUSHING BLOW':'CRUSHING DEFENCE',`You inflicted ${kr.toFixed(1)}× your own casualties.`];
   else if(!youAtk&&b.retreated)medal=['🏃','FORCED RETREAT',`The enemy withdrew with ${full(fHome)} units remaining.`];
-  else if(!youAtk&&good)medal=['🛡','THE LINE HELD','You absorbed the assault and kept the ground.'];
+  else if(!youAtk&&good&&!half27(b))medal=['🛡','THE LINE HELD','You absorbed the assault and kept the ground.'];
   else if(youAtk&&b.retreated)medal=['↩','LIVE TO FIGHT',`You pulled out and saved ${full(yHome)} units.`];
   else if(youAtk&&b.outcome==='partial')medal=['⚔','GROUND WON','You cleared the fight but not the hold, close.'];
   else if((youAtk&&d.I>0)||(!youAtk&&d.I<0))medal=['🧠','TACTICAL EDGE','Recon decided more than numbers did.'];
@@ -13966,7 +14052,7 @@ function storyHeroRecordE(me,b){try{if(!me||!b)return;if(b.atkId!==me.id&&b.defI
     else if(atk&&b.outcome==='captured'&&(+b.ratio||0)>=2){kind='rout';title='Decisive conquest';sev=3;}
     else if(atk&&b.outcome==='captured'){kind='capture';title='Region taken';sev=2;}
     else if(!atk&&b.outcome!=='captured'&&(+b.ratio||0)<=0.5){kind='stand';title='Assault crushed';sev=3;}
-    else if(!atk&&b.outcome!=='captured'){kind='hold';title='Line held';sev=1;}
+    else if(!atk&&b.outcome!=='captured'&&!half27(b)){kind='hold';title='Line held';sev=1;}
     else if(atk&&b.outcome!=='captured'&&ownLost>foeLost*1.5){kind='sacrifice';title='Costly assault';sev=1;}
     if(!kind)return;const L=me._heroes=me._heroes||[];
     L.unshift({tick:G.tick,kind,title,region:b.region,coord:b.coord,outcome:b.outcome,foeLost:Math.round(foeLost),ownLost:Math.round(ownLost),ratio:+b.ratio||0,youAtk:atk});if(L.length>24)L.length=24;
@@ -14028,7 +14114,7 @@ function campSoftAtk(atkC,defC){try{if(!atkC||!defC)return 1;const camp=campGet(
   if(mk==='deep_recon'||mk==='signals_scan'||mk==='infra_scan'||mk==='economy_scan'||mk==='field_recon')campNoteRecon(c,targetId,mk);
   else if(mk==='radar'||mk==='power'||mk==='unrest'||mk==='steal')campNoteShaping(c,targetId,mk);}}catch(e){}return r;};}
 if(typeof cmdFieldRecon==='function'){const _fr=cmdFieldRecon;cmdFieldRecon=function(c,targetId){const r=_fr.apply(this,arguments);try{if(r&&r.ok)campNoteRecon(c,targetId,'field recon');}catch(e){}return r;};}
-{const _sc=cmdScoutRegion;cmdScoutRegion=function(c,rid){const r=_sc.apply(this,arguments);try{if(r&&r.ok){const reg=_rgId(rid);if(reg&&reg.owner!=null&&reg.owner!==c.id)campNoteRecon(c,reg.owner,'scout '+reg.name);}}catch(e){}return r;};}
+{const _sc=cmdScoutRegion;cmdScoutRegion=function(c,rid){const r=_sc.apply(this,arguments);try{if(r&&r.ok&&!(r.data&&r.data.miss)){const reg=_rgId(rid);if(reg&&reg.owner!=null&&reg.owner!==c.id)campNoteRecon(c,reg.owner,'scout '+reg.name);}}catch(e){}return r;};}
 {const _op=cmdOp;cmdOp=function(c,rid,committed){const r=_op.apply(this,arguments);try{if(r&&r.ok){const reg=_rgId(rid);if(reg&&reg.owner!=null&&reg.owner!==c.id){const n=fleetSize(committed);
   if(n>0&&n<80)campNoteShaping(c,reg.owner,'probe on '+reg.name);else campNoteInvasion(c,reg.owner,'assault on '+reg.name);}}}catch(e){}return r;};}
 {const _acs=cmdLaunchACS;cmdLaunchACS=function(c,rid){const r=_acs.apply(this,arguments);try{if(r&&r.ok){const reg=_rgId(rid);if(reg&&reg.owner!=null&&reg.owner!==c.id)campNoteInvasion(c,reg.owner,'ACS on '+reg.name);}}catch(e){}return r;};}
@@ -14106,7 +14192,7 @@ function reconUnitSupport(c){try{const u=c.units||{};return (u.spec_ops||0)+(u.g
 {const _sb=startBattle;startBattle=function(c,f,r,prevOwner,defC){try{if(f&&f._intelMod&&f._intelMod>1){f.coord=(f.coord||1)*f._intelMod;}
   else if(f&&c&&defC){const mod=intelCombatMod(c,defC,r);if(mod>1)f.coord=(f.coord||1)*mod;}}catch(e){}return _sb.apply(this,arguments);};}
 {const _sc=cmdScoutRegion;cmdScoutRegion=function(c,rid){const r=_sc.apply(this,arguments);try{if(r&&r.ok&&c._regionIntel&&c._regionIntel[rid]){const it=c._regionIntel[rid];
-  const boost=Math.min(0.12,reconUnitSupport(c)/8000+(c.agents||0)/200);if(boost>0&&it.hi>it.lo){const mid=(it.lo+it.hi)/2;const half=(it.hi-it.lo)/2*(1-boost);
+  const boost=0;/* the scouting party itself decides the margin (scSolve) */if(boost>0&&it.hi>it.lo){const mid=(it.lo+it.hi)/2;const half=(it.hi-it.lo)/2*(1-boost);
     it.lo=Math.max(0,Math.round(mid-half));it.hi=Math.round(mid+half);it.conf=it.exact?100:Math.min(99,Math.round((it.conf||50)+boost*40));it._unitBacked=1;}
   if(c.id===G.you&&isSoloGame()&&boost>0.02&&c._regionIntel[rid]&&c._regionIntel[rid]._unitBacked)try{toast('🔭 Scout sharpened by recon units / agents');}catch(e){}}}catch(e){}return r;};}
 
@@ -14776,7 +14862,7 @@ function p173Treasury(){try{(G.clans||[]).forEach(cl=>{if(!cl||(cl.id+G.tick)%P1
 function p173ClanPunch(cl,sh){sh=sh||0.45;const L=clanMembers(cl).filter(m=>m&&m.isAI&&!m.retired&&regionsOf(m).length&&!p173Threat(m)).map(m=>power(m,'atk')*sh).sort((a,b)=>b-a).slice(0,ACS_MAX_FLEETS);return L.reduce((a,b)=>a+b,0);}
 function p173FarTarget(o,lc,punch){const home=regionsOf(o)[0];if(!home||!lc)return null;let best=null,bd=1e18;
   regionsOf(lc).forEach(r=>{if(r.nexus||(!p17Far(lc,r)&&!(lc.isAI===false&&typeof window.p74Leader==='function'&&window.p74Leader(lc))))return;try{if(napActive(o,lc.id))return;if(typeof newbieProtected==='function'&&newbieProtected(lc))return;}catch(e){return;}
-    const tv=travelFor(o,home,r);if(tv>ACS_MAX_WINDOW-1)return;const d=regionDef(r);if(d>punch/0.7)return;if(d+tv*400<bd){bd=d+tv*400;best={r,tv};}});return best;}
+    const tv=travelFor(o,home,r);if(tv>ACS_MAX_WINDOW-1)return;const d=botAan()?aiGuessDef(o,r):regionDef(r);if(d>punch/0.7)return;if(d+tv*400<bd){bd=d+tv*400;best={r,tv};}});return best;}
 function p173HuntOk(lc){if(!lc||lc.retired)return false;if(lc.isAI===false&&typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF&&(SOLO_DIFF.humBias||0)<0)return false;return true;} // Recruit: nobody hunts the human
 // the front-runner draws every alliance's strikes, when the alliance together can actually break a far region
 {const _pk=aiPickACSTarget;aiPickACSTarget=function(o,cl){const best=_pk.apply(this,arguments);try{const L=(typeof p170Lead==='function')?p170Lead():null;if(L==null||!cl)return best;const lc=G.countries[L];
@@ -14889,7 +14975,7 @@ function p180Strain(c){if(!c||!c.units)return 0;const m=+c.units.militia||0;if(m
 {const _pj=projection;projection=function(c){const p=_pj.apply(this,arguments);try{if(!c||!p||!p.cons||c._fog)return p;const ex=p180Strain(c);if(ex>0){p.cons.money=(p.cons.money||0)+ex;if(p.net)p.net.money=(p.net.money||0)-ex;p._p180=ex;}}catch(e){}return p;};}
 // 2. Smarter generals for alliance strikes too: an AI nation leads or joins a joint assault only when its alliance
 //    together can break the target (9.8 did this for single attacks).
-function p180AllianceCan(c,r,cl){try{if(!cl||typeof p173ClanPunch!=='function')return true;return p173ClanPunch(cl,0.5)>=regionDef(r)*1.0;}catch(e){return true;}}
+function p180AllianceCan(c,r,cl){try{if(!cl||typeof p173ClanPunch!=='function')return true;return p173ClanPunch(cl,0.5)>=(botAan()&&!r.nexus?aiGuessDef(c,r):regionDef(r))*1.0;}catch(e){return true;}}
 {const _l=cmdLaunchACS;cmdLaunchACS=function(c,rid){try{if(c&&c.isAI){const r=_rgId(rid);const cl=clanOf(c);if(r&&!p180AllianceCan(c,r,cl)){c._p180off=(c._p180off||0)+1;return err('Called off: the alliance would not break the defence.');}}}catch(e){}return _l.apply(this,arguments);};}
 {const _j=cmdJoinACS;cmdJoinACS=function(c,opId){try{if(c&&c.isAI){const op=(G.acs||[]).find(o=>o.id===opId);const r=op?_rgId(op.target):null;const cl=clanOf(c);if(r&&!p180AllianceCan(c,r,cl)){c._p180off=(c._p180off||0)+1;return err('Called off: the alliance would not break the defence.');}}}catch(e){}return _j.apply(this,arguments);};}
 // 3. The rival's spies work between strikes too: about every 30 turns they try one covert operation on you (raid, unrest or radar),
@@ -15029,13 +15115,13 @@ function p200Terr(u){try{const n=fleetSize(u||{});if(!n)return 1;const s=((u&&u.
 {const _sc200=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sc200.apply(this,arguments);
   try{if(res&&res.ok&&!(res.data&&res.data.miss)){const r=_rgId(rid);const o=r&&r.owner!=null?G.countries[r.owner]:null;const d=o&&o.units?(o.units.decoy||0):0;
     const it=c&&c._regionIntel&&c._regionIntel[rid];
-    if(it&&d>0){const tot=Math.max(1,fleetSize(o.units)-d);let f=1+Math.min(0.6,d*2/tot);if(c.tech&&c.tech.includes('deep_recon'))f=1+(f-1)/2;
+    if(it&&d>0){const tot=Math.max(1,fleetSize(o.units)-d);let f=1+Math.min(0.6,d*2/tot);if(c.tech&&c.tech.includes('deep_recon'))f=1+(f-1)/2;if(it.x!=null)f=1+(f-1)*(1-.7*it.x);/* a strong party sees through part of the decoys */
       it.lo=Math.round(it.lo*f);it.hi=Math.round(it.hi*f);if(it.comp){delete it.comp.decoy;for(const k in it.comp)it.comp[k]=Math.round(it.comp[k]*f);}it._p200=1;
       if(res.data){res.data.lo=it.lo;res.data.hi=it.hi;}}}}catch(e){}
   return res;};}
 // computer nations scout a nation before they strike it (so you get the radar warning and can do the maths too)
 {const _op200=cmdOp;cmdOp=function(c,rid,committed,opts){try{if(c&&c.isAI&&!c.retired){const r=_rgId(rid);
-    if(r&&r.owner!=null&&r.owner!==c.id&&!regionIntel(c,r.id)&&(c.res.influence||0)>=(typeof SCOUT_COST!=='undefined'?SCOUT_COST:200)*2&&(c.cp||0)>=2&&!(c._p200sc&&c._p200sc[r.id]===G.tick)){
+    if(r&&r.owner!=null&&r.owner!==c.id&&!regionIntel(c,r.id)&&(c.res.influence||0)>=(typeof SCOUT_COST!=='undefined'?SCOUT_COST:200)*2&&(c.cp||0)>=(botAan()?3:2)&&!(botAan()&&(c.shield||(opts&&opts.stealth&&(c.res.influence||0)<1800)||sameTheaterAlly(c,r)||sameAllianceMember(c,r)))&&!(c._p200sc&&c._p200sc[r.id]===G.tick)){
       (c._p200sc=c._p200sc||{})[r.id]=G.tick;try{cmdScoutRegion(c,r.id);}catch(e){}}}}catch(e){}
   return _op200.apply(this,arguments);};}
 // an ally always answers: when a member is attacked and nobody in the alliance is on the way, the closest ally who can make it in time sends a quarter of its army
@@ -15673,7 +15759,7 @@ function r25Strike(c,r,frac,need){
     else{R25D('old');return aiStrikeForce(c,r,frac,need);}}
   const home=r25Home(c);if(!fleetSize(home))return null;const want=Math.max(R25.WANT,need||0);
   let com=null;try{com=aiStrikeForce(c,r,frac,want);}catch(e){}if(!com||!fleetSize(com))com=r25Frac(home,Math.min(R25.MAXF,frac+0.3));
-  let T=null;const O25=peek?{peek:true}:{};try{T=r4Truth(c,r,com,O25);}catch(e){}if(!T||T.blind){R25D('noT');return aiStrikeForce(c,r,frac,need);}
+  let T=null;const O25=peek?{peek:true,fair:1}:{fair:1};try{T=r4Truth(c,r,com,O25);}catch(e){}if(!T||T.blind){R25D('noT');return aiStrikeForce(c,r,frac,need);}
   const last=R25.LAST&&T.blocked==='last';if((T.blocked&&!last)||(T.verdict==='protected'&&!last)){R25D('prot');r25Cool(c,r,R25.COOL);return null;}
   const ok=x=>x&&(last?(x.ratio>=want&&x.morale>0.3):(x.take&&x.ratio>=want));
   if(ok(T)){R25D(last?'take_last':'take');return com;}
@@ -15697,7 +15783,7 @@ function r4Truth(c,r,force,o){o=o||{};try{if(!c||!r)return null;const defC=r.own
   const F={};let n=0;for(const k in (force||{})){const v=Math.floor(+force[k]||0);if(v>0){F[k]=v;n+=v;}}if(n<=0)return null;
   const it=defC?regionIntel(c,r.id):null;const raw0=(defC&&c.isAI===false&&c._regionIntel)?c._regionIntel[r.id]:null;const stale=(!it&&raw0&&!raw0.miss&&raw0.comp&&Object.keys(raw0.comp).length)?raw0:null;if(defC&&!o.peek&&!it&&!stale)return {blind:true,verdict:'scout',ratio:0,attack:0,defence:0,needed:null,modifiers:[],protection:null,line:'Scout it first to see the defence.'};
   const home=homeFor(c,r);const tv=o.travel!=null?o.travel:(home?travelFor(c,home,r):1);const land=G.tick+Math.max(0,o.depart|0)+tv;
-  const atk=power(c,'atk',F);const dp=defenderPool(r,defC);let U=Object.assign({},dp.units);const rep0=it||stale;const SU=(c.isAI===false&&rep0&&rep0.comp&&Object.keys(rep0.comp).length)?Object.assign({},rep0.comp):null;/* owner rule: a human attacker is told what his scout report says, never what the defender has now or will have */
+  const atk=power(c,'atk',F);const dp=defenderPool(r,defC);let U=Object.assign({},dp.units);const rep0=it||stale||(o.fair&&defC?scKnown(c,r):null);const SU=((c.isAI===false||o.fair)&&rep0&&rep0.comp&&Object.keys(rep0.comp).length)?Object.assign({},rep0.comp):null;if(o.fair&&!SU&&defC&&!(c.clan!=null&&c.clan===defC.clan))return {blind:true,verdict:'scout',ratio:0,attack:0,defence:0,needed:null,modifiers:[],protection:null,line:''};/* owner rule: a human attacker is told what his scout report says, never what the defender has now or will have */
   const key=c.id+'|'+r.id+'|'+land+'|'+JSON.stringify(F)+'|'+fleetSize(U)+'|'+(o.coord||1)+'|'+(o.form||'')+'|'+Math.round(c.stab||0)+'|'+(o.nxhelp?'h':'')+'|'+(it?it.tick:'n')+(SU?'s'+fleetSize(SU):'')+(c.isAI===false?'|r'+c.ready:'')+(defC&&defC.isAI===false?'|d'+defC.ready:'');
   const t9=G.tick+(window.sgSig?sgSig():'');if(_r4Memo.t!==t9){_r4Memo={t:t9,m:{}};}else if(_r4Memo.m[key])return _r4Memo.m[key];
   /* help the fight will really see: stationed foreign garrisons fit under the siege cap that my own landing raises, and help already on its way arrives first */
@@ -16028,11 +16114,11 @@ function p224Tick(){if(window.__rdIn||window.__rdNa)return;if(G.tick%2)return;co
       const home=fleetSize(ai.units||{});if(home<40)continue;let inc=0;try{inc=(incomingTo(ai.id)||[]).length;}catch(e){}if(inc)continue;
       for(const r of regs){if(typeof p219Block==='function'&&p219Block(ai,r))continue;const hm=homeFor(ai,r);if(!hm)continue;const t=travelFor(ai,hm,r);if(t>P224.MAXT)continue;if(best&&vdLead(t)>=vdLead(best.t))continue;/* layer26_vd */
         const com={};for(const k in ai.units){const n=Math.floor((ai.units[k]||0)*P224.SHARE);if(n>0)com[k]=n;}if(!fleetSize(com))continue;
-        let B=null;try{B=battleCalc(ai,com,r,h,defenderPool(r,h).units,{});}catch(e){B=null;}if(!B||!B.wouldTake||!(B.ratio>=P224.NEED))continue;
+        let B=null;try{const _k=botAan()?scPool(ai,r,h):defenderPool(r,h).units;if(_k)B=battleCalc(ai,com,r,h,_k,{});}catch(e){B=null;}if(!B||!B.wouldTake||!(B.ratio>=P224.NEED))continue;
         best={ai,r,com,t};}}
     if(!best)return;const res=cmdOp(best.ai,best.r.id,best.com,{_p217:1});
     if(res&&res.ok){h._p224at=G.tick;try{const f=(best.ai.fleets||[])[best.ai.fleets.length-1];if(f&&f.target===best.r.id)f._p217='weak';}catch(e){}
-      try{if(typeof sitrep==='function')sitrep(h,'war','⚠ '+best.ai.name+' saw your weak defence at '+best.r.name+' and is marching on it.',{coord:best.r.coord,sev:2,go:'self'});}catch(e){}}
+      try{if(typeof sitrep==='function')sitrep(h,'war','⚠ '+best.ai.name+' thinks your defence is weak at '+best.r.name+' and is marching on it.',{coord:best.r.coord,sev:2,go:'self'});}catch(e){}}
   }catch(e){}});}
 if(typeof runTick==='function'){const _rt224=runTick;runTick=function(){const out=_rt224.apply(this,arguments);try{p224Tick();}catch(e){}return out;};}
 // the "Late season" banner came halfway through an 80-turn season: it now starts when about a third is left
@@ -16232,7 +16318,7 @@ if(PATCH_ON.savePrune&&typeof save==='function'){
           ()=>{if(G.candles)for(const k in G.candles)if(Array.isArray(G.candles[k]))G.candles[k]=G.candles[k].slice(-20);},
           ()=>{if(G.clusterChat)for(const k in G.clusterChat)if(Array.isArray(G.clusterChat[k]))G.clusterChat[k]=G.clusterChat[k].slice(0,20);},
           ()=>{(G.clans||[]).forEach(cl=>{if(cl&&Array.isArray(cl.forum))cl.forum=cl.forum.slice(0,25);});},
-          ()=>{(G.countries||[]).forEach(c=>{if(c&&c.id!==G.you&&c.isAI&&c._seen){let _n=null;try{if(_hop.call(c,'_seen')&&_pie.call(c,'_seen')&&typeof c.id==='number'){const s=JSON.stringify(c._seen,_rnd2);_n=typeof s==='string'?s.length+9:0;}}catch(e){_n=null;}
+          ()=>{if(botAan()&&P6.on)return;/* the browser database has no 2 MB limit: computer nations keep what they know of enemy armies */(G.countries||[]).forEach(c=>{if(c&&c.id!==G.you&&c.isAI&&c._seen){let _n=null;try{if(_hop.call(c,'_seen')&&_pie.call(c,'_seen')&&typeof c.id==='number'){const s=JSON.stringify(c._seen,_rnd2);_n=typeof s==='string'?s.length+9:0;}}catch(e){_n=null;}
             delete c._seen;if(_n===null||_hop.call(c,'_seen'))_sd=NaN;else _sd-=_n;}});},
           ()=>{if(Array.isArray(G.powerHist))G.powerHist=G.powerHist.slice(-20);}
         ];const _key=['news','battles','chronicle','candles','clusterChat','clans',null,'powerHist'];
@@ -16812,7 +16898,7 @@ function storyHeroRecord(b,res){
     else if(youAtk&&b.outcome==='captured'&&(+b.ratio||0)>=2){kind='rout';title='Decisive conquest';sev=3;}
     else if(youAtk&&b.outcome==='captured'){kind='capture';title='Region taken';sev=2;}
     else if(!youAtk&&b.outcome!=='captured'&&(+b.ratio||0)<=0.5){kind='stand';title='Assault crushed';sev=3;}
-    else if(!youAtk&&b.outcome!=='captured'){kind='hold';title='Line held';sev=1;}
+    else if(!youAtk&&b.outcome!=='captured'&&!half27(b)){kind='hold';title='Line held';sev=1;}
     else if(youAtk&&b.outcome!=='captured'&&ownLost>foeLost*1.5){kind='sacrifice';title='Costly assault';sev=1;}
     if(!kind)return;
     const entry={tick:G.tick,kind,title,region:b.region,coord:b.coord,outcome:b.outcome,
@@ -18249,7 +18335,8 @@ function staffRunMarshall(cl,me){
       const regs=typeof regionsOf==='function'?regionsOf(o):[];
       if(!regs.length)return;
       regs.forEach(r=>{
-        const def=typeof regionDef==='function'?regionDef(r):99999;
+        const it=regionIntel(me,r.id);if(!it||it.lo==null)return;/* the marshal knows only what was scouted */
+        const def=(it.lo+it.hi)/2;
         const sv=r.sv||50;
         // Prefer low def / high value
         cands.push({r,o,def,score:sv*10-def});
@@ -18257,7 +18344,7 @@ function staffRunMarshall(cl,me){
     });
     cands.sort((a,b)=>b.score-a.score);
     const top=cands.slice(0,3);
-    if(!top.length){staffReport(cl,'marshall',['No soft targets in range.'],0);return;}
+    if(!top.length){staffReport(cl,'marshall',['No scouted targets. Scout a land first, then I can advise.'],0);return;}
     top.forEach((t,i)=>{
       const lm=typeof landmarkOf==='function'?landmarkOf(t.r):null;
       lines.push((i===0?'Primary: ':'Alt: ')+t.r.name+' ('+t.r.coord+') · def ~'+full(Math.round(t.def))+' · '+t.o.tag+(lm?' · '+lm.n:''));
@@ -19471,7 +19558,7 @@ if(false){/*p158 engine*/
         const support=reconUnitSupport(c);
         const agents=c.agents||0;
         // Tighter estimate band
-        const boost=Math.min(0.12,support/8000+agents/200);
+        const boost=0;
         if(boost>0&&it.hi>it.lo){
           const mid=(it.lo+it.hi)/2;
           const half=(it.hi-it.lo)/2*(1-boost);
@@ -22785,7 +22872,7 @@ setInterval(()=>{try{ladder();champCard();}catch(e){}},500);
     box.innerHTML=`<div class="p198hd"><div class="em" style="background:${E(cl.color||'#4f8cff')}">${E(cl.tag||'')}</div><div><h3>${E(cl.name)}</h3><div class="sub">${mem.length} members · you are ${E(role(me.id))}</div></div>
         <div class="p198act"><button type="button" class="p198b ghost" data-p198mng="manage">Manage &amp; merge</button><button type="button" class="p198b ghost" data-p198mng="chat">Chat</button></div><div class="st"><div><b>${F(tot)}</b><span>Army power</span></div><div><b>${hits.length}</b><span>Under attack</span></div><div><b>${ops.length}</b><span>Strikes</span></div>${rank?`<div><b>${E(rank)}</b><span>Rank</span></div>`:''}</div></div>
       <div class="p198cols">
-        <div class="p198box def"><div class="p198k"><b>Defend</b><span>${hits.length?hits.length+' under attack':'all quiet'}</span></div>${hits.length?hits.slice(0,6).map(defRow).join(''):'<div class="p198none">'+(strijdRegel(c)||'Nobody in the alliance is under attack right now.')+'</div>'}</div>
+        <div class="p198box def"><div class="p198k"><b>Defend</b><span>${hits.length?hits.length+' under attack':'all quiet'}</span></div>${hits.length?hits.slice(0,6).map(defRow).join(''):'<div class="p198none">'+(strijdRegel(me)||'Nobody in the alliance is under attack right now.')+'</div>'}</div>
         <div class="p198box atk"><div class="p198k"><b>Attack together</b><span>${ops.length?ops.length+' joint strike'+(ops.length>1?'s':''):'none planned'}</span></div>${ops.length?ops.slice(0,6).map(opRow).join(''):`<div class="p198none">No joint strike is planned.${officer?'<br><button type="button" class="p198b gold" data-p220plan="1">Plan a strike</button>':'<br>Your officers plan them, you join here.'}</div>`}</div>
       </div>
       <div class="p198box" style="margin-top:16px"><div class="p198k"><span>Members</span><span>${mem.length}</span></div><div class="p198mem">${mem.map(memTile).join('')}</div></div>`;
@@ -25252,7 +25339,7 @@ function buildOne(c){const rg=regionsOf(c);if(!rg.length)return false;
   for(const [k,cap] of wants(c)){const d=_kx(BUILD,k);if(!d)continue;try{if(!buildUnlocked(c,d))continue;}catch(e){continue;}
     if(bTotal(c,k)+(c.queue||[]).filter(q=>q.k===k).length>=cap)continue;
     const sites=rg.slice().sort((a,b)=>{try{return regionFootprintUsed(c,a.id)-regionFootprintUsed(c,b.id);}catch(e){return 0;}});
-    for(const r of sites){let cost;try{cost=bcost(k,blevel(c,r.id,k));}catch(e){continue;}if(!afford(c,cost))break;if((c.res.money||0)-(cost.money||0)<2e6)break;
+    for(const r of sites){let cost;if(botAan()&&!botPast(c,r.id,k))continue;try{cost=bcost(k,botAan()?botNiv(c,r.id,k):blevel(c,r.id,k));}catch(e){continue;}if(botAan()&&botWacht(c,cost))break;if(!afford(c,cost))break;if((c.res.money||0)-(cost.money||0)<2e6)break;
       const res=cmdBuild(c,r.id,k);if(res&&res.ok){c._p262b=(c._p262b||0)+1;return true;}}}
   return false;}
 
@@ -25262,8 +25349,8 @@ function expandOne(c){const p=c.pers||{};const w=EXP[p.arch]||((p.expand||0)>55?
   const diff=(G.solo&&G.solo.diff)||'veteran';const ch=(diff==='recruit'?0.12:diff==='warlord'?0.4:0.25)*w;if(Math.random()>=ch)return false;
   const home=regionsOf(c);if(!home.length)return false;const nx=new Set([G.nexusId].concat(G.nexusIds||[]));
   const busy=new Set((c.fleets||[]).filter(f=>f&&f.status!=='done'&&f.status!=='returning').map(f=>f.target));
-  const atk=power(c,'atk');if(!(atk>0))return false;let best=null,bt=99,bd=1e18;
-  const _cl=new Set(home.map(h=>h.cluster));G.regions.forEach(r=>{if(r.owner!=null||!_cl.has(r.cluster)||r.nexus||nx.has(r.id)||r._p183s||r._p186s||busy.has(r.id))return;let hm=null,t=99;try{hm=homeFor(c,r);if(hm)t=travelFor(c,hm,r);}catch(e){}if(t>4)return;
+  const atk=power(c,'atk');if(!(atk>0))return false;let best=null,bt=99,bd=1e18;if(botAan()&&r10LandShut())return false;
+  const _cl=new Set(home.map(h=>h.cluster));G.regions.forEach(r=>{if(r.owner!=null||!_cl.has(r.cluster)||r.nexus||nx.has(r.id)||r._p183s||r._p186s||busy.has(r.id)||(botAan()&&((c._balCool&&c._balCool[r.id]>G.tick)||(_r10w&&_r10w.has(r.id)))))return;let hm=null,t=99;try{hm=homeFor(c,r);if(hm)t=travelFor(c,hm,r);}catch(e){}if(t>4)return;
     const d=regionDef(r);if(atk<d*1.6)return;if(t<bt||(t===bt&&d<bd)){best=r;bt=t;bd=d;}});
   if(!best)return false;const f=Math.min(1,bd*1.8/atk);if(f>0.6)return false;const com={};for(const k in (c.units||{})){const n=Math.ceil((c.units[k]||0)*f);if(n>0)com[k]=n;}
   if(!Object.keys(com).length)return false;let res=null;try{res=cmdOp(c,best.id,com,{});}catch(e){}if(res&&res.ok){c._p262x=(c._p262x||0)+1;return true;}return false;}
@@ -26902,7 +26989,7 @@ function mark(c,rid,quiet){const cl=clanOf(c);if(!cl)return {ok:false,error:'Joi
   const r=_rgId(rid);L.push({rid,by:c.id,tick:G.tick});try{clanPost(cl,c.id,'🎯 Marked '+r.name+' ('+r.coord+') as alliance target.','war');}catch(e){}return {ok:true};}
 function teamIntel(cl,rid){let best=null;clanMembers(cl).forEach(m=>{const it=m._regionIntel&&m._regionIntel[rid];if(it&&!it.miss&&(!window.kmOwn||kmOwn(it,rid))&&(!best||it.tick>best.tick))best=Object.assign({by:m.id},it);});return best&&G.tick-best.tick<=TTL()?(window.sgFix&&G.countries[G.you]&&G.countries[G.you].clan===cl.id?sgFix(best,rid):best):null;}
 try{window.teamIntel=teamIntel;}/* 26.3: the layers ask for it (joint-attack sheet, scout lines); it was closed over here, so alliance scouts never reached them */catch(e){}
-if(typeof cmdScoutRegion==='function'){const _sr30=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sr30.apply(this,arguments);try{const it=c&&c._regionIntel&&c._regionIntel[rid];const r=_rgId(rid);if(res&&res.ok&&it&&!it.miss&&r){it.flags=flagsFor(c,r,it).map(f=>f[1]);
+if(typeof cmdScoutRegion==='function'){const _sr30=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sr30.apply(this,arguments);try{const it=c&&c._regionIntel&&c._regionIntel[rid];const r=_rgId(rid);if(res&&res.ok&&it&&!it.miss&&r){it.flags=scFlags(flagsFor(c,r,it),it).map(f=>f[1]);
     const cl=clanOf(c);if(cl){(cl._scouts=cl._scouts||[]).unshift({rid,by:c.id,tick:G.tick});if(cl._scouts.length>20)cl._scouts.length=20;
       const opp=it.flags.filter(f=>/^(Weak|Army abroad)/.test(f));if(opp.length){if(c.isAI){if(Math.random()<0.5)mark(c,rid,true);}else{try{sitrep(c,'intel','🎯 FOUND IT: '+r.name+' ('+r.coord+'): '+opp.join(', ')+'. Mark it for your alliance.',{coord:r.coord,sev:2,go:'p250a'});}catch(e){}}}}}}catch(e){}return res;};try{window.cmdScoutRegion=cmdScoutRegion;}catch(e){}}
 if(typeof aiPickACSTarget==='function'){const _pk30=aiPickACSTarget;aiPickACSTarget=function(o,cl){try{if(cl){const L=marks(cl);for(const m of L.slice().reverse()){const r=_rgId(m.rid);if(!r)continue;const tv=acsTravel(o,r);if(tv<=(typeof ACS_MAX_WINDOW!=='undefined'?ACS_MAX_WINDOW:12)-1&&!sameTheaterAlly(o,r)&&!(typeof napActive==='function'&&napActive(o,r.owner)))return {r,tv};}}}catch(e){}return _pk30.apply(this,arguments);};try{window.aiPickACSTarget=aiPickACSTarget;}catch(e){}}
@@ -26910,9 +26997,9 @@ function chips(fl){return fl.map(f=>'<span class="p292c '+f[0]+'">'+E(f[1])+'</s
 function reportsHTML(c){const I=(typeof scReports==='function'?scReports(c):(c._regionIntel||{}));const all=Object.keys(I).map(k=>({rid:+k,it:I[k]})).filter(x=>x.it&&!x.it.miss&&_rgId(x.rid)&&_rgId(x.rid).owner!==c.id).sort((a,b)=>b.it.tick-a.it.tick);
   const fresh=all.filter(x=>G.tick-x.it.tick<=TTL()).slice(0,12),old=all.filter(x=>G.tick-x.it.tick>TTL()).slice(0,8);const inCl=c.clan!=null;const cl=clanOf(c);const mk=cl?marks(cl):[];
   const army=it=>{try{const L=Object.entries(it.comp||{}).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);if(!L.length)return '';return L.slice(0,5).map(a=>F(a[1])+' '+E(((typeof UBYK!=='undefined'&&UBYK[a[0]])||{n:a[0]}).n)).join(', ')+(L.length>5?', and '+(L.length-5)+' more kinds':'');}catch(e){return '';}};
-  const head='<div class="p292"><div class="p278wh">'+(c.clan!=null?'Scout reports of you and your alliance':'Your scout reports')+' · the army you saw, and what to do</div>';const costLn='<div class="p250s p86cost">A scout costs '+(typeof SCOUT_COST!=='undefined'?F(SCOUT_COST):'some')+' influence and 1 command point.</div>';
+  const head='<div class="p292"><div class="p278wh">'+(c.clan!=null?'Scout reports of you and your alliance':'Your scout reports')+' · the army you saw, and what to do</div>';const costLn='<div class="p250s p86cost">A scouting party costs '+F(SCOUT_COST/2)+' to '+F(SCOUT_COST*2)+' influence, by its size, and 1 command point.</div>';
   if(!all.length)return head+'<div class="p278wr"><div><b>No reports yet</b><div class="p250s">Press Scout on a land below.</div></div></div>'+costLn+'</div>';
-  return head+fresh.map(x=>{const r=_rgId(x.rid);const o=r.owner!=null?G.countries[r.owner]:null;const fl=flagsFor(c,r,x.it);const marked=mk.some(m=>m.rid===r.id);const age=G.tick-x.it.tick;const a=army(x.it);
+  return head+fresh.map(x=>{const r=_rgId(x.rid);const o=r.owner!=null?G.countries[r.owner]:null;const fl=flagsFor(c,r,x.it).filter(f=>/^Weak|^Shield/.test(f[1])||(x.it.flags||[]).indexOf(f[1])>=0);/* what the scouts saw then, not what is true now */const marked=mk.some(m=>m.rid===r.id);const age=G.tick-x.it.tick;const a=army(x.it);
     return '<div class="p278wr"><div>'+xyBtn(r.coord)+' <b>'+E(r.name)+'</b> <span class="muted">'+(o?E(o.name):'empty land')+' · '+(x.it.by!=null&&x.it.by!==c.id?'scouted by '+E((G.countries[x.it.by]||{}).name||'an ally')+' · ':'')+(age?age+(age===1?' turn old':' turns old'):'this turn')+' · good for '+Math.max(0,TTL()-age)+' more</span><div class="p250s">defence '+(x.it.exact?F(x.it.hi):F(x.it.lo)+' to '+F(x.it.hi))+(x.it.conf?' · '+x.it.conf+'% sure':'')+'</div>'+(a?'<div class="p250s">'+a+'</div>':'')+(fl.length?'<div>'+chips(fl)+'</div>':'')+'</div><div class="p278wb2">'+(inCl&&!marked&&o?'<button type="button" class="btn sm p250btn'+(fl.some(f=>f[0]==='good')?' p250main':'')+'" data-p292mark="'+r.id+'">Mark for alliance</button>':marked?'<span class="p292c good">marked</span>':'')+'<button type="button" class="btn sm ghost p250btn" data-p288="'+r.id+'">Attack</button><button type="button" class="btn sm ghost p250btn" data-p278calc="a|'+r.id+'">Calculator</button></div></div>';}).join('')+
    old.map(x=>{const r=_rgId(x.rid);const o=r.owner!=null?G.countries[r.owner]:null;const age=G.tick-x.it.tick;const a=army(x.it);
     return '<div class="p278wr p86old"><div>'+xyBtn(r.coord)+' <b>'+E(r.name)+'</b> <span class="muted">'+(o?E(o.name):'empty land')+' · '+age+' turns old</span><div class="p250s"><b class="warn">Old report</b>: the army may have changed. Then: defence '+F(x.it.hi)+(a?' · '+a:'')+'</div></div><div class="p278wb2"><button type="button" class="btn sm p250btn" data-p250="scout" data-id="'+r.id+'">Scout again</button></div></div>';}).join('')+costLn+'</div>';}
@@ -26939,7 +27026,7 @@ function intelHTML(c){const cl=clanOf(c);if(!cl)return '';const mk=marks(cl);con
    last seen. Top line: biggest threat and strongest economy. ---------- */
 function dos(cl){return cl._dos||(cl._dos={});}
 function noteSeen(c,o){try{const cl=clanOf(c);if(!cl||!o||o.clan==null||o.clan===cl.id)return;const d=dos(cl);const x=d[o.clan]||(d[o.clan]={first:G.tick,last:G.tick,seen:[]});x.last=G.tick;if(x.seen.indexOf(o.id)<0)x.seen.push(o.id);}catch(e){}}
-if(typeof cmdScoutRegion==='function'){const _sr31=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sr31.apply(this,arguments);try{const r=_rgId(rid);if(res&&res.ok&&r&&r.owner!=null)noteSeen(c,G.countries[r.owner]);}catch(e){}return res;};try{window.cmdScoutRegion=cmdScoutRegion;}catch(e){}}
+if(typeof cmdScoutRegion==='function'){const _sr31=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_sr31.apply(this,arguments);try{const r=_rgId(rid);if(res&&res.ok&&!(res.data&&res.data.miss)&&r&&r.owner!=null)noteSeen(c,G.countries[r.owner]);}catch(e){}return res;};try{window.cmdScoutRegion=cmdScoutRegion;}catch(e){}}
 function stars(n){n=Math.max(0,Math.min(5,Math.round(n)));return '<span class="p293s" aria-label="'+n+' of 5">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>';}
 function intelDB(c){const me=clanOf(c);if(!me)return '';const D=dos(me);
   const L=(G.clans||[]).filter(x=>clanMembers(x).length).map(x=>{const M=clanMembers(x);let mil=0,eco=0;M.forEach(m=>{try{mil+=power(m,'atk');}catch(e){}try{eco+=projection(m).gdp||0;}catch(e){}});return {x,M,mil,eco,score:clanScore(x)};}).sort((a,b)=>b.score-a.score);
@@ -27111,11 +27198,11 @@ if(typeof techMult==='function'){const _tx33=techMult;techMult=function(c){const
 function acsMark(cl){try{const op=(G.acs||[]).filter(o=>o.clan===cl.id).sort((a,b)=>b.id>a.id?1:-1)[0];if(op)(op.fleets||[]).forEach(f=>{const o=G.countries[f.owner];if(o)o._acsLand=op.landTick;});return op;}catch(e){return null;}}
 if(typeof cmdJoinACS==='function'){const _j33=cmdJoinACS;cmdJoinACS=function(c,opId){const res=_j33.apply(this,arguments);try{if(res&&res.ok){const op=(G.acs||[]).find(x=>x.id===opId);if(op)c._acsLand=op.landTick;if(has33(c,'op_plan'))c.res.influence+=150;}}catch(e){}return res;};try{window.cmdJoinACS=cmdJoinACS;}catch(e){}}
 if(typeof cmdLaunchACS==='function'){const _l33=cmdLaunchACS;cmdLaunchACS=function(c){const res=_l33.apply(this,arguments);try{if(res&&res.ok){const cl=clanOf(c);if(cl)acsMark(cl);if(has33(c,'op_plan'))c.res.influence+=300;}}catch(e){}return res;};try{window.cmdLaunchACS=cmdLaunchACS;}catch(e){}}
-if(typeof cmdScoutRegion==='function'){const _s33=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_s33.apply(this,arguments);try{if(res&&res.ok&&c){if(has33(c,'sig_int')&&!c._freeScout&&c.isAI!==false)c.res.influence+=Math.round((typeof SCOUT_COST!=='undefined'?SCOUT_COST:200)/2);
+if(typeof cmdScoutRegion==='function'){const _s33=cmdScoutRegion;cmdScoutRegion=function(c,rid){const res=_s33.apply(this,arguments);try{if(res&&res.ok&&c){if(has33(c,'sig_int')&&!c._freeScout&&c.isAI!==false)c.res.influence+=Math.round(((res.data&&res.data.cost)||0)/2);
   const it=c._regionIntel&&c._regionIntel[rid];if(has33(c,'recon_net')&&it&&!it.miss&&(it.flags||[]).some(f=>/^(Weak|Army abroad)/.test(f))&&clanOf(c)){const cl=clanOf(c);if(!marks(cl).some(m=>m.rid===rid))mark(c,rid,true);}}}catch(e){}return res;};try{window.cmdScoutRegion=cmdScoutRegion;}catch(e){}}
 function spyTick(c){const cl=clanOf(c);let r=null;if(cl){const L=marks(cl);const m=L[L.length-1];if(m)r=_rgId(m.rid);}if(!r&&typeof nexus==='function'){const nx=nexus();if(nx&&nx.owner!=null&&nx.owner!==c.id)r=nx;}
-  if(!r||r.owner===c.id)return;const SC=(typeof SCOUT_COST!=='undefined'?SCOUT_COST:200);c.res.influence+=SC;c.cp=(c.cp||0)+1;c._freeScout=1;let res=null;try{res=cmdScoutRegion(c,r.id);}catch(e){}c._freeScout=0;
-  if(!res||!res.ok){c.res.influence-=SC;c.cp=Math.max(0,c.cp-1);}else if(!c.isAI){try{sitrep(c,'intel','🛰 Your spy network scouted '+r.name+' ('+r.coord+').',{coord:r.coord,sev:1,go:'p250a'});}catch(e){}}}
+  if(!r||r.owner===c.id)return;const SC=(typeof SCOUT_COST!=='undefined'?SCOUT_COST:200);c._freeScout=1;let res=null;try{res=cmdScoutRegion(c,r.id);}catch(e){}c._freeScout=0;
+  if(res&&res.ok&&!c.isAI){try{sitrep(c,'intel','🛰 Your spy network scouted '+r.name+' ('+r.coord+').',{coord:r.coord,sev:1,go:'p250a'});}catch(e){}}}
 function gridTick(c){const cl=clanOf(c);if(!cl)return;const mine=c._regionIntel=c._regionIntel||{};const ttl=(typeof SCOUT_TTL!=='undefined'?SCOUT_TTL:12);clanMembers(cl).forEach(m=>{if(m===c||!m._regionIntel)return;for(const rid in m._regionIntel){const it=m._regionIntel[rid];if(!it||it.miss||G.tick-it.tick>ttl)continue;const r=_rgId(+rid)||_rgId(rid);if(r&&r.owner===c.id)continue;if(!mine[rid]||mine[rid].tick<it.tick)mine[rid]=Object.assign({},it,{shared:1});}});}
 function aiResearch33(c){if((c.rq||[]).length||(c.cp||0)<2)return;const cl=clanOf(c);if(!cl)return;const P=PATHS.find(p=>p.k===aiFocus(cl));if(!P)return;const AIO={war:['mil_combined','op_plan','ally_coord','mil_air','mass_mob','mil_advanced','war_econ','siegecraft'],intel:['recon_net','sig_int','spy_net','deep_recon','intel_grid','radar_grid'],dip:['foreign_aff','trade_acc','mil_treaty','coalition','global_inf'],def:['armor','fortify','radar_grid','deception']};
   const t=(AIO[P.k]||P.ks).map(k=>_kx(TECH,k)).find(t=>t&&!has33(c,t.k)&&(t.req||[]).every(r=>has33(c,r))&&!(t.excludes||[]).some(e=>has33(c,e)));
@@ -27252,7 +27339,7 @@ if(VIEWS&&VIEWS.p250a){const _a34=VIEWS.p250a;VIEWS.p250a=function(v){const r=_a
 
 /* 35. AI uses the alliance treasury: surplus above storage goes in, officers take what they run short of */
 function aiTreasury(c){if(window.__rdIn||window.__rdNa)return;const cl=clanOf(c);if(!cl||!cl.treasury||typeof cmdDonate!=='function')return;const R=(typeof RES!=='undefined'?RES:['money','food','energy','steel','fuel','electronics','research','influence']);
-  R.forEach(r=>{if(r==='money'||r==='influence')return;let cap=0;try{cap=capOf(c,r);}catch(e){}if(!cap||!isFinite(cap))return;const have=c.res[r]||0;if(have>cap*0.85){const amt=Math.floor(have-cap*0.7);if(amt>200){try{cmdDonate(c,r,amt,true);}catch(e){}}}});
+  R.forEach(r=>{if(r==='money'||r==='influence')return;let cap=0;try{cap=capOf(c,r);}catch(e){}if(!cap||!isFinite(cap))return;const have=c.res[r]||0;if(have>cap*0.85){const amt=Math.floor(have-cap*0.7);if(amt>200&&botGift(c,r,amt)){try{cmdDonate(c,r,amt,true);}catch(e){}}}});
   const role=cl.roles&&cl.roles[c.id];if((role!=='leader'&&role!=='officer')||typeof cmdWithdraw!=='function')return;if((c.id%8)!==(G.tick%8))return;
   let pj=null;try{pj=projection(c);}catch(e){}if(!pj||!pj.net)return;R.forEach(r=>{const n=pj.net[r]||0;if(n>=0)return;const have=c.res[r]||0;const left=have/-n;if(left>5)return;const pot=cl.treasury[r]||0;if(pot<=0)return;
     const want=Math.floor(Math.min(-n*8,pot*(role==='leader'?0.5:0.39)));if(want>0){try{cmdWithdraw(c,r,want);}catch(e){}}});}
@@ -27616,7 +27703,7 @@ if(typeof window.p218Replay==='function'){const _rp56=window.p218Replay;window.p
 
 /* 59a. A computer general judges a land by what he knows: a scouted land by his report, an unscouted one by a rough
    guess (up to 15% off, a new guess every 10 turns). So he can be wrong, and you cannot count on the exact minimum. */
-window.p59seen=function(c,r){try{const k=aiKnownDef(c,r);if(k!=null)return k;const d=regionDef(r);let h=((c.id+1)*73856093)^((r.id+1)*19349663)^((Math.floor(G.tick/10)+1)*83492791);h=Math.abs(h)%1000/1000;return d*(0.85+0.3*h);}catch(e){return regionDef(r);}};
+window.p59seen=function(c,r){try{const k=aiKnownDef(c,r);if(k!=null)return k;const d=(typeof botAan==='function'&&botAan()&&r.owner!=null)?aiGuessDef(c,r):regionDef(r);let h=((c.id+1)*73856093)^((r.id+1)*19349663)^((Math.floor(G.tick/10)+1)*83492791);h=Math.abs(h)%1000/1000;return d*(0.85+0.3*h);}catch(e){return regionDef(r);}};
 /* 59. A computer nation with a plan: when it is set on you and has scouted a weak land of yours, it first sends a small
    army at another land to pull your defence away, and two turns later strikes the weak one. */
 (function(){
@@ -28550,7 +28637,7 @@ const EXPAND_MIN=60,DEF_MARGIN=1.3,GUESS_SCALE=0.6;
 let _pc=null,_pt=-1;function pool(r,o){if(_pt!==G.tick||!_pc){_pc=new Map();_pt=G.tick;}const key=r.id*100000+o.id;const hit=_pc.get(key);if(hit!==undefined)return hit;const v=pool0(r,o);_pc.set(key,v);return v;}
 function pool0(r,o){let U;try{U=mergeUnits([garrisonUnits(r),p17Far(o,r)?p17Reach(o.units,o):o.units]);}catch(e){return null;}try{return power(o,'def',U);}catch(e){return null;}}
 try{if(typeof aiKnownDef==='function'){const _k=aiKnownDef;aiKnownDef=function(c,r){const base=_k.apply(this,arguments);try{if(base==null||!c||!r||r.owner==null||r.owner===c.id)return base;
-    const o=G.countries[r.owner];if(!o||o.retired)return base;const p=pool(r,o);if(!(p>0))return base;return Math.min(base,p*DEF_MARGIN);}catch(e){return base;}};try{window.aiKnownDef=aiKnownDef;}catch(e){}}}catch(e){}
+    const o=G.countries[r.owner];if(!o||o.retired)return base;const p=pool(r,o);if(!(p>0))return base;if(typeof botAan==='function'&&botAan()){const it=scKnown(c,r);return it&&it.pl>0?Math.min(base,it.pl*DEF_MARGIN):base;}return Math.min(base,p*DEF_MARGIN);}catch(e){return base;}};try{window.aiKnownDef=aiKnownDef;}catch(e){}}}catch(e){}
 try{if(typeof aiGuessDef==='function'){const _g=aiGuessDef;aiGuessDef=function(c,r){const k=aiKnownDef(c,r);if(k!=null)return k;return _g.apply(this,arguments)*GUESS_SCALE;};try{window.aiGuessDef=aiGuessDef;}catch(e){}}}catch(e){}
 try{if(typeof aiDecide==='function'){const _d=aiDecide;aiDecide=function(c){try{if(c&&c.isAI&&c.pers&&!c._p301){c._p301=1;if((c.pers.expand||0)<EXPAND_MIN)c.pers.expand=EXPAND_MIN;}}catch(e){}return _d.apply(this,arguments);};try{window.aiDecide=aiDecide;}catch(e){}}}catch(e){}
 })();
@@ -31122,8 +31209,8 @@ function release(){if(HOLD){clearTimeout(HOLD.t1);HOLD=null;}Object.keys(IMP).fo
 function skip(){if(HOLD)release();}
 document.addEventListener('click',e=>{if(HOLD&&!(e.target.closest&&e.target.closest('[data-pbt9]')))skip();},true);
 function recFor(p){try{return (G.battles||[]).find(b=>b&&b.coord===p.coord&&b.tick>=p.tick&&(b.youAtk||b.defId===G.you));}catch(e){return null;}}
-function outcome(b){if(!b)return null;const won=typeof p13Won==='function'?!!p13Won(b):false;const big=b.protected?(b.youAtk?'BLOCKED':'SHIELD HELD'):won?(b.youAtk?'VICTORY':'DEFENDED'):(b.youAtk?'DEFEAT':'GROUND LOST');
-  const sub=b.protected?'Protection stopped the capture.':(window.__syUit&&__syUit(b))?E(__syUit(b).s):b.retreated?(b.youAtk?'You pulled back.':'They pulled back.'):b.outcome==='captured'?(b.youAtk?E(b.region)+' is yours now.':E(b.region)+' has fallen.'):b.outcome==='partial'?'The fight is won, the ground is not taken.':(b.youAtk?'The land holds.':E(b.region)+' is held.');
+function outcome(b){if(!b)return null;const won=typeof p13Won==='function'?!!p13Won(b):false;const big=b.protected?(b.youAtk?'BLOCKED':'SHIELD HELD'):(!b.youAtk&&half27(b))?'LINE BROKEN':won?(b.youAtk?'VICTORY':'DEFENDED'):(b.youAtk?'DEFEAT':'GROUND LOST');
+  const sub=b.protected?'Protection stopped the capture.':(window.__syUit&&__syUit(b))?E(__syUit(b).s):b.retreated?(b.youAtk?'You pulled back.':'They pulled back.'):b.outcome==='captured'?(b.youAtk?E(b.region)+' is yours now.':E(b.region)+' has fallen.'):b.outcome==='partial'?(!b.youAtk&&half27(b)?'They broke the line. Another army decides over the land.':'The fight is won, the ground is not taken.'):(b.youAtk?'The land holds.':E(b.region)+' is held.');
   return {won,big,sub};}
 function showFin(card,p){const oc=p.oc;if(!oc||!card)return;card.classList.add('fin',oc.won?'out-w':'out-l');const s=card.querySelector('.pbt9out');if(s){s.querySelector('strong').textContent=oc.big;s.querySelector('span').innerHTML=oc.sub;}}
 function animate(h){const keys=Object.keys(IMP);let any=false;
@@ -32321,7 +32408,7 @@ function resultLine(b){try{const won=typeof p13Won==='function'&&p13Won(b);const
   if(b.protected)return 'The land is protected, so it cannot change hands yet.'+cost;
   if(window.__syUit&&__syUit(b))return nm+': '+__syUit(b).s+' Your fight there stopped.'+cost;if(b.retreated)return (b.youAtk?'You pulled back from ':'The attackers pulled back from ')+nm+'.'+cost;
   if(b.youAtk)return won?(b.outcome==='captured'?'You took '+nm+'.':'You won the fight at '+nm+', but the ground was not taken.')+cost:(typeof p17Stale==='function'&&p17Stale(b)?'You won the fight at '+nm+', but not by enough to take the land. The attack must be 125% as strong as the defence.':'Your attack on '+nm+' failed.')+cost;
-  return won?nm+' held.'+cost:nm+' has fallen.'+cost;}catch(e){return '';}}
+  return won?(!b.youAtk&&half27(b)?'They broke the line at '+nm+'. Another army decides over the land.':nm+' held.')+cost:nm+' has fallen.'+cost;}catch(e){return '';}}
 
 /* the result window: built here, so it does not depend on the older hold-and-queue code that could leave it waiting for the next click */
 function showRes(list,idx){idx=idx||0;const b=list[idx];if(!b)return;try{p13Opened()[p13Key(b)]=1;}catch(e){}
@@ -35234,7 +35321,7 @@ window.__av11op={paint,ops,known,rowHTML};})();
 (function(){'use strict';if(typeof window==='undefined'||typeof cmdScoutRegion!=='function')return;
 const _s=cmdScoutRegion;
 const w=function(c,rid){let prev=null;try{const p0=(c&&c._regionIntel||{})[rid];if(p0&&!p0.miss)prev=p0;else if(p0&&p0.prev)prev=p0.prev;}catch(e){}const res=_s.apply(this,arguments);const fix=x=>{try{if(x&&x.ok&&x.data&&x.data.miss){const it=(c._regionIntel||{})[rid];if(it&&it.miss&&prev&&!it.prev)it.prev=prev;return x;}if(!x||!x.ok)return x;const r=_rgId(rid);if(!r||r.owner==null)return x;const o=G.countries[r.owner];
-    const it=(c._regionIntel||{})[rid];if(!it||it.miss||it.tick!==G.tick||it._av11)return x;const pool=defenderPool(r,o);const add=Math.round(pool.used||0);it._av11=1;if(add<=0)return x;
+    const it=(c._regionIntel||{})[rid];if(!it||it.miss||it.tick!==G.tick||it._av11)return x;const pool=defenderPool(r,o);const add=Math.round((pool.used||0)*(it.e||1));it._av11=1;if(add<=0)return x;
     if(it.lo!=null)it.lo=Math.round(it.lo+add);if(it.hi!=null)it.hi=Math.round(it.hi+add);if(it.d!=null)it.d=Math.round(it.d+add);it.allied=add;
     if(c.isAI===false){try{sitrep(c,'intel','🔍 '+r.name+': allies of the owner have about '+(typeof fmt==='function'?fmt(add):add)+' defence stationed there. It is in the report.',{coord:r.coord,sev:1});}catch(e){}}}catch(e){}return x;};
   return (res&&typeof res.then==='function')?res.then(fix):fix(res);};
@@ -38851,7 +38938,7 @@ window.foChip=function(cl,o,need){try{var miss=need-(o.res.influence||0);if(miss
   if(L.reduce(function(s,m){return s+m.res.influence-200;},0)<miss)return false;for(var i=0;i<L.length&&miss>0;i++){var v=Math.min(miss,Math.ceil((L[i].res.influence-200)/2));if(i===L.length-1)v=Math.min(miss,L[i].res.influence-200);L[i].res.influence-=v;o.res.influence+=v;miss-=v;}
   for(i=0;i<L.length&&miss>0;i++){v=Math.min(miss,Math.max(0,L[i].res.influence-200));L[i].res.influence-=v;o.res.influence+=v;miss-=v;}return miss<=1e-6;}catch(e){return false;}};
 window.foStrike=function(cl,o,r,com,off){try{var am=acsAiMods(cl,com,fleetSize(o.units||{})),pk=acsAiPick(o,cl,r,com,off,am,false),U=Object.assign({},com);(pk.parts||[]).slice(0,ACS_MAX_FLEETS-1).forEach(function(p){for(var k in p.units)U[k]=(U[k]||0)+p.units[k];});
-  var T=r4Truth(o,r,U,{peek:true,travel:off});return T&&T.ratio>0&&!T.blocked?T.ratio:0;}catch(e){return 0;}};
+  var T=r4Truth(o,r,U,{peek:true,travel:off,fair:botAan()&&!r.nexus?1:0});return T&&T.ratio>0&&!T.blocked?T.ratio:0;}catch(e){return 0;}};
 /* ---------- F2 ---------- */
 if(typeof resolveBattle==='function'&&typeof targetedLosses==='function'){
  var last=null,_rb=resolveBattle;resolveBattle=function(){var R=_rb.apply(this,arguments);last=R;return R;};try{window.resolveBattle=resolveBattle;}catch(e){}
@@ -39615,7 +39702,7 @@ try{var d=SOLO_DIFFS.veteran;d.d=d.d.replace(/\s*$/,'')+' Lead the world and gre
    reports of allies grow older in the same way as your own. Computer nations read what they always read. */
 (function(){'use strict';
 window.kmOwn=function(it,rid){try{if(!it||it.miss||!it.tag)return true;var r=_rgId(+rid),o=r&&r.owner!=null?G.countries[r.owner]:null;return !r||!!(o&&o.tag===it.tag);}catch(e){return true;}};
-window.kmAge=function(it){var age=G.tick-(it.tick||0);if(!it.exact||age<=8)return it;var mid=(it.lo+it.hi)/2,sp=Math.min(.35,.1+.06*(age-8));return Object.assign({},it,{exact:false,lo:Math.max(0,Math.round(mid*(1-sp))),hi:Math.round(mid*(1+sp)),conf:Math.max(50,Math.round(100*(1-sp)))});};
+window.kmAge=function(it){return scAge(it);var age=0;var mid=(it.lo+it.hi)/2,sp=Math.min(.35,.1+.06*(age-8));return Object.assign({},it,{exact:false,lo:Math.max(0,Math.round(mid*(1-sp))),hi:Math.round(mid*(1+sp)),conf:Math.max(50,Math.round(100*(1-sp)))});};
 if(typeof runTick!=='function')return;
 var _rt=runTick;runTick=function(){var x=_rt.apply(this,arguments);
   try{G.countries.forEach(function(c){if(!c||c.isAI!==false||!c._regionIntel)return;for(var k in c._regionIntel)if(!window.kmOwn(c._regionIntel[k],k))delete c._regionIntel[k];});}catch(e){}
@@ -43130,6 +43217,27 @@ if(typeof runTick==='function'){var _rt=runTick;runTick=function(){window.__syTu
   if(o&&typeof o.then==='function')o.then(end,end);else end();return o;};try{window.runTick=runTick;}catch(e){}}
 })();
 </script>
+<script>
+/* layer30_bot: a computer nation remembers which attack the game refused and why, and picks another land next time */
+(function(){'use strict';if(typeof cmdOp!=='function'||typeof botNee!=='function')return;var _o=cmdOp;
+cmdOp=function(c,rid){var x=_o.apply(this,arguments);try{if(c&&c.isAI&&x&&!x.ok&&x.error&&botAan())botNee(c,rid,String(x.error));}catch(e){}return x;};try{window.cmdOp=cmdOp;}catch(e){}})();
+</script>
+<script>
+/* layer30_def: a computer nation sends part of its home army to its own land under attack, with the same order and the same knowledge as a player, and calls it back when the danger has passed */
+(function(){'use strict';if(typeof runTick!=='function'||typeof botAan!=='function'||typeof cmdStation!=='function')return;
+var KEEP=5,MARGE=1.3,MAX=0.6;
+function terug(c,inc){(c.fleets||[]).slice().forEach(function(f){if(!f||!f._botv||f.status!=='garrison')return;var r=_rgId(f.target);if(r&&r.owner===c.id&&inc.some(function(x){return x.region&&x.region.id===r.id;})){f._botv=G.tick;return;}
+  if(G.tick-f._botv>=KEEP)recallFleet(c,f.id);});}
+function sturen(c,inc){var per={};inc.forEach(function(x){if(!x.region||x.region.owner!==c.id||x.region.nexus||!p17Far(c,x.region)||!(x.eta>=1))return;var q=per[x.region.id]=per[x.region.id]||{r:x.region,p:0,eta:99};q.p+=x.atkP||0;q.eta=Math.min(q.eta,x.eta);});
+  var L=Object.keys(per).map(function(k){return per[k];}).sort(function(a,b){return (b.r.sv||0)-(a.r.sv||0)||a.r.id-b.r.id;}),n=0,thuis=inc.some(function(x){return x.region&&x.region.owner===c.id&&!p17Far(c,x.region);}),max=thuis?MAX/2:MAX;
+  L.forEach(function(q){if(n>=2||(c.cp||0)<1)return;if((c.fleets||[]).some(function(f){return f.target===q.r.id&&f.intent==='garrison'&&f.status==='outbound';}))return;
+    /* the troops that really fight there, not the figure with ground bonus */var heb=power(c,'def',defenderPool(q.r,c).units),mis=q.p*MARGE-heb;if(!(mis>0))return;var H={};for(var k in c.units){var u=UBYK[k];if(u&&u.cls!=='support'&&c.units[k]>0)H[k]=c.units[k];}
+    var p=power(c,'def',H);if(!(p>0))return;var f=mis/p;if(f>max)return;f=Math.min(max,Math.max(0.05,f*1.05));var com={};for(k in H){var m=Math.floor(H[k]*f);if(m>0)com[k]=m;}if(!fleetSize(com))return;
+    var h=homeFor(c,q.r);if(!h||reinforceTravel(c,h,q.r,com)>q.eta)return;var id=G._fid,x=cmdStation(c,q.r.id,com);if(x&&x.ok){n++;(c.fleets||[]).forEach(function(z){if(z.id>=id&&z.target===q.r.id)z._botv=G.tick;});}});}
+window.__botv={sturen:sturen,terug:terug};
+var _rt=runTick;runTick=function(){var x=_rt.apply(this,arguments);try{if(!window.__rdIn&&!window.__rdNa&&botSlim()&&G._winner==null&&!G._seasonEnd){G._aiInb=null;var I=brainInbound();G.countries.forEach(function(c){if(!c||!c.isAI||c.retired)return;var a=I[c.id],b=(c.fleets||[]).some(function(f){return f&&f._botv;});if(!a&&!b)return;
+  try{var inc=a?incomingTo(c.id):[];if(b)terug(c,inc);if(a&&Math.random()<((c.pers&&c.pers.quality)||0.7)*(((typeof SOLO_DIFF!=='undefined'&&SOLO_DIFF.skill)||0)>0?1:0.15))sturen(c,inc);/* Veteran: less often, or every attacker turns to the player */}catch(e){}});}}catch(e){}return x;};try{window.runTick=runTick;}catch(e){}})();
+</script>
 <script>/* layer26_rd (26.3 v2): the next turn is worked out ahead in a second thread while the player reads and decides.
    The thread runs the same game code on a copy of the world. END TURN takes the finished turn over when the world is still exactly the world the thread started from;
    in every other case the turn runs the way it always did. No rule, number or choice of a computer nation changes. Off: localStorage rd_off=1. */
@@ -43646,7 +43754,7 @@ function P(){var F=typeof FINALE_WINDOW!=='undefined'?FINALE_WINDOW:20,S=typeof 
  'New nations are protected at first: nobody can take their land. Empty land can be taken. Your own protection ends early if you attack.']],
 ['p250a','Army',['Taking a land needs an attack of 125% of its defence.','The defence shown on a target is worked out against the '+TR+' you have at home, so it changes when that army changes.',
  'Won battles add experience, lost ones cost it.','"Few", "a medium number of" or "many" units tells you how many are coming, not how strong they are. A scan tells you more.']],
-['p250s','Scouting',['A scout report shows the defending army for '+S+' turns and stays as an old report after that. Decoys can make an army look bigger. Radar on the land can make a scout fail.',
+['p250s','Scouting',['A scout report shows the defending army for '+S+' turns and stays as an old report after that. Decoys can make an army look bigger. You choose how many troops go. A stronger party costs more influence, gets through more often and brings back a more accurate report, but it is seen sooner. Recon troops scout best. Radar, recon troops at home and an alarm after an earlier visit make a land harder to scout. Scouts that are seen lose people. Sending the same party again within a few turns gives the same luck. A report gets less accurate every turn.',
  'Empty land needs no scout. For land that someone holds, you only know what stands there after a report. The calculator uses the report, or else the numbers you type.',
  'A coordinate such as 1:2:5 names the area, the part of it and the land.']],
 ['p250l','Lands and defence',['A garrison at home lets you and your allies hold a land, and it raises the limit on how much allied help can defend you.',
@@ -43685,5 +43793,41 @@ var w=function(c,rid){var p=null;try{var p0=(c&&c._regionIntel||{})[rid];if(p0&&
 cmdScoutRegion=w;try{window.cmdScoutRegion=w;}catch(e){}})();
 </script>
 <style>/* overzicht29: drie knoppen passen op een telefoon */.solo-next>.row{flex-wrap:wrap!important}</style>
+<style>/* uitkomst30: rondentabel past op een telefoon */@media(max-width:600px){.h0tb{width:100%!important;min-width:0!important}.h0tb th,.h0tb td{white-space:normal!important;padding:2px 6px 2px 0!important}}</style>
+<style>/* scouting party */.scv{display:flex;flex-direction:column;gap:8px;margin:10px 0}.scv .o{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border2);border-radius:8px;padding:9px 11px;text-align:left}.scv .o b{font-size:15px}.scv .o .s{font-size:13px;line-height:1.45;color:var(--muted)}.scv .o .btn{flex:none;min-height:42px}.scv label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:3px 0}.scv input{width:92px;min-height:38px}.scv .l{font-size:14px;line-height:1.5}</style>
+<script>
+/* layer31_sc: every Scout button of the player opens one window: choose the size of the party, then see what came of it. Orders without a click (tests, automation) go straight to the command. */
+(function(){'use strict';if(typeof cmdScoutRegion!=='function'||typeof scSolve!=='function')return;var _s=cmdScoutRegion,stil=0;
+var E=function(x){return typeof esc==='function'?esc(String(x)):String(x);},P=function(x){return Math.round(100*x)+'%';},N={small:'Small party',medium:'Medium party',large:'Large party'};
+function klik(){var e=window.event;return !!(e&&(e.type==='click'||e.type==='pointerup'||e.type==='touchend'));}
+function troepen(u){return Object.keys(u).map(function(k){return full(u[k])+' '+E(UBYK[k].n);}).join(', ');}
+/* what the player can know: an old report of this land, or else an army like his own. Never the real figures. */
+function ijk(c,r){var it=(c._regionIntel||{})[r.id];if(it&&it.miss)it=it.prev||null;if(!it)it=regionIntel(c,r.id);return it&&it.comp&&Object.keys(it.comp).length?{u:it.comp,t:'if their army is still the one in your last report'}:{u:c.units,t:'if their army is about the size of yours'};}
+function schat(c,r,p){var i=ijk(c,r),h=scHead(i.u),M=scSolve(p.S,p.n,3+.012*h,h,0,reconLevel(c),0);return {p:M.p,w:M.w,d:M.d,l:M.lossSeen,t:i.t};}
+function regel(c,r,p){var m=schat(c,r,p);return troepen(p.u)+'<br>'+full(scPrice(c,p.S))+' influence, 1 command point<br>'+P(m.p)+' chance of a report, '+(m.w>0?'accurate to about '+P(m.w):'very accurate')+'<br>'+P(m.d)+' chance they are seen, then about '+full(Math.max(1,Math.round(p.n*m.l)))+' lost';}
+function dicht(){document.querySelectorAll('.scvbg').forEach(function(x){x.remove();});}
+function open_(c,r){dicht();var B={},rows=['small','medium','large'].map(function(q){var p=scParty(c,q);if(p.error)return '';var sig=JSON.stringify(p.u);if(B[sig])return '';B[sig]=1;return '<div class="o"><div><b>'+N[q]+'</b><div class="s">'+regel(c,r,p)+'</div></div><button type="button" class="btn sm" data-scq="'+q+'"'+(c.res.influence>=scPrice(c,p.S)&&c.cp>=1?'':' disabled')+'>Send</button></div>';}).join('');
+  var eigen=Object.keys(SC_W).filter(function(k){return UBYK[k]&&scFree(c,k)>0;});
+  var bg=document.createElement('div');bg.className='modal-bg scvbg';bg.innerHTML='<div class="modal" style="max-width:520px;text-align:left"><div class="row between"><h2 style="margin:0">Scout '+E(r.name)+'</h2><button type="button" class="btn ghost sm" data-x aria-label="Close">✕</button></div>'+
+   (rows?'<div class="muted small">The chances count '+ijk(c,r).t+'. Radar and recon troops on their side make it harder.</div><div class="scv">'+rows+'<details><summary>Choose the troops yourself</summary>'+eigen.map(function(k){return '<label><span>'+E(UBYK[k].n)+' <span class="muted">('+full(scFree(c,k))+' free)</span></span><input type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-scu="'+k+'"></label>';}).join('')+'<div class="s muted small" data-scl>Enter how many go.</div><button type="button" class="btn sm" data-sce disabled>Send these</button></details></div>':'<div class="scv"><div class="l">No troops at home that can scout. Train infantry or recon troops, or wait until your scouts are back next turn.</div></div>')+'</div>';
+  document.body.appendChild(bg);
+  var lees=function(){var u={},fout=0;bg.querySelectorAll('[data-scu]').forEach(function(i){if(i.value==='')return;var v=Number(i.value);if(v!==0)u[i.dataset.scu]=v;});return u;};
+  bg.addEventListener('input',function(){var p=scParty(c,lees()),l=bg.querySelector('[data-scl]'),b=bg.querySelector('[data-sce]');b.disabled=!!p.error;l.innerHTML=p.error?E(p.error)+'.':regel(c,r,p);});
+  bg.addEventListener('click',function(e){var t=e.target;if(t===bg||t.closest('[data-x]')){e.stopPropagation();dicht();return;}var q=t.closest('[data-scq]'),z=t.closest('[data-sce]');if(!q&&!z)return;e.stopPropagation();stuur(c,r,q?q.dataset.scq:lees(),bg);});}
+function stuur(c,r,q,bg){stil=1;setTimeout(function(){stil=0;},0);var x;try{x=_s(c,r.id,q);}catch(e){x={ok:false,error:'Not possible right now'};}
+  var klaar=function(x){var m=bg.querySelector('.modal'),d=(x&&x.data)||{},it=(c._regionIntel||{})[r.id],h;
+    if(!x||!x.ok)h='<div class="l" style="color:var(--bad)">'+E((x&&x.error)||'Not possible right now')+'.</div>';
+    else{h='<div class="l"><b style="color:var(--'+(d.miss?'bad':'good')+')">'+(d.miss?'Turned back. You learned nothing.':d.kept?'Nothing new: your report of this turn was better.':'Report in.')+'</b>'+
+      (d.miss?'<br>The same party will not get through in the next turns. A larger one may, or try again later.':it&&!it.miss?'<br>Defence '+(it.lo===it.hi?full(it.lo):full(it.lo)+' to '+full(it.hi))+(it.w>0?' (accurate to about '+P(it.w)+')':' (very accurate)')+'<br>'+troepen(it.comp||{})+(it.mv<1?'<br><span style="color:var(--warn)">'+(it.mv>0?'Part of their training and movements may be missing.':'Their training and movements were not seen.')+'</span>':''):'')+
+      '<br>'+(d.seen?'<span style="color:var(--warn)">They saw your scouts and are on their guard: scouting them is harder for some turns.</span>':'They did not notice.')+' '+(d.lostN?full(d.lostN)+' of '+full(d.sent)+' lost.':'All '+full(d.sent)+' are safe.')+'</div>';}
+    m.innerHTML='<div class="row between"><h2 style="margin:0">'+E(r.name)+'</h2><button type="button" class="btn ghost sm" data-x aria-label="Close">✕</button></div><div class="scv">'+h+'</div><button type="button" class="btn" data-x>Close</button>';
+    try{save();}catch(e){}try{go(view);}catch(e){}try{drawTop();}catch(e){}};
+  if(x&&typeof x.then==='function')x.then(klaar);else klaar(x);}
+var w=function(c,rid,party){if(c&&c.isAI===false&&c.id===G.you&&party===undefined&&!c._freeScout&&klik()){var r=_rgId(rid);if(r&&r.owner!==c.id){stil=1;setTimeout(function(){stil=0;},0);open_(c,r);return {ok:false,error:'Choose your scouting party',open:true};}}return _s.apply(this,arguments);};
+cmdScoutRegion=w;try{window.cmdScoutRegion=w;}catch(e){}
+/* the button that opened the window has its own message: not shown, the window says it */
+if(typeof toast==='function'){var _t=toast;toast=function(){if(stil)return;return _t.apply(this,arguments);};try{window.toast=toast;}catch(e){}}
+window.__scv={open:open_,dicht:dicht};})();
+</script>
 </body>
 </html>
