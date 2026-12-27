@@ -3316,7 +3316,7 @@ function respawnNation(c){
   if(!c||c.isAI!==false||c.retired||regionsOf(c).length>0)return false;
   let free=G.regions.filter(r=>r.owner==null&&!r.nexus);
   let reg=free.length?free.reduce((a,b)=>b.pop>a.pop?b:a):null;
-  if(!reg){const ai=G.countries.find(x=>x&&x.isAI&&!x.retired&&regionsOf(x).length>1);if(ai)reg=regionsOf(ai)[0];} // map full: an AI with spare land steps aside
+  if(!reg){const _vrij=x=>regionsOf(x).find(r=>!r.nexus&&!r.commandCenter);const ai=G.countries.find(x=>x&&x.isAI&&!x.retired&&regionsOf(x).length>1&&_vrij(x));if(ai)reg=_vrij(ai);} /* 26.3.33.1: never the prize land */ // map full: an AI with spare land steps aside
   if(!reg)return false;
   reg.owner=c.id;homeClusterInvalidate();
   try{const _old=c._r9fall||{};let _fl=0;(c.fleets||[]).forEach(f=>{_fl+=fleetSize(f.units||{});});c._r9seat={lostName:_old.name||'your last land',lostCoord:_old.coord||'',by:_old.by||'',units:fleetSize(c.units||{})+_fl,bld:(c.buildings||[]).length};}catch(e){}
@@ -8396,8 +8396,8 @@ function renderLanding(){
       <a class="card" href="updates.html" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.33 · SMOOTHER LATE GAME</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.33: Smoother late game</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.33.1 · SMOOTHER LATE GAME</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.33.1: Smoother late game</div>
             <div class="muted small mt">A new ranking page, computer nations that scout and fight more sensibly, clearer battle lists, and faster screens on a phone.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
@@ -9081,7 +9081,7 @@ function startNextSeason(){const id=G._id;const num=G.season.num+1;try{trackRaw(
   ensurePopulation(SOLO_POP);for(let i=0;i<6;i++)runTick();_rebaseSoloClock();seedAIClans(SEED_CLANS);try{restoreReturningRivals();}catch(e){}G._rival=null;G._rivalSaid=0;G._rivalFights=0;G._rivalW=0;G._evRecent=[];
   const p=newCountry(id.name,id.tag,id.col,id.gov,id.doc,false);G.you=p.id; // player is created after the world, so no longer index 0
   {let free=regions.filter(r=>r.owner==null&&!r.nexus);let region=free.length?pick(free):null;
-   if(!region){const ai=pick(G.countries.filter(x=>x&&x.isAI&&!x.retired&&regionsOf(x).length>1));region=ai?regionsOf(ai)[0]:pick(regions.filter(r=>!r.nexus));} // an AI nation steps aside
+   if(!region){const _vrij=x=>regionsOf(x).find(r=>!r.nexus&&!r.commandCenter);const ai=pick(G.countries.filter(x=>x&&x.isAI&&!x.retired&&regionsOf(x).length>1&&_vrij(x)));region=ai?_vrij(ai):pick(regions.filter(r=>!r.nexus));} // an AI nation steps aside
    region.owner=p.id;homeClusterInvalidate();p.pop=region.pop;p.units={infantry:40,militia:20};p.buildings=[{rid:region.id,k:'farm',lv:1},{rid:region.id,k:'power',lv:1}];foundingBalance(p);} // v3.18 (Batch F)
   consumePendingAlliance(num);
   G.season={num,startTick:G.tick};if(G._nextRule)G.season.rule=G._nextRule;G._nextRule=null;G._nextEvent=G.tick+10+Math.floor(rand(0,4));G._pendingEvent=null;G._seasonEnd=false;G._overtime=null;G._finale=null;
