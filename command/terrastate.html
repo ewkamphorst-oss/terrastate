@@ -989,6 +989,16 @@ body.w-terrastate::before { background: radial-gradient(ellipse 70% 65% at 40% 4
 .w-terrastate .ordbox .ek { color: #5fe0ff; }
 .ordend li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}.ordend li small{grid-column:1/-1}.ordend li span{font-weight:700;white-space:nowrap}.ordend li.on span{color:#2e6b1f}
 
+
+/* Smalle telefoon: met de tellers 2/3 erbij verdween het beurtnummer uit de bovenbalk. */
+@media (max-width: 420px) {
+  .hud { gap: 4px; }
+  .hud .chip.icon, .hud .chip.vb, .hud .chip[data-a=leave] { padding-left: 7px; padding-right: 7px; }
+  .hud-mid { min-width: 50px; }
+  .hud .objpips { gap: 3px; padding-left: 0; padding-right: 0; }
+  .hud .objpips .pip { width: 17px; height: 17px; }
+  .hud .objpips em { font-size: 12px; padding: 2px 3px; margin-left: 0; }
+}
 </style>
 </head>
 <body class="w-terrastate">

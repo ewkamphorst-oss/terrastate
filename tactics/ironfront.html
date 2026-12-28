@@ -87,6 +87,19 @@
     #seizoenTekst { display: none; }
     #top button { padding: 0 8px; height: 34px; }
   }
+  /* Telefoon tot 430 breed: de stand (ook de score van de vijand) past anders niet naast de knoppen. */
+  @media (max-width: 430px) {
+    #merk { display: none; }
+    #top { gap: 4px; padding-left: 4px; padding-right: 4px; justify-content: space-between; }
+    #rechts { gap: 4px; }
+    .plaat { flex: none; padding: 2px 5px 3px; }
+    .plaat .lbl { letter-spacing: 0; }
+    .plaat .val { gap: 3px; }
+    .plaat .val small { font-size: 10px; }
+    .plaat .val em { font-size: 9px; letter-spacing: 0; }
+    #top button { padding: 0 6px; }
+  }
+  @media (max-width: 374px) { #punten em { display: none; } #puntMij { margin-right: 4px; } }
   @media (orientation: landscape) and (max-height: 560px) and (max-width: 1023px) {
     #merk div { display: none; }
     #puntDoel, #cpMunten, #volume, #knopTaal, #knopHulp, #geluid { display: none; }
@@ -109,6 +122,7 @@
   #legerStand .balk i { display: block; height: 100%; border-radius: 2px; }
   #advies { position: relative; background: rgba(217,164,65,0.22); border: 1px solid var(--bronze); border-radius: 8px; padding: 8px 10px; font-size: 14px; color: var(--ink); }
   #advies .kop { margin: 0 0 2px; }
+  #adviesTekst { padding-right: 46px; } /* niet onder de knop 'verberg' */
   #adviesUit { position: absolute; top: 6px; right: 8px; font-size: 11px; padding: 2px 6px; }
   .een { font-size: 16px; color: var(--gold); font-weight: 600; line-height: 1.5; }
   .stappen { margin: 0; padding-left: 20px; color: var(--ink); line-height: 1.5; font-size: 14px; display: grid; gap: 6px; }
@@ -136,6 +150,7 @@
   button.actief { background: linear-gradient(var(--accent1), var(--accent2)); color: var(--accent-ink); }
   button.groot { background: linear-gradient(var(--accent1), var(--accent2)); color: var(--accent-ink); font-weight: 700; padding: 12px 18px; letter-spacing: 0.3px; }
   #start.overlay { background: rgba(20, 16, 12, 0.35); }
+  #overdracht { background: #14100c; } /* doorgeven: het bord van de vorige speler schemert niet door */
   body.titel #panel, body.titel #top, body.titel #training { display: none; }
   .overlay { position: fixed; inset: 0; background: rgba(20, 16, 12, 0.86); display: flex;
     align-items: center; justify-content: center; padding: 16px; z-index: 5; overflow: auto; }
@@ -908,7 +923,7 @@ function detect() {
   try { const v = localStorage.getItem(LANG_KEY); if (v === 'nl' || v === 'en') return v; } catch (e) { /* geen opslag */ }
   return 'en';
 }
-let current = typeof localStorage !== 'undefined' ? detect() : 'nl';
+let current = typeof document !== 'undefined' ? detect() : 'nl'; // niet 'typeof localStorage': dat gooit al een fout als opslag geblokkeerd is
 function lang() { return current; }
 function setLang(l) { current = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* geen opslag */ } }
 
@@ -1019,7 +1034,7 @@ const EN = {
   'Je hield de Koningsheuvel vijf beurten achtereen.': 'You held the King\'s Hill for five turns in a row.',
   'De vijand hield de Koningsheuvel vijf beurten achtereen.': 'The enemy held the King\'s Hill for five turns in a row.',
   'Na {0} beurten precies gelijk in punten en manschappen. Onbeslist.': 'After {0} turns, exactly level in points and men. Undecided.',
-  'beiden vernietigd': 'both destroyed', 'Beide legers zijn vernietigd.': 'Both armies are destroyed.',
+  'beiden vernietigd': 'both destroyed', 'Beurt {0} is afgespeeld.': 'Turn {0} has been played.', 'Het opgeslagen spel is beschadigd en kon niet worden geladen.': 'The saved game is damaged and could not be loaded.', 'Beide legers zijn vernietigd.': 'Both armies are destroyed.',
   ' De vijand had meer veldtekens in handen en vernietigde meer eenheden.': ' The enemy held more standards and destroyed more units.',
   ' Je won de gevechten ({0} tegen {1} man), maar de vijand hield de veldtekens. Ga eerder naar het midden, of maak zijn veldtekens betwist door ernaast te staan.': ' You won the fights ({0} to {1} men), but the enemy held the standards. Move to the centre sooner, or contest his standards by standing next to them.',
   ' Dure winst: {0} man verloren tegen {1}. De veldtekens gaven de doorslag.': ' A costly win: {0} men lost to {1}. The standards decided it.',
@@ -1996,7 +2011,7 @@ function checkVictory(state) {
   const aAlive = alive.some((u) => u.owner === AI);
   if (!aAlive && pAlive && !state.noAnnihilation) return { winner: PLAYER, reason: 'vernietigd' };
   if (!pAlive && aAlive) return { winner: AI, reason: 'vernietigd' };
-  if (!pAlive && !aAlive) return { winner: null, reason: tl('beiden vernietigd') };
+  if (!pAlive && !aAlive) return { winner: null, reason: 'beiden vernietigd' };
   if (state.keerpuntWinner) return { winner: state.keerpuntWinner, reason: 'keerpunt', points: { [PLAYER]: state.points?.[PLAYER] ?? 0, [AI]: state.points?.[AI] ?? 0 } };
   if (state.hold[PLAYER] >= HOLD_TURNS) return { winner: PLAYER, reason: 'stad' };
   if (state.hold[AI] >= HOLD_TURNS) return { winner: AI, reason: 'stad' };
@@ -3867,7 +3882,7 @@ function snapshotState(state, { army = null } = {}) {
     features: [...state.map.tiles.values()].filter((t) => t.feature).map((t) => [t.q, t.r, t.feature]),
     hero: state.heroCarry ?? null,
     keerpunt: state.keerpunt ?? null, keerpuntWinner: state.keerpuntWinner ?? null, markStreak: state.markStreak ?? {},
-    reinforced: !!state.reinforced,
+    reinforced: !!state.reinforced, special: state.special ?? null, playerFaction: state.playerFaction ?? null,
   };
 }
 function restoreState(snap) {
@@ -3884,6 +3899,8 @@ function restoreState(snap) {
   unpackMemory(state, snap.mem);
   state.keerpunt = snap.keerpunt ? { ...snap.keerpunt } : null; state.keerpuntWinner = snap.keerpuntWinner ?? null; state.markStreak = { ...(snap.markStreak ?? {}) };
   state.reinforced = !!snap.reinforced;
+  if (snap.special) state.special = JSON.parse(JSON.stringify(snap.special));
+  if (snap.playerFaction) state.playerFaction = snap.playerFaction;
   return state;
 }
 
@@ -3920,7 +3937,12 @@ function deployAi(state, owner) {
   const front = (t) => distance(t, toward);
   const rank = (u) => (u.role === 'belegering' || u.rally || u.vision ? 3 : u.ranged > 0 ? 2 : u.mounted ? 1 : 0);
   for (const u of units.slice().sort((a, b) => rank(a) - rank(b) || a.id - b.id)) {
-    const cands = zone.filter((t) => !taken.has(keyOf(t.q, t.r)) && !(u.mounted && t.height > u.maxHeight) && !(u.mounted && t.terrain === 'bos'));
+    let cands = zone.filter((t) => !taken.has(keyOf(t.q, t.r)) && !(u.mounted && t.height > u.maxHeight) && !(u.mounted && t.terrain === 'bos'));
+    // Geen plek in de zone (bos of heuvels voor ruiters): nooit op een hex blijven staan die al vergeven is.
+    if (!cands.length) cands = zone.filter((t) => !taken.has(keyOf(t.q, t.r)) && !(u.mounted && t.height > u.maxHeight));
+    if (!cands.length) cands = [...state.map.tiles.values()].filter((t) => !taken.has(keyOf(t.q, t.r)) && !t.city && !t.veldteken && t.terrain !== 'water' && t.terrain !== 'rivier'
+      && !(u.mounted && t.height > u.maxHeight) && !state.units.some((o) => o !== u && o.q === t.q && o.r === t.r))
+      .sort((a, b) => distance(a, u) - distance(b, u) || a.q - b.q || a.r - b.r).slice(0, 1);
     if (!cands.length) continue;
     const r = rank(u);
     cands.sort((a, b) => {
@@ -6658,7 +6680,13 @@ function unpackCode(code, tag) {
 function setSide(side) {
   ME = side; FOE = side === PLAYER ? AI : PLAYER; view.me = side;
   game.selectedId = null; game.queued = []; game.hover = null; game.visKey = null;
-  if (game.duel) { game.duel.explored[side] = game.duel.explored[side] ?? new Set(); game.explored = game.duel.explored[side]; }
+  if (game.duel) {
+    const d = game.duel;
+    d.explored[side] = d.explored[side] ?? new Set(); game.explored = d.explored[side];
+    // Ook "laatst gezien" en het verslag zijn per speler: anders ziet de een wat de ander zag.
+    d.lastSeen[side] = d.lastSeen[side] ?? new Map(); game.lastSeen = d.lastSeen[side];
+    if (d.msgsSide !== side) { d.msgs[d.msgsSide] = game.msgs; game.msgs = d.msgs[side] ?? []; d.msgsSide = side; }
+  }
 }
 function duelStart(kind, setup, mySideStart = PLAYER) {
   const sc = setup.scenarioId === 'groot' ? BIG : SKIRMISH;
@@ -6666,7 +6694,7 @@ function duelStart(kind, setup, mySideStart = PLAYER) {
   state.online = false; // geen server; wel twee mensen
   ME = PLAYER; FOE = AI; view.me = PLAYER;
   newGame(sc, { state, deploy: false });
-  game.duel = { kind, names: setup.names ?? { 1: tl('Speler 1'), 2: tl('Speler 2') }, orders: {}, explored: { 1: new Set(), 2: new Set() }, setup, mySide: mySideStart };
+  game.duel = { kind, names: setup.names ?? { 1: tl('Speler 1'), 2: tl('Speler 2') }, orders: {}, explored: { 1: new Set(), 2: new Set() }, lastSeen: {}, msgs: {}, msgsSide: PLAYER, setup, mySide: mySideStart };
   game.explored = game.duel.explored[PLAYER];
   el.duel.hidden = true; el.start.hidden = true; el.intro.hidden = true;
   setSide(kind === 'code' ? mySideStart : PLAYER);
@@ -6690,7 +6718,7 @@ function duelResolve() {
   const mine = ME === PLAYER ? o1 : o2, theirs = ME === PLAYER ? o2 : o1;
   executeTurn(mine, () => {
     if (!el.eind.hidden) return;
-    if (d.kind === 'hotseat') duelHandover(PLAYER);
+    if (d.kind === 'hotseat') { d.msgs[PLAYER] = [tl`Beurt ${game.state.turn - 1} is afgespeeld.`]; duelHandover(PLAYER); }
   }, theirs);
 }
 function duelEndTurn() {
@@ -6766,6 +6794,8 @@ function saveGame() {
       ...snapshotState(game.state, { army: game.armyAtStart ?? null }),
       explored: [...game.explored], msgs: game.msgs, tutorial: game.tutorial,
       startUnits: game.startUnits, startEnemy: game.startEnemy, lossTotal: game.lossTotal, pointsHistory: game.pointsHistory,
+      heroLevel: game.heroLevel, // anders gaat een niveaukeuze na laden verloren
+      queued: game.queued, // al betaalde bevelen: anders zijn de zetten na laden weg
       lastSeen: [...(game.lastSeen ?? new Map()).entries()], deploying: !!game.deploying, flank6: game.flank6 ?? null, cmdBroke: !!game.cmdBroke,
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -6775,13 +6805,18 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /*
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
 function loadGame() {
   let data = null;
-  try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return false; }
-  if (!data || data.v !== 5) { if (data) note?.(tl('Je oude opgeslagen spel is van een vorige versie en kon niet worden geladen.')); return false; }
-  const sc = [...CAMPAIGN, SKIRMISH].find((x) => x.id === data.scenarioId) ?? SKIRMISH;
+  try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return saveUnusable(tl('Het opgeslagen spel is beschadigd en kon niet worden geladen.')); }
+  if (!data) return false;
+  if (data.v !== 5) return saveUnusable(tl('Je oude opgeslagen spel is van een vorige versie en kon niet worden geladen.'));
+  try {
+  const sc = [...CAMPAIGN, SKIRMISH, BIG, ...HERO_CHAPTERS].find((x) => x.id === data.scenarioId) ?? SKIRMISH;
   const state = restoreState(data);
+  if (!state.units.every((u) => UNIT_TYPES[u.type] && getTile(state.map, u.q, u.r))) throw new Error('save: onbekende eenheid of plek');
   localizeUnitNames(state);
   newGame(sc, { state });
   game.online = false;
+  game.queued = data.queued ?? [];
+  game.heroLevel = data.heroLevel ?? (commanderOf(state, ME) ? levelFor(commanderOf(state, ME).heroXp ?? 0) : null);
   game.armyAtStart = data.army ?? null;
   game.explored = new Set(data.explored ?? []);
   game.msgs = data.msgs ?? [];
@@ -6797,6 +6832,18 @@ function loadGame() {
   view.cam.x = c.x; view.cam.y = c.y;
   el.eind.hidden = true; el.start.hidden = true;
   return true;
+  } catch (e) {
+    console.warn(e);
+    newGame(CAMPAIGN[0], { level: 'rekruut' }); // weer een heel bord achter het startscherm
+    el.start.hidden = false;
+    return saveUnusable(tl('Het opgeslagen spel is beschadigd en kon niet worden geladen.'));
+  }
+}
+// De melding staat op de knop zelf: het verslag zit achter het startscherm.
+function saveUnusable(text) {
+  el.startDoorgaan.textContent = text;
+  el.startDoorgaan.disabled = true;
+  return false;
 }
 
 // ---------- Online tegen een mens ----------
@@ -6983,7 +7030,9 @@ function onlineBind() {
 
 // ---------- Veldtocht van de aanvoerder ----------
 const HERO_KEY = `${KEY_BASE}-imperium-aanvoerder-v1`;
-function heroLoad() { try { return JSON.parse(localStorage.getItem(HERO_KEY)) ?? null; } catch (e) { return null; } }
+function heroLoad() {
+  try { const d = JSON.parse(localStorage.getItem(HERO_KEY)); const h = d?.hero; return h && Array.isArray(h.skills) && Array.isArray(h.relics) && Array.isArray(h.veterans) && Number.isInteger(d.chapter) && d.chapter >= 0 ? d : null; } catch (e) { return null; }
+}
 function heroSave(d) { try { localStorage.setItem(HERO_KEY, JSON.stringify(d)); } catch (e) { /* niets */ } }
 const heroFresh = () => ({ chapter: 0, hero: { name: tl('Aanvoerder Marcus'), skills: [], relics: [], heroXp: 0, xp: 0, veterans: [] }, done: [] });
 
@@ -7761,8 +7810,12 @@ function bind() {
     drawAll();
   }, { passive: false });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !game.anim && el.start.hidden && el.intro.hidden && el.eind.hidden && el.waarschuw.hidden) endTurn();
-    if (e.key === 'Tab' && el.start.hidden) { e.preventDefault(); selectNextUnit(); }
+    // Ligt er een scherm over het bord (doorgeven, held, niveau, hulp, einde ...), dan doen de toetsen niets
+    // aan de slag; Tab en Enter bedienen dan gewoon de knoppen van dat scherm.
+    if (document.querySelector('.overlay:not([hidden])')) return;
+    const onButton = e.target && /BUTTON|INPUT|TEXTAREA|SELECT|SUMMARY/.test(e.target.tagName);
+    if (e.key === 'Enter' && !onButton && !game.anim) endTurn();
+    if (e.key === 'Tab') { e.preventDefault(); selectNextUnit(); }
     if ((e.key === 'v' || e.key === 'V') && el.start.hidden && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) marchLine();
     if (e.key === 'Escape') { game.selectedId = null; updateAll(); }
     // Toetsenbord: pijltjes of WASD schuiven de kaart, + en - zoomen, 1/2/3 kiezen formatie, R trekt terug.

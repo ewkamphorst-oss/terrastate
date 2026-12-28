@@ -6,9 +6,9 @@ ts:{
  tagline:'A modern world of invented nations, one prize, and one season to take it.',
  intro:[
   'Terrastate is our world with the names changed. Twenty-five theaters stretch from Europe to Oceania, and every region on the map belongs to a nation that did not exist a year ago. Hundreds of them rose at once when the old order cracked, each with a flag, a cabinet and a plan.',
-  'At the centre of it all sits the Nexus, a sealed region that hums with data and power. Whoever builds a Command Center there and holds it for 12 turns writes the next chapter. Everyone else tries to stop them.',
+  'At the centre of it all sits the Nexus, a sealed region that hums with data and power. Whoever builds a Command Center there and holds it long enough writes the next chapter. Everyone else tries to stop them.',
   'Nations here trade, spy, sign pacts and break them. Alliances are formed in the morning and tested by night. Nobody wins alone for long.'],
- facts:[['Prize','The Nexus'],['Win','Build the Command Center and hold it for 12 turns'],['Theaters','25, Europe to Oceania'],['Rivals','500 computer nations in a solo world']],
+ facts:[['Prize','The Nexus'],['Win','Build the Command Center and hold it for 12 or 24 turns, by season length'],['Theaters','25, Europe to Oceania'],['Rivals','500 rival nations in a solo world']],
  units:{
   militia:'Neighbours with rifles and a radio. They will not win a war, but they make every street cost something.',
   infantry:'The backbone of every modern army. Divisions dig in, hold the line and take what the tanks leave behind.',
@@ -71,9 +71,9 @@ ro:{
  tagline:'The Roman world, from Britannia to Parthia. All roads lead to Roma, and so do all armies.',
  intro:[
   'Romaterra is the ancient world at the moment it could have gone any way. Provinces from Britannia to Parthia are ruled by peoples who each believe the future belongs to them. Roads, tribute and legions bind the land together, and hold it apart.',
-  'In the centre stands Roma. Whoever raises the Imperial Palace there and keeps it for 48 turns will be remembered as the master of the world. Many have tried. The city does not care who rules it, only that someone does.',
+  'In the centre stands Roma. Whoever raises the Imperial Palace there and keeps it long enough will be remembered as the master of the world. Many have tried. The city does not care who rules it, only that someone does.',
   'Here, a republic can turn into an empire in a single season, and a tribal confederation can bring a legion to its knees. Grain feeds the cities, timber builds the forts, and iron decides the rest.'],
- facts:[['Prize','Roma'],['Win','Raise the Imperial Palace and hold it for 48 turns'],['World','Britannia to Parthia'],['Rivals','500 computer peoples and city states in a solo world']],
+ facts:[['Prize','Roma'],['Win','Raise the Imperial Palace and hold it for 17 to 96 turns, by season length'],['World','Britannia to Parthia'],['Rivals','500 computer peoples and city states in a solo world']],
  units:{
   militia:'Farmers and fishermen called from their fields. Give them spears and a wall, and they will hold it longer than you expect.',
   infantry:'The legion is a machine of shields and discipline. Cohorts march twenty miles, build a camp, and fight in the morning.',
@@ -136,9 +136,9 @@ if:{
  tagline:'Real fronts and towns, invented nations and leaders. Battle orders every turn.',
  intro:[
   'Ironfront takes place on the fields, hedgerows and rivers of Europe in 1944, but the nations are invented. No real flags, no real leaders. Just fronts that move with every turn, and commanders who must decide where to push and where to hold.',
-  'Three Capital Sectors lie on the map. Whoever holds two of them with a GHQ Bunker for 12 turns decides how the war ends. Every nation knows it. Every nation is coming.',
+  'Three Capital Sectors lie on the map. Whoever holds two of them with a GHQ Bunker long enough decides how the war ends. Every nation knows it. Every nation is coming.',
   'This is a world of field works and radio intel, of supply lines stretched thin and bridges that matter more than any battle. Plan carefully. The front forgives nothing.'],
- facts:[['Prize','The Capital Sectors'],['Win','Hold 2 of the 3 with a GHQ Bunker for 12 turns'],['Map','Europe, 1944'],['Nations','Invented, with invented leaders']],
+ facts:[['Prize','The Capital Sectors'],['Win','Hold 2 of the 3 with a GHQ Bunker for 12 or 24 turns, by season length'],['Map','Europe, 1944'],['Nations','Invented, with invented leaders']],
  units:{
   militia:'Postmen, farmers and schoolteachers in borrowed helmets. The Home Guard knows every lane and every cellar.',
   infantry:'Rifles, boots and grit. Infantry Divisions hold the line, take the towns, and do the hardest work of every war.',
@@ -189,7 +189,7 @@ if:{
  paper:{name:'The Ironfront Dispatch',motto:'From the front, every turn',issue:'Dispatch No. 1 · Before the first season',
   lead:{h:'Fronts open across the continent',sub:'Every nation turns toward the Capital Sectors',p:[
    'Radio stations across the map broadcast the same news: the fronts are moving. Invented nations with old grudges have mobilised, and the roads are full of trucks, tanks and marching columns.',
-   'At the centre of every plan lie the three Capital Sectors. Whoever holds two of them with a GHQ Bunker for 12 turns decides how the war ends. Staff officers are already drawing arrows toward it.']},
+   'At the centre of every plan lie the three Capital Sectors. Whoever holds two of them with a GHQ Bunker long enough decides how the war ends. Staff officers are already drawing arrows toward it.']},
   items:[
    {h:'Fuel rationing begins in the western sectors',p:'Depots report long queues. Commanders are advised to plan short supply lines, or plan to walk.'},
    {h:'Bridges become the most valuable ground on the map',p:'Engineers report that every crossing over the main rivers is now guarded. Sappers are in high demand.'},
@@ -201,8 +201,8 @@ if:{
 L.ts.rivals=[
  {n:'The Obsidian Accord',tag:'OBS',flag:'r/ts-r1-flag.jpg',lead:'r/ts-r1-lead.jpg',who:'Marshal Teren Kaito',p:'A tight bloc of technocracies that believes the Nexus belongs to whoever understands it best. They research first and strike late, and when they strike, it is with Quantum Hackers and Ghost Squadrons nobody saw coming.',style:'Patient, secretive, dangerous late in the season'},
  {n:'The Azure Phoenix Union',tag:'APU',flag:'r/ts-r2-flag.jpg',lead:'r/ts-r2-lead.jpg',who:'Chancellor Amara Osei',p:'Born from three small coastal states that refused to be swallowed. The Union rises again every time it is knocked down, and its Chancellor never forgets who did the knocking.',style:'Defensive, loyal to allies, slow to forgive'},
- {n:'The Red Vanguard',tag:'RVG',flag:'r/ts-r3-flag.jpg',p:'Loud, fast and always first across the border. The Vanguard wins early and often burns out by mid-season. Hold the line against them and they usually break themselves.',style:'Early aggression'},
- {n:'The Ashen Coalition',tag:'ASH',flag:'r/ts-r4-flag.jpg',p:'What is left of nations that lost a war and joined together to survive. They trade hard, fight dirty and remember every border they once had.',style:'Opportunists, raiders'}];
+ {n:'The Red Vanguard',tag:'RVG',flag:'r/ts-r3-flag.jpg',lead:'r/ts-r3-lead.jpg',who:'Marshal Katya Renn',p:'Loud, fast and always first across the border. The Vanguard wins early and often burns out by mid-season. Hold the line against them and they usually break themselves.',style:'Early aggression'},
+ {n:'The Ashen Coalition',tag:'ASH',flag:'r/ts-r4-flag.jpg',lead:'r/ts-r4-lead.jpg',who:'Warden Elias Morrow',p:'What is left of nations that lost a war and joined together to survive. They trade hard, fight dirty and remember every border they once had.',style:'Opportunists, raiders'}];
 L.ts.places=[
  {n:'The Nexus',img:'p/ts-p1.jpg',p:'The sealed heart of the world, where a spire of light rises from a city of data. Whoever builds the Command Center here and holds it to the end of the season decides what comes next.'},
  {n:'The Continental Grid',img:'p/ts-p2.jpg',p:'A whole continent seen from orbit, lit by cities and power lines. Rich, crowded and hard to defend, it changes hands more often than any other theater.'},
@@ -212,7 +212,7 @@ L.ts.places=[
 L.ro.rivals=[
  {n:'Regnum Aquilae',tag:'AQL',flag:'r/ro-r1-flag.jpg',lead:'r/ro-r1-lead.jpg',who:'Rex Marcus Severanus',p:'The Kingdom of the Eagle claims to be the true heir of the old empire. Its king is a soldier first and a politician never, and his legions march as if Roma already belongs to them.',style:'Proud, aggressive, strong infantry'},
  {n:'Res Publica Lupina',tag:'LUP',flag:'r/ro-r2-flag.jpg',lead:'r/ro-r2-lead.jpg',who:'Consul Livia Aurelia',p:'The Wolf Republic is ruled by its senate and spoken for by its sharpest consul. Livia Aurelia wins more with letters and marriages than with swords, and keeps the swords for the moments that count.',style:'Diplomats, spies, deadly alliances'},
- {n:'The Old Guard of the Capitol',tag:'CAP',flag:'r/ro-r3-flag.jpg',p:'Veterans and noble families who swore to protect the city, whoever rules it. They rarely attack, but anyone who marches on Roma meets them first.',style:'Defenders of Roma'}];
+ {n:'The Old Guard of the Capitol',tag:'CAP',flag:'r/ro-r3-flag.jpg',lead:'r/ro-r3-lead.jpg',who:'Prefect Titus Valerian',p:'Veterans and noble families who swore to protect the city, whoever rules it. They rarely attack, but anyone who marches on Roma meets them first.',style:'Defenders of Roma'}];
 L.ro.places=[
  {n:'Roma',img:'p/ro-p1.jpg',p:'Temples, forums and seven hills. The city has seen kings, consuls and emperors come and go. Raise the Imperial Palace here and keep it, and the season is yours.'},
  {n:'Portus Fortis',img:'p/ro-p2.jpg',p:'A walled town on a rocky coast, guarding the sea road to the west. Grain ships stop here, and so do invasions.'},
@@ -230,22 +230,22 @@ L.if.places=[
 /* More rivals, places, card backs and press archive (added 10 Nov 2026). */
 (function(L){
 L.ts.rivals.push(
- {n:'The Violet Syndicate',tag:'VIO',flag:'r/ts-r5-flag.jpg',p:'Bankers, brokers and very quiet bodyguards. The Syndicate owns a piece of almost every market on the map and lends money to both sides of most wars.',style:'Traders, kingmakers'},
- {n:'The Teal Ascendancy',tag:'TEA',flag:'r/ts-r6-flag.jpg',p:'A young nation of engineers and drone pilots. It grows fast, takes risks and has a habit of turning up where nobody expected it.',style:'Fast growth, swarm tactics'});
+ {n:'The Violet Syndicate',tag:'VIO',flag:'r/ts-r5-flag.jpg',lead:'r/ts-r5-lead.jpg',who:'Director Celeste Arnaud',p:'Bankers, brokers and very quiet bodyguards. The Syndicate owns a piece of almost every market on the map and lends money to both sides of most wars.',style:'Traders, kingmakers'},
+ {n:'The Teal Ascendancy',tag:'TEA',flag:'r/ts-r6-flag.jpg',lead:'r/ts-r6-lead.jpg',who:'Chief Engineer Kiran Vale',p:'A young nation of engineers and drone pilots. It grows fast, takes risks and has a habit of turning up where nobody expected it.',style:'Fast growth, swarm tactics'});
 L.ts.places.push(
  {n:'The Deep Mines',img:'p/ts-p6.jpg',p:'A scar in the earth, kilometres wide. Steel and rare metals come out of it day and night, and every nation within reach wants a share.'},
  {n:'The Drowned Delta',img:'p/ts-p7.jpg',p:'A river city half under water, rebuilt on stilts and bridges. Its harbours never close, whatever the weather or the war.'},
  {n:'The Broken Capital',img:'p/ts-p8.jpg',p:'Once the seat of a great government, now a city of empty ministries and full black markets. Whoever holds it gains prestige, and a lot of problems.'});
 L.ro.rivals.push(
- {n:'The Bull Legions of Hispania',tag:'TAU',flag:'r/ro-r4-flag.jpg',p:'Hard men from hard mountains, who fight under a green banner with a charging bull. They do not win often, but they never stop coming.',style:'Stubborn, mountain fighters'},
- {n:'Gens Taurina',tag:'GTA',flag:'r/ro-r5-flag2.jpg',p:'A rich old family with a private army and a red bull banner. They back whoever is winning, until the moment they back someone else.',style:'Rich, unpredictable allies'});
+ {n:'The Bull Legions of Hispania',tag:'TAU',flag:'r/ro-r4-flag.jpg',lead:'r/ro-r4-lead.jpg',who:'Dux Brennus Cantaber',p:'Hard men from hard mountains, who fight under a green banner with a charging bull. They do not win often, but they never stop coming.',style:'Stubborn, mountain fighters'},
+ {n:'Gens Taurina',tag:'GTA',flag:'r/ro-r5-flag.jpg',lead:'r/ro-r5-lead.jpg',who:'Domina Claudia Taurina',p:'A rich old family with a private army and a red bull banner. They back whoever is winning, until the moment they back someone else.',style:'Rich, unpredictable allies'});
 L.ro.places.push(
  {n:'Alexandria',img:'p/ro-p5.jpg',p:'The great city at the mouth of the Nile, with its harbour, library and pyramids on the horizon. Grain, gold and knowledge all pass through here.'},
  {n:'Athenae',img:'p/ro-p6.jpg',p:'Marble temples on a hill above the sea. Athenae has more philosophers than soldiers, and its academies are worth more than its walls.'},
  {n:'The Limes',img:'p/ro-p7.jpg',p:'A wooden wall through the dark northern forests, guarded by watchtowers and tired legionaries. Beyond it, the tribes are always watching.'},
  {n:'Sicilia',img:'p/ro-p8.jpg',p:'Golden fields, rocky coasts and a temple on every headland. The island feeds Roma, and whoever holds it can starve the city.'});
 L.if.rivals.push(
- {n:'The Grey Shield Union',tag:'GSU',flag:'r/if-r3-flag.jpg',p:'A union of small border states behind one grey banner. They dig in, hold the line and make every attacker pay for each field.',style:'Defensive, fortifications'});
+ {n:'The Grey Shield Union',tag:'GSU',flag:'r/if-r3-flag.jpg',lead:'r/if-r3-lead.jpg',who:'Colonel Greta Halvard',p:'A union of small border states behind one grey banner. They dig in, hold the line and make every attacker pay for each field.',style:'Defensive, fortifications'});
 L.if.places.push(
  {n:'The Old Town',img:'p/if-p5.jpg',p:'A city hall with a clock tower, cobbled squares and empty windows. The front has passed through three times, and the town still stands.'},
  {n:'The Ardenwald',img:'p/if-p6.jpg',p:'Endless forest, old ruins and narrow roads. Armies vanish in here for days, and some of them come out where nobody expected them.'});
@@ -265,7 +265,7 @@ L.ts.timeline=[
  {y:'Day 80',t:'Ironhaven never stops',p:'The steel city builds tanks for anyone who pays. By winter, half the armies on the map roll on Ironhaven tracks.',img:'p/ts-p3.jpg'},
  {y:'Day 112',t:'The Obsidian Accord is born',p:'A quiet bloc of technocracies forms around one idea: the Nexus belongs to whoever understands it. They build laboratories while others build barracks.',img:'r/ts-r1-flag.jpg'},
  {y:'Day 150',t:'The Deep Mines open',p:'A crater kilometres wide begins to pour out steel and rare metals. Within a week, three nations claim it. Within a month, two of them are gone.',img:'p/ts-p6.jpg'},
- {y:'Season 1',t:'The race for the Nexus begins',p:'The wall of light around the Nexus flickers. Whoever builds the Command Center there and holds it for 12 turns writes the next chapter. Your nation is one of hundreds. Make it count.',img:'ts-map2.jpg'}];
+ {y:'Season 1',t:'The race for the Nexus begins',p:'The wall of light around the Nexus flickers. Whoever builds the Command Center there and holds it long enough writes the next chapter. Your nation is one of hundreds. Make it count.',img:'ts-map.jpg'}];
 L.ro.timeline=[
  {y:'The old days',t:'One empire, one road',p:'For centuries, every road led to Roma, and every province paid its tribute. Then the money stopped, and the legions stopped being paid.',img:'p/ro-p1.jpg'},
  {y:'The year of four kings',t:'Governors become kings',p:'Provincial governors keep the taxes for themselves and crown their own heads. In a single year, the empire becomes a hundred kingdoms.',img:'ro-hero.jpg'},
@@ -275,7 +275,7 @@ L.ro.timeline=[
  {y:'Autumn',t:'Grain ships from Alexandria',p:'Whoever controls the Nile controls the bread of the world. The harbour of Alexandria fills with warships pretending to be merchants.',img:'p/ro-p5.jpg'},
  {y:'Autumn',t:'The Old Guard swears its oath',p:'Veterans and noble families gather on the Capitol and swear to defend Roma, whoever rules it. Their red eagle has never fallen.',img:'r/ro-r3-flag.jpg'},
  {y:'Winter',t:'The Bull Legions come down',p:'From the mountains of Hispania, hard men under a green bull banner march east. They lose often, and they never go home.',img:'r/ro-r4-flag.jpg'},
- {y:'Anno I',t:'Roma stands unclaimed',p:'The city waits. Whoever raises the Imperial Palace and holds it for 48 turns will be remembered for a thousand years. Your people are one of hundreds. March.',img:'ro-map2.jpg'}];
+ {y:'Anno I',t:'Roma stands unclaimed',p:'The city waits. Whoever raises the Imperial Palace and holds it long enough will be remembered for a thousand years. Your people are one of hundreds. March.',img:'ro-map.jpg'}];
 L.if.timeline=[
  {y:'Winter 1943',t:'The old treaties burn',p:'One after another, the treaties that kept the peace are torn up. Invented nations with old grudges begin to fill their depots.',img:'if-hero.jpg'},
  {y:'January',t:'Vallmark mobilises',p:'The Federated Republic of Vallmark calls up three classes of reservists. Marshal Kessler orders fuel, shells and patience, in that order.',img:'r/if-r1-flag.jpg'},
@@ -284,7 +284,7 @@ L.if.timeline=[
  {y:'April',t:'The Cliff Coast is fortified',p:'Bunkers and gun pits appear along the high cliffs. Every beach below becomes a gamble with the tide.',img:'p/if-p1.jpg'},
  {y:'May',t:'Burgwald becomes a headquarters',p:'An old castle in a dark forest fills with radios and maps. Its walls were built for arrows. Its cellars are perfect for secrets.',img:'p/if-p3.jpg'},
  {y:'June',t:'The Danube Front opens',p:'A great river, a burning town and one bridge still standing. Both sides know that whoever holds the crossing decides where the war goes next.',img:'p/if-p2.jpg'},
- {y:'Summer',t:'The Capital Sectors are named',p:'Three sectors on the map become the targets of every plan. Hold two of them with a GHQ Bunker for 12 turns, and the war is yours.',img:'if-map2.jpg'},
+ {y:'Summer',t:'The Capital Sectors are named',p:'Three sectors on the map become the targets of every plan. Hold two of them with a GHQ Bunker long enough, and the war is yours.',img:'if-map.jpg'},
  {y:'1944',t:'Season 1',p:'The fronts are drawn, the depots are full and the radios are warm. Your nation is one of many. Give the first order.',img:'p/if-p5.jpg'}];
 L.tips={
  inf:'Cheap and sturdy. Keep a solid core at home, so a surprise attack never finds an empty region.',
@@ -297,7 +297,7 @@ L.tips={
  sam:'A defensive unit. Place them where enemy strikes hurt you most.',
  air:'Fast and hard-hitting. Strike deep, then pull back before the enemy answers.'};
 /* The end of a season (24.1): the Final Race, per world. */
-L.ts.final={h:'The Final Race for the Nexus',p:['Every consecutive turn the same alliance holds the Nexus, attacks on it get 4% stronger, up to +60%. From half the hold time (6 turns), or from turn 60 if anyone holds it, the strongest computer alliances march on the Nexus and the holder\'s computer allies come to hold it.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. The Nexus is held for 12 turns to win outright. If nobody manages it, the Last Battle decides: a point for every turn holding the Nexus, two in the Last Battle.']};
-L.ro.final={h:'The Final Race for Roma',p:['Every consecutive turn the same alliance holds Roma, attacks on it get stronger: 1% a turn in the 48-turn hold of Roma (4% a turn in a 12-turn hold), at most +60%. From half the hold time (24 turns), or from turn 60 if anyone holds it, the strongest computer alliances march on Roma and the holder\'s computer allies come to hold it.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. Roma is held for 48 turns to win outright. If nobody manages it, the Last Battle decides: a point for every turn holding Roma, two in the Last Battle.']};
-L.if.final={h:'The Final Race for the Capital Sectors',p:['Every consecutive turn the same alliance holds the Capital Sectors, attacks on them get 4% stronger, up to +60%. From half the hold time (6 turns), or from turn 60 if anyone holds them, the strongest computer alliances march on the Capital Sectors and the holder\'s computer allies come to hold them.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. Two of the three Capital Sectors are held for 12 turns to win outright. If nobody manages it, the Last Battle decides: a point for every turn holding a Capital Sector, two in the Last Battle.']};
+L.ts.final={h:'The Final Race for the Nexus',p:['Every consecutive turn the same alliance holds the Nexus, attacks on it get stronger, up to +60%. From half the hold time, or from 30% of the season if anyone holds it, the strongest computer alliances march on the Nexus and the holder\'s computer allies come to hold it.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. The Nexus is held for 12 turns to win outright, or 24 in a Standard or Epic season. If nobody manages it, the Last Battle decides: a point for every turn holding the Nexus, two in the Last Battle.']};
+L.ro.final={h:'The Final Race for Roma',p:['Every consecutive turn the same alliance holds Roma, attacks on it get stronger, up to +60%. From half the hold time, or from 30% of the season if anyone holds it, the strongest computer alliances march on Roma and the holder\'s computer allies come to hold it.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. Roma is held for 17 turns in a Sprint to win outright, 18 in a Quick season, 56 in Standard and 96 in Epic. If nobody manages it, the Last Battle decides: a point for every turn holding Roma, two in the Last Battle.']};
+L.if.final={h:'The Final Race for the Capital Sectors',p:['Every consecutive turn the same alliance holds the Capital Sectors, attacks on them get stronger, up to +60%. From half the hold time, or from 30% of the season if anyone holds them, the strongest computer alliances march on the Capital Sectors and the holder\'s computer allies come to hold them.','Everyone who fights there, attacking or defending, earns score for their side and is named in the season result. Two of the three Capital Sectors are held for 12 turns to win outright, or 24 in a Standard or Epic season. If nobody manages it, the Last Battle decides: a point for every turn holding a Capital Sector, two in the Last Battle.']};
 })(window.PT_LORE);

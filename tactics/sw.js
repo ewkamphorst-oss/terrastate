@@ -1,11 +1,11 @@
 // Service worker: bewaart de spelbestanden zodat ze offline werken. Verhoog VERSIE bij elke nieuwe build.
-const VERSIE = 'tactics-v3.8';
+const VERSIE = 'tactics-v3.8.1';
 const BESTANDEN = ['./', './index.html', './romaterra.html', './ironfront.html', './terrastate.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSIE).then((c) => c.addAll(BESTANDEN).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^(tactics-|v\d)/.test(k) && k !== VERSIE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIE && /^(tactics-|v\d)/.test(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Netwerk eerst (zodat een nieuwe versie meteen komt), anders uit de cache.
 self.addEventListener('fetch', (e) => {

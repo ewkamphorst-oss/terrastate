@@ -6,7 +6,7 @@
 <title>Battle calculator · Terrastate, Romaterra and Ironfront</title>
 <meta name="description" content="Work out a battle exactly: the same calculation as Terrastate, Romaterra and Ironfront, without dice. Enter both armies and see who wins, the losses per unit and what it takes to win or to hold.">
 <link rel="canonical" href="https://playterrastate.nl/calc.html">
-<link rel="icon" href="icons/terrastate-64.png">
+<link rel="icon" href="icons/terrastate-64.png?v=2">
 <style>
 :root{--bg:#0b0f17;--panel:#121a28;--bg2:#0f1622;--border:#1e2a3d;--border2:#2a3a55;--text:#e6edf6;--muted:#9fb0c8;--good:#22c55e;--bad:#ef4444;--warn:#f6b62b;--accent:#4f8cff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -30,14 +30,14 @@ footer{border-top:1px solid var(--border);margin-top:30px;padding:16px 0;color:v
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="index.html"><img src="icons/terrastate-64.png" alt="" width="28" height="28"><span>TERRA<b>STATE</b></span></a><a class="play" href="index.html#worlds">Play ▶</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="index.html"><img src="icons/terrastate-64.png?v=2" alt="" width="28" height="28"><span>TERRA<b>STATE</b></span></a><a class="play" href="index.html#worlds">Play ▶</a></div></nav>
 <main class="wrap">
 <h1>Battle calculator</h1>
 <p class="lead">The same calculation as the games themselves, without dice: the same battle always ends the same way. Enter both armies and see who wins, the losses per unit type, and what it takes to win or to hold. In the game, War → Calc fills both sides for you from a scouting report.</p>
 <div class="tabs" role="tablist"><button data-w="terrastate">Terrastate</button><button data-w="romaterra">Romaterra</button><button data-w="ironfront">Ironfront</button></div>
 <div id="app"><div class="card muted">Loading the battle engine…</div></div>
 </main>
-<footer><div class="wrap">Terrastate, Romaterra and Ironfront are free strategy games in your browser, made with the help of AI tools. <a href="index.html">Home</a> · <a href="updates.html">Updates</a></div></footer>
+<footer><div class="wrap">Terrastate, Romaterra and Ironfront are free strategy games in your browser. <a href="index.html">Home</a> · <a href="updates.html">Updates</a></div></footer>
 <script>
 (function(){
   const q=new URLSearchParams(location.search);const W=['terrastate','romaterra','ironfront'].includes(q.get('w'))?q.get('w'):'terrastate';

@@ -48,7 +48,7 @@ function cardInfo(x,ww){ww=ww||w;var l=L[ww],cl=CLS[ww],sc=window.PT_COLLECT.sca
  var more=x.kind==='cmd'?(x.start?'<a class="btn ghost sm" href="heroes.html?w='+ww+'#'+x.k+'">Read the story</a>':'<a class="btn ghost sm" href="heroes.html?w='+ww+'#staff">The whole staff</a>'):'<a class="btn ghost sm" href="codex.html?w='+ww+'#'+x.k+'">Open in the Codex</a>';
  return cardHTML(x,{big:true,world:ww,mark:mark(x,sc)})+'<div class="tx"><div class="kick">'+(got?'Collected':'Not yet collected')+'</div><h2>'+esc(x.n)+'</h2><p>'+esc(x.lore)+'</p><div class="kv">'+kv+'</div>'+
   '<p class="muted small">'+(got?esc(growth(x,sc)):(x.kind==='cmd'?(x.start?'Start a season of ':'Unlock this commander in '):'Train this unit in ')+esc(l.name)+' on this device to collect the card. A card you have collected stays yours.')+'</p>'+
-  '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'+more+'<button class="btn ghost sm" data-share>📤 Save as image</button><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+'</a></div></div>';}
+  '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'+more+'<button class="btn ghost sm" data-share>'+icon('save')+'Save as image</button><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+'</a></div></div>';}
 function wireCard(el,x,ww){var sb=el.querySelector('[data-share]');if(sb)sb.onclick=function(){sb.disabled=true;shareCard(x,ww,mark(x,window.PT_COLLECT.scan(ww||w))).then(function(){sb.disabled=false;});};}
 function openCard(x,ww){var m=modal(cardInfo(x,ww));wireCard(m,x,ww);var b=m.querySelector('.x');if(b)b.focus();return m;}
 
@@ -78,9 +78,9 @@ function hall(ww){try{return JSON.parse(ls(SAVE[ww||w]+'_hall'))||[];}catch(e){r
 function legacy(ww){try{return JSON.parse(ls(SAVE[ww||w]+'_legacy'))||[];}catch(e){return [];}}
 
 function topbar(active){var l=L[w];
- var h='<header class="tb"><div class="wrap"><a class="logo" href="../index.html"><img src="../icons/terrastate-64.png" alt="" width="28" height="28"><span>PLAY<b>TERRA</b></span></a><nav class="tbl" aria-label="Worlds">';
+ var h='<header class="tb"><div class="wrap"><a class="logo" href="../index.html"><img src="../icons/terrastate-64.png?v=2" alt="" width="28" height="28"><span>PLAY<b>TERRA</b></span></a><nav class="tbl" aria-label="Worlds">';
  PAGES.forEach(function(p){h+='<a href="'+link(p[0])+'"'+(p[0]===active?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>';});
- h+='</nav><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+' ▶</a></div></header>';return h;}
+ h+='</nav><a class="btn sm" href="../'+l.game+'">Play '+esc(l.name)+' ▶︎</a></div></header>';return h;}
 function switcher(page){var h='<div class="ws" role="tablist" aria-label="Choose a world">';
  WORLDS.forEach(function(ww){h+='<a href="'+page+'?w='+ww+'"'+(ww===w?' class="on" aria-selected="true"':'')+' role="tab"><b>'+esc(L[ww].name)+'</b><span>'+esc(L[ww].era)+'</span></a>';});return h+'</div>';}
 function footer(){return '<footer><div class="wrap"><a href="../index.html">playterrastate.nl</a> · <a href="'+link('cards.html')+'">Cards</a> · <a href="'+link('explore.html')+'">Explore</a> · <a href="'+link('museum.html')+'">Museum</a> · <a href="'+link('codex.html')+'">Codex</a> · <a href="'+link('chronicle.html')+'">Chronicle</a> · <a href="'+link('heroes.html')+'">Heroes</a> · <a href="'+link('history.html')+'">History</a> · <a href="https://discord.gg/aYPtmqCHvU" target="_blank" rel="noopener">Discord</a><br>All nations, people and events in these worlds are fiction. Unit names and numbers come from the games. © 2026 Wim Kamphorst</div></footer>';}
@@ -130,5 +130,7 @@ function shareFront(el){var W=1200,H=1600,cv=document.createElement('canvas');cv
   var cv2=document.createElement('canvas');cv2.width=W;cv2.height=Hn;cv2.getContext('2d').drawImage(cv,0,0);cv=cv2;
   deliver(cv,q('.mast h1').replace(/[^A-Za-z0-9]+/g,'-')+'.png');});}
 
-window.PT={mark:mark,MARK:MARK,growth:growth,homes:homes,cardInfo:cardInfo,wireCard:wireCard,openCard:openCard,shareCard:shareCard,shareFront:shareFront,w:w,D:D,L:L,WORLDS:WORLDS,RAR:RAR,CLS:CLS,PRIZE:PRIZE,esc:esc,deck:deck,cardHTML:cardHTML,collected:collected,hall:hall,legacy:legacy,readSave:readSave,topbar:topbar,switcher:switcher,footer:footer,modal:modal,link:link,fmt:fmt,ls:ls};
+var ICO={'compass':'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M15.5 8.5l-2 5-5 2 2-5z','book':'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z','medal':'M12 15m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M8.5 11.5 6 3h4l2 4.5L14 3h4l-2.5 8.5','museum':'M3 9l9-5 9 5zM5.5 9v8M9.8 9v8M14.2 9v8M18.5 9v8M4 17h16M3 20.5h18','cards':'M9 6.5h10v14H9zM6 17.5 4.2 5.2 14 3.5M14 10.5l2 3-2 3-2-3z','news':'M4 5h13v15H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2h-1M7 8.5h7M7 12h3v4H7zM12.5 12H14M12.5 16H14','scroll':'M7 4h11a2 2 0 0 1 2 2v2h-4M16 4a2 2 0 0 0-2 2v12a2 2 0 0 1-4 0v-1H4v1a2 2 0 0 0 2 2h6M7 4a2 2 0 0 0-2 2v11M8 8.5h3M8 12h3','print':'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z','save':'M12 4v11M8 11l4 4 4-4M5 20h14'};
+function icon(k){return '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO[k]+'"/></svg>';}
+window.PT={icon:icon,mark:mark,MARK:MARK,growth:growth,homes:homes,cardInfo:cardInfo,wireCard:wireCard,openCard:openCard,shareCard:shareCard,shareFront:shareFront,w:w,D:D,L:L,WORLDS:WORLDS,RAR:RAR,CLS:CLS,PRIZE:PRIZE,esc:esc,deck:deck,cardHTML:cardHTML,collected:collected,hall:hall,legacy:legacy,readSave:readSave,topbar:topbar,switcher:switcher,footer:footer,modal:modal,link:link,fmt:fmt,ls:ls};
 })();

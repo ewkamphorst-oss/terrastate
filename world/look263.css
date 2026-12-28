@@ -20,3 +20,9 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible,textarea:focus-vis
 /* a card that is taller than the screen can be scrolled from the top */
 .mb{align-items:flex-start;justify-content:flex-start}.mb .md{margin:auto}.md .x{z-index:2;background:var(--panel)}
 @media(max-width:700px){.card.big{width:min(270px,70vw)}.md{padding:50px 16px 18px}}
+.pi{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-right:7px;flex:none}
+/* same framed icon tile as the lands in the game */
+.fi{flex:none;width:52px;height:52px;display:grid;place-items:center;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);border-radius:4px;position:relative}
+.fi::before,.fi::after{content:"";position:absolute;width:9px;height:9px;border:solid var(--acc);border-width:2px 0 0 2px;left:-1px;top:-1px}.fi::after{border-width:0 2px 2px 0;left:auto;top:auto;right:-1px;bottom:-1px}
+.feat{align-items:flex-start;gap:16px}@media(min-width:1000px){#feats>:last-child:nth-child(3n+1){grid-column:1/-1}}
+.fi .pi{width:28px;height:28px;margin:0;stroke-width:1.5}
