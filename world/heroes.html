@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://playterrastate.nl/world/img/ts-hero.jpg">
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../icons/terrastate-64.png?v=2">
-<link rel="stylesheet" href="world.css?v=36">
+<link rel="stylesheet" href="world.css?v=40">
 <link rel="stylesheet" href="look263.css?v=36">
 <script data-goatcounter="https://playterrastatenl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -22,11 +22,11 @@
 <header class="hero" id="hero"><div class="wrap"><div class="kick" id="kick"></div><h1 id="h1"></h1><p class="lead">They sit in your staff in the game and give your nation their bonus. Here you get to know them. Six short stories for the six first commanders, then the rest of the staff.</p></div></header>
 <main><section><div class="wrap"><div id="sw"></div><div class="toc" id="toc"></div><div id="st"></div><div id="rest"></div></div></section></main>
 <div id="foot"></div>
-<script src="data.js?v=36"></script>
+<script src="data.js?v=40"></script>
 <script src="lore.js?v=36"></script>
 <script src="lz.js?v=36"></script>
 <script src="collect.js?v=36"></script>
-<script src="world.js?v=36"></script>
+<script src="world.js?v=40"></script>
 <script>
 PT_COLLECT.load().then(function(){
 var P=PT,w=P.w,l=P.L[w],e=P.esc;document.getElementById('top').innerHTML=P.topbar('heroes.html');document.getElementById('foot').innerHTML=P.footer();
@@ -44,6 +44,8 @@ function sCard(x){var rk=x.rar==='c'?'Common':x.rar==='r'?'Rare':x.rar==='e'?'Ep
 document.getElementById('rest').innerHTML='<h2 id="staff" style="margin-top:34px;scroll-margin-top:80px">The rest of the '+e(SN.toLowerCase())+'</h2><p class="muted">The other '+ST.length+' commanders are unlocked by deeds during the season: take regions, hold off attacks, build, research, lead your nation through the season or rule many regions at once. Each one has a card.</p>'+RO.map(function(r){var L=ST.filter(function(x){return x.role===r;});return L.length?'<h4 class="sh">'+e(SR[r]||r)+'</h4><div class="sg">'+L.map(sCard).join('')+'</div>':'';}).join('');
 
 
+(function(b){function op(ev){var c=ev.target.closest('.card'),x=c&&DK[c.dataset.id];if(x){ev.preventDefault();P.openCard(x);}}
+b.addEventListener('click',op);b.addEventListener('keydown',function(ev){if(ev.key==='Enter')op(ev);});})(document.getElementById('st'));
 if(location.hash){var hn=document.getElementById(location.hash.slice(1));if(hn)hn.scrollIntoView();}
 });
 </script>

@@ -1130,13 +1130,13 @@ const BUILD=[
  {k:'covert',n:'Resistance HQ',cat:'Intelligence',footprint:1,req:'mil_advanced',d:'Unlocks sabotage of enemy radar stations or coal plants.',cost:{money:5e6,electronics:1e4,research:500},grow:1.6,maint:{money:13e4,energy:2000},ticks:3,eff:{}},
  // ---- PATH SPECIALIZATION BUILDINGS, each needs its National Path chosen (see PATHS) ----
  {k:'heavy_complex',n:'Heavy Industry Works',cat:'Industry',path:'industrial',footprint:3,d:'Industrial engine: heavy steel & radio gear, devours coal.',cost:{money:8e6,steel:3e4,electronics:8e3},grow:1.6,maint:{money:18e4,energy:7000},ticks:4,eff:{prod:{steel:5500,electronics:2500}}},
- {k:'renewable_grid',n:'Hydro Dam Network',cat:'Coal',path:'green',footprint:2,d:'Dam-driven power at scale, fewer coal shipments needed.',cost:{money:5e6,steel:15e3,electronics:7e3},grow:1.5,maint:{money:5e4},ticks:3,eff:{prod:{energy:7500},cons:{fuel:-1000}}},
+ {k:'renewable_grid',n:'Hydro Dam Network',cat:'Coal',path:'green',footprint:2,d:'Dam-driven power at scale, fewer coal shipments needed.',cost:{money:3e6,steel:9e3,electronics:1e3},grow:1.5,maint:{money:5e4},ticks:2,eff:{prod:{energy:10500},cons:{fuel:-1000}}},
  {k:'research_campus',n:'Advanced War College',cat:'Technology',path:'scientific',footprint:3,d:'Huge research output, coal-hungry.',cost:{money:8e6,electronics:12e3},grow:1.55,maint:{money:18e4,energy:3000},ticks:4,eff:{prod:{research:180}}},
  {k:'fortress_network',n:'Fortress Line',cat:'Military',path:'fortress',footprint:3,d:'Fortifications: strong regional defence, costs money here.',cost:{money:7e6,steel:2e4,electronics:8e3},grow:1.5,maint:{money:12e4,energy:1500},ticks:4,eff:{prod:{money:-200000}}},
- // v3.13.4 DOCTRINE BUILDINGS. Drone Hive: adds defensive Swarm Drones to this region's garrison (see garrisonUnits) — attacking
+ // v3.13.4 DOCTRINE BUILDINGS. Drone Hive: adds a fixed defence to this region (see DEF_WORKS) — attacking
  // it without air-defence is suicide. Logistics Hub: gives a nation-wide logistics bonus that offsets the Juggernaut doctrine's
  // −15% drag, so heavy tank armies stay effective (see logiMod). Both need the matching doctrine.
- {k:'drone_hive',n:'Reconnaissance Wing',cat:'Military',footprint:1,req:'mil_asymmetric',d:'Adds scout planes each battle, uses radio gear.',cost:{money:5e6,electronics:15e3},grow:1.5,maint:{money:1e5,electronics:500},ticks:3,eff:{}},
+ {k:'drone_hive',n:'Reconnaissance Wing',cat:'Military',footprint:1,req:'mil_asymmetric',d:'Adds scout planes each battle, uses radio gear.',cost:{money:3e6,electronics:8e3},grow:1.5,maint:{money:8e4,electronics:300},ticks:2,eff:{}},
  {k:'logi_hub',n:'Forward Supply Depot',cat:'Logistics',footprint:2,req:'mil_juggernaut',d:'Eases supply drag on heavy armies nation-wide.',cost:{money:6e6,steel:25e3,fuel:1e4},grow:1.6,maint:{money:15e4,energy:3000},ticks:3,eff:{}},
  {k:'trade_hub',n:'Requisitions Post',cat:'Economy',path:'trade',footprint:2,d:'Money & influence in, less raw output here.',cost:{money:5e6,electronics:5e3},grow:1.5,maint:{money:4e4},ticks:2,eff:{prod:{money:6e5,influence:30},cons:{steel:1500,food:2000}}},
  {k:'provincial_capitol',n:'Provincial Capitol',cat:'Economy',footprint:2,d:'Makes an occupied region Core, removes its drag.',cost:{money:8e6,influence:500,electronics:2e3},grow:1.0,maint:{money:12e4},ticks:4,eff:{stab:1}},
@@ -1220,8 +1220,8 @@ const PATHS=[
    mult:{steel:0.12,electronics:0.10,money:0.05},stab:-4,
    blurb:'Your land becomes the arsenal of the world, but a coal or stability collapse hits harder.'},
  {k:'green',n:'Agrarian Nation',ic:'🌾',
-   gain:['+15% Coal','−15% Petrol use','+ Stability'],lose:['−8% Industrial output'],
-   mult:{energy:0.15,steel:-0.08,electronics:-0.08},stab:3,fuelCut:0.15,
+   gain:['+6% Coal','−15% Petrol use','+ Stability'],lose:['−8% Industrial output'],
+   mult:{energy:0.06,steel:-0.08,electronics:-0.08},stab:3,fuelCut:0.15,
    blurb:'A clean, resilient economy that runs cheap and calm, but never out-produces heavy industry.'},
  {k:'scientific',n:'War College Nation',ic:'🔬',
    gain:['+20% Research','+ Intel & Covert','+8% Radio Gear'],lose:['−3% Military output'],
@@ -1292,8 +1292,9 @@ function regionFootprintUsed(c,rid){const seen={};let u=0;
 function fortifyLevel(r){if(r.owner==null)return 0;const o=G.countries[r.owner];if(!o)return 0;const B=o.buildings||[],id=r.id;for(let i=0;i<B.length;i++){const x=B[i];if(x.rid===id&&x.k==='fortress_network')return x.lv;}return 0;}
 // v3.17 Bunker Network: a universal (no path/tech lock) pure-defence building. Flat additive regional defence per level,
 // so it is a turtle tool for a small nation, not a snowball multiplier for a big army.
-const BUNKER_DEF=3000;
-function bunkerLevel(r){if(r.owner==null)return 0;const o=G.countries[r.owner];if(!o)return 0;const B=o.buildings||[],id=r.id;for(let i=0;i<B.length;i++){const x=B[i];if(x.rid===id&&x.k==='bunker')return x.lv;}return 0;}
+const BUNKER_DEF=3000;/* verdedigingswerken: Bunker Network, Fortress Network en Drone Hive geven elk per niveau dit vaste bedrag; bunkerLevel(r) telt ze op en is de enige bron voor schermen, voorspelling en gevecht */
+const DEF_WORKS={bunker:1,fortress_network:1,drone_hive:1};
+function bunkerLevel(r){if(r.owner==null)return 0;const o=G.countries[r.owner];if(!o)return 0;const B=o.buildings||[],id=r.id;let n=0;for(let i=0;i<B.length;i++){const x=B[i];if(x.rid===id&&DEF_WORKS[x.k])n+=x.lv;}return n;}
 // Sum the units in a composition belonging to a combat class.
 function sumCls(units,cls){let s=0;for(const k in units){if(ucls(k)===cls)s+=units[k]||0;}return s;}
 // Fraction of a composition held by each combat class.
@@ -2420,7 +2421,6 @@ const GARRISON_DUMMY={ready:'ready',commanders:[],tech:[],res:{},stab:70,path:nu
 // armour, defence), mobility/tech/opportunist archetypes take the Asymmetric (drones, recon, stealth). Keeps both camps alive.
 function aiDoctrinePick(c){const arch=(c&&c.pers&&c.pers.arch)||'balanced';return ['aggressive','expansionist','defensive','militarist'].includes(arch)?'mil_juggernaut':'mil_asymmetric';}
 function garrisonUnits(r){const b=Math.max(2,Math.round(r.sv/3+r.infra/6));const g={militia:b*2,infantry:b*2,sam:Math.round(b/2),cyber_cell:Math.round(b/3)};
-  if(r.owner!=null){const o=G.countries[r.owner];const dh=o&&(o.buildings||[]).find(x=>x.rid===r.id&&x.k==='drone_hive');if(dh)g.loitering_munition=(g.loitering_munition||0)+dh.lv*Math.max(6,Math.round(b*0.9));} // v3.13.4 Drone Hive: defensive swarm drones make a region deadly to attack without air-defence
   return g;}
 function synergyOf(u){const tot=fleetSize(u)||1;const cls=new Set();for(const k in u){if((u[k]||0)/tot>=0.08)cls.add(ucls(k));}const mono=Object.keys(u).some(k=>(u[k]||0)/tot>=0.85);return mono?0.85:Math.min(SYNERGY_MAX,1+0.045*Math.max(0,cls.size-1));}
 const SYNERGY_MAX=1.22; // combined-arms bonus caps at +22 % (5–6 classes), 'a bit of everything' is not a tactic in itself
@@ -6295,7 +6295,7 @@ function p5PrestHTML(c){const P=p5Prest(c);
   return `<div class="card mb p5prest"><h3 style="margin:0 0 4px">Prestige projects</h3><div class="muted small mb">Renown for your treasury. Each one gives influence once and +${Math.round(PRESTIGE_REGEN*100)}% influence production for the rest of the season. No military power. Built in ${PRESTIGE_TURNS} turns.</div>`+
    p5Projects().map(p=>{const done=P.done.includes(p.k),bld=P.build&&P.build.k===p.k;const can=!done&&!P.build&&(c.res.money||0)>=p.cost;
     return `<div class="row between wrap" style="gap:6px;padding:5px 0;border-top:1px solid var(--border)"><div class="small">${p.ic} <b>${esc(p.n)}</b> <span class="muted">· ${esc(p.d)} +${p.infl} influence</span></div><div>${done?'<span class="small" style="color:var(--gold)">🎖 Built</span>':bld?'<span class="small mono">ready turn '+P.build.at+'</span>':`<button class="btn sm ${can?'':'ghost'}" data-prest="${p.k}" ${can?'':'disabled'}>${fmt(p.cost,true)}</button>`}</div></div>`;}).join('')+`</div>`;}
-function p5BindPrest(root){root.querySelectorAll('[data-prest]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const r=await cmdPrestige(you(),b.dataset.prest);if(r&&r.ok){toast('🏗 Construction started. Ready in '+PRESTIGE_TURNS+' turns.','good');try{save();}catch(e){}try{render();}catch(e){}}else if(r&&r.error)toast(r.error,'bad');});}
+function p5BindPrest(root){root.querySelectorAll('[data-prest]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const r=await cmdPrestige(you(),b.dataset.prest);if(r&&r.ok){toast('🏗 Construction started. Ready in '+PRESTIGE_TURNS+' turns.','good');try{save();}catch(e){}try{drawTop();go(view);}catch(e){}}else if(r&&r.error)toast(r.error,'bad');});}
 // Money with nothing to do: a full treasury and empty build and research queues.
 function p5IdleMoney(c){const p=p5NextProject(c);if(!p)return null;if((c.res.money||0)<p.cost*1.2)return null;if((c.queue||[]).length&&(c.rq||[]).length)return null;return p;}
 try{ACH.push(
@@ -6679,7 +6679,7 @@ async function p7Click(b){const c=you();if(!c)return;const a=b.dataset.p7;const 
   else if(a==='go'){go(b.dataset.v);return;}
   else if(a==='rec'){r=await cmdRecruitBatch(c,c._p7last||{});if(r.ok)msg='🎖 Repeated: '+full(r.data.units)+' units queued';}
   else if(a==='tog'){const A=p7A(c);A._open=true;A[b.dataset.k]=!A[b.dataset.k];r=ok();msg=b.dataset.k==='on'?(A.on?'⚙ Standing orders on':'Standing orders off'):'';}
-  else if(a==='keep+'){const box=b.closest('.p7auto');const n=Math.floor(+(box.querySelector('[data-p7n]')||{}).value||0);const k=(box.querySelector('[data-p7u]')||{}).value;if(!(n>0)||!k)return;const A=p7A(c);A._open=true;A.keep=(A.keep||[]).filter(x=>x.k!==k);A.keep.push({k,n});r=ok();msg='🎖 Keeping '+full(n)+' '+((UBYK[k]||{n:k}).n);}
+  else if(a==='keep+'){const box=b.closest('.p7auto');const n=Math.floor(+(box.querySelector('[data-p7n]')||{}).value||0);const k=(box.querySelector('[data-p7u]')||{}).value;if(!(n>0)||!k){toast('Fill in how many to keep first.','warn');const q=box.querySelector('[data-p7n]');if(q)q.focus();return;}const A=p7A(c);A._open=true;A.keep=(A.keep||[]).filter(x=>x.k!==k);A.keep.push({k,n});r=ok();msg='🎖 Keeping '+full(n)+' '+((UBYK[k]||{n:k}).n);}
   else if(a==='keep-'){const A=p7A(c);A._open=true;A.keep.splice(+b.dataset.i,1);r=ok();}
   else if(a==='plan+'){const k=(b.closest('.p7plan').querySelector('[data-p7t]')||{}).value;if(!k)return;const A=p7A(c);const add=[];const need=kk=>{const d=_kx(TECH,kk);if(!d||c.tech.includes(kk)||A.plan.includes(kk)||add.includes(kk))return;(d.req||[]).forEach(need);add.push(kk);};need(k);A.plan=A.plan.concat(add);r=ok();msg='📋 Added '+add.length+' to the plan';}
   else if(a==='plan-'){const A=p7A(c);A.plan.splice(+b.dataset.i,1);r=ok();}
@@ -8309,11 +8309,12 @@ function p19After(){if(!p19Solo())return;const v=document.getElementById('view')
 
 // ---------- install the calm wrappers ----------
 function p19InstallCalm(){if(!p19Solo())return;
+  window.addEventListener('click',()=>{P19.klik=Date.now();},true);
   try{const o=toast;toast=function(msg,kind){try{if(p19Calm()){const m=String(msg==null?'':msg);
       if(/save failed|storage is full|fell back|back-up/i.test(m))return o.apply(this,arguments);
       if(/^(World )?tick #\d+/i.test(m))return; // the report replaces the tick toast
       const quote=/^[^:"]{2,40}: "/.test(m);
-      if(p19Busy()||quote||(G.tick<=1&&(p19Training()||document.querySelector('.modal-bg')))){p19Note(m,kind);return;}}}catch(e){}return o.apply(this,arguments);};}catch(e){}
+      if(p19Busy()||quote||(G.tick<=1&&!((kind==='bad'||kind==='warn')&&Date.now()-(P19.klik||0)<2500)&&(p19Training()||document.querySelector('.modal-bg')))){p19Note(m,kind);return;}}}catch(e){}return o.apply(this,arguments);};}catch(e){}
   try{const o=showPulse;showPulse=function(title,body){try{if(p19Calm()&&!/^A new phase: finale/i.test(String(title||''))){p19Note(body,'',title);return true;}}catch(e){}return o.apply(this,arguments);};}catch(e){}
   try{const o=showEvent;showEvent=function(){try{if(p19Calm()){p19DCur();p19DSoon();if(!p19Busy())p19DRender();return;}}catch(e){}return o.apply(this,arguments);};}catch(e){}
   try{const o=p13Act;p13Act=function(){P19.userBattle=1;try{return o.apply(this,arguments);}finally{setTimeout(()=>{P19.userBattle=0;},0);}};}catch(e){}
@@ -8651,10 +8652,11 @@ function coordMenu(coord,ex,ey){
   // so the bottom action (e.g. Attack) is never cut off below the fold.
   const vw=window.innerWidth,vh=window.innerHeight;const rect=el.getBoundingClientRect();
   const pw=rect.width||Math.min(240,vw-20),ph=rect.height||180;
-  let lx=ex+8,ly=ey+8;
+  const zet=(pw,ph)=>{let lx=ex+8,ly=ey+8;
   if(lx+pw>vw-8)lx=Math.max(8,vw-pw-8);
   if(ly+ph>vh-8)ly=Math.max(8,vh-ph-8);
-  el.style.left=lx+'px';el.style.top=ly+'px';
+  el.style.left=lx+'px';el.style.top=ly+'px';};zet(pw,ph);
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>{const q=el.getBoundingClientRect();if(q.width)zet(q.width,q.height);}).observe(el);
   // Click outside to dismiss
   setTimeout(()=>{const dismiss=e=>{if(!pop.contains(e.target)){pop.remove();document.removeEventListener('click',dismiss);}};document.addEventListener('click',dismiss);},50);
 }
@@ -8710,9 +8712,9 @@ function renderLanding(){
       <a class="card" href="updates.html#if1" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.38 · ALLIANCES AT WAR</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.38: Alliances at war</div>
-            <div class="muted small mt">Alliances fight each other on the way to the prize, the world lives around you, and every battle report says why it ended as it did.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.40 · STRONGER DEFENCE</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.40: Stronger defence</div>
+            <div class="muted small mt">Defence buildings count in full against every army, every button does what it says, and your wars are one click away.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -8860,7 +8862,7 @@ const HM=(()=>{
    <h3>The map</h3><p>The world is split into ${W().areas}, sectors and lands. A coordinate such as <code>3:2:7</code> names all three. Click any coordinate to scout, attack or defend. The 12 lands of your own sector are your team: you cannot attack each other. A nation from elsewhere that took land there can be attacked.</p><p>${F.dist()}</p>
    <h3>Scouting</h3><p>Army, Scout. ${F.scout()}</p><p>${F.report()}</p>
    <h3>War in short</h3><p>${F.rounds()} ${F.take()}</p><p>${F.mix()} The tab Reading a battle has the rest.</p>
-   <h3>Alliances</h3><p>Diplomacy is between alliances. A declared war gives +${val(()=>Math.round(WAR_ATK_BONUS*100),12)}% attack for ${val(()=>WAR_DURATION,48)} turns. In a joint attack, armies of up to ${val(()=>ACS_MAX_FLEETS,5)} members land together as one.</p>
+   <h3>Alliances</h3><p>Diplomacy is between alliances. A declared war gives +${val(()=>Math.round(WAR_ATK_BONUS*100),12)}% attack, until one side has ${val(()=>window.wdGoal?window.wdGoal():WAR_GOAL,12)} war points or ${val(()=>WAR_DURATION,48)} turns have passed. In a joint attack, armies of up to ${val(()=>ACS_MAX_FLEETS,5)} members land together as one.</p>
    <h3>How to win</h3><p>${playing()?F.win():F.win().replace(/for \d+ turns/,'for a number of turns')} ${F.points()} ${F.share()}</p>${playing()?'':'<p>The length you choose sets the number of turns:</p>'}${lengths()}<p>${F.build()}</p><p>${F.openG()}</p>
    <h3>Protection</h3><p>${F.prot()}</p>
    <h3>Choices you make once</h3><p>Your National Path and, after ${t('mil_advanced')}, your military doctrine stay for the whole season.</p>`,
@@ -8900,7 +8902,7 @@ const HM=(()=>{
   combat:()=>P([F.rounds()+' '+F.take(),F.retreat(),'<b>What makes an army stronger or weaker</b>'])+L(strength())+P([F.last(),'If you reach empty land that another nation took first, your army turns back without a fight.']),
   defend:()=>P([F.home(),'<b>Help from allies.</b> '+F.cap(),'Troops that you station on a land fight from round 1. Help that arrives during the battle joins the rounds that are left.',F.shieldB(),'<b>Shield mode.</b> All armies must be home. After 3 turns your lands cannot be taken, production is halved and you cannot attack. '+F.shield(),'<b>Crowded '+W().areas+'.</b> With more than '+val(()=>THEATER_SOFTCAP,24)+' human nations in one '+W().area+', each extra one takes 2% off production there, at most 30%.']),
   intel:()=>P(['<b>Scouting.</b> '+F.scout(),F.report()+' Scouts that are seen can be lost. '+b('radar')+' on the land makes scouting harder.',F.scoutAtk(),'<b>Marches.</b> '+F.notice(),'<b>Stealth approach.</b> Needs '+b('aero')+' or '+b('covert')+'. It hides an army until it is '+val(()=>STEALTH_REVEAL,3)+' turns away, unless '+b('radar')+' is at or above its stealth level.','<b>Secret missions</b> need a '+b('covert')+' and '+t('mil_advanced')+'. A system that was hacked is protected for a while.','<b>Computer nations</b> follow the same rules. They judge you by what their own scouts and those of their allies saw, so they can be wrong. Some first send a small attack to draw your troops away.']),
-  allies:()=>P(['An alliance holds up to '+val(()=>CLAN_MAX,10)+' members and shares a treasury and the win. Above '+val(()=>CLAN_CORE,6)+' members it works less smoothly.','<b>Joint attack (ACS).</b> Up to '+val(()=>ACS_MAX_FLEETS,5)+' armies, planned within '+val(()=>ACS_MAX_WINDOW,12)+' turns, land together as one. The nation with the largest part gets the land.','<b>War.</b> +'+val(()=>Math.round(WAR_ATK_BONUS*100),12)+'% attack for '+val(()=>WAR_DURATION,48)+' turns. After it ends you wait '+val(()=>WAR_REMATCH_CD,40)+' turns before the next war with the same alliance.'+(window.__ag?' A won attack in a war also takes or burns 8% of the stock of that nation, once a turn. From the opening to the last battle every alliance keeps one rival and tries to break it.':''),'<b>Help.</b> '+F.ally(),'You cannot attack nations of your own sector, the 12 lands around your capital. '+F.dist()]),
+  allies:()=>P(['An alliance holds up to '+val(()=>CLAN_MAX,10)+' members and shares a treasury and the win. Above '+val(()=>CLAN_CORE,6)+' members it works less smoothly.','<b>Joint attack (ACS).</b> Up to '+val(()=>ACS_MAX_FLEETS,5)+' armies, planned within '+val(()=>ACS_MAX_WINDOW,12)+' turns, land together as one. The nation with the largest part gets the land.','<b>War.</b> +'+val(()=>Math.round(WAR_ATK_BONUS*100),12)+'% attack. The first side with '+val(()=>window.wdGoal?window.wdGoal():WAR_GOAL,12)+' war points wins; after '+val(()=>WAR_DURATION,48)+' turns the higher score wins. After it ends you wait '+val(()=>WAR_REMATCH_CD,40)+' turns before the next war with the same alliance.'+(window.__ag?' A won attack in a war also takes or burns 8% of the stock of that nation, once a turn. From the opening to the last battle every alliance keeps one rival and tries to break it.':''),'<b>Help.</b> '+F.ally(),'You cannot attack nations of your own sector, the 12 lands around your capital. '+F.dist()]),
   win:()=>P([F.win()+' '+F.share(),F.points(),F.build(1),F.openG(),F.dig(),'This season lasts '+S().T+' turns. After it a new world starts and everyone begins equal. Titles and records stay in the <b>Hall of Fame</b>.'])};
  const safe=(f,d)=>{try{return f();}catch(e){return d;}};
  return {W,F,S,tab:k=>safe(()=>M[k](),''),help:k=>safe(()=>H[k](),[]),sec:k=>safe(()=>X[k](),''),units:()=>safe(units,'')};
@@ -9825,7 +9827,7 @@ function showSlots(mode){mode=mode||'game'; // 'game' = save/load from inside a 
   bg.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete '+SLOT_NAMES[b.dataset.del]+'?'))return;slotDelete(b.dataset.del);close();showSlots(mode);});
   document.body.appendChild(bg);}
 function showAchievements(){const c=(()=>{try{return you();}catch(e){return null;}})();const mine=new Set((c&&c._ach)||[]);const tro=trophiesLoad();const camp=campaignLoad();
-  const cards=ACH.map(a=>{const now=mine.has(a.k),ever=!!tro[a.k];return `<div class="regi card" style="padding:9px 11px;${now||ever?'':'opacity:.55'}"><div class="row between"><strong>${now?'🏅':ever?'🎖':'○'} ${esc(a.n)}</strong>${ever&&!now?'<span class="tag" title="earned in an earlier world">earned</span>':''}</div><div class="muted small">${esc(a.d)}</div></div>`;}).join('');
+  const cards=ACH.map(a=>{const now=mine.has(a.k),ever=!!tro[a.k];return `<div class="card" style="padding:9px 11px;border-radius:10px;${now||ever?'':'opacity:.55'}"><div class="row between"><strong>${now?'🏅':ever?'🎖':'○'} ${esc(a.n)}</strong>${ever&&!now?'<span class="tag" title="earned in an earlier world">earned</span>':''}</div><div class="muted small">${esc(a.d)}</div></div>`;}).join('');
   const sc=SCENARIOS.map(x=>`<span class="tag" style="${camp.done[x.k]?'':'opacity:.5'}">${x.ic} ${esc(x.n)}${camp.done[x.k]?' ✓':''}</span>`).join(' ');
   const bg=h(`<div class="modal-bg"><div class="modal" style="max-width:760px;max-height:90vh;overflow:auto"><div class="row between"><h2 style="margin:0">🏅 Achievements</h2><button class="btn ghost sm" data-x>✕</button></div>
     <p class="muted small">${mine.size}/${ACH.length} in this world · ${Object.keys(tro).length}/${ACH.length} ever · campaign ${Object.keys(camp.done).length}/${SCENARIOS.length}</p>
@@ -10648,7 +10650,7 @@ const BUILD_NOTICE={
   bunker:'This ground is harder to take. You will see it in the defence number.',
   monument:'Prestige goes up. It will not win a battle.',
   covert:'You can now sabotage enemy radar and power.',
-  drone_hive:'Attacking this region without flak defence is a mistake.',
+  drone_hive:'This ground is harder to take. You will see it in the defence number.',
   provincial_capitol:'The occupation drag is gone. This region is Core.',
   silo:'Your warehouses hold a quarter more, per level.',
   shield:'Enemy air over this region hits softer.',
@@ -10690,7 +10692,7 @@ VIEWS.production=v=>{const c=you();
   // v3.14.1: a clear "what have I actually built" overview, so it isn't buried under the per-region/per-category build UI.
   {const built=(c.buildings||[]).filter(b=>b.lv>0);
    if(built.length){const byReg={};built.forEach(b=>{(byReg[b.rid]=byReg[b.rid]||[]).push(b);});const nReg=Object.keys(byReg).length;
-     const secs=Object.keys(byReg).map(rid=>{const rg=G.regions.find(x=>x.id===+rid);const items=byReg[rid].slice().sort((a,b)=>b.lv-a.lv).map(b=>{const d=_kx(BUILD,b.k);return `<span class="fixchip small" style="display:inline-block;margin:2px 5px 2px 0">${d?esc(d.n):esc(b.k)} <b>L${b.lv}</b></span>`;}).join('');const occ=rg&&!regionIsCore(c,rg)?' <span style="color:var(--warn)">· occupied</span>':'';return `<div style="padding:6px 0;border-top:1px solid var(--border)"><div class="mono small" style="color:var(--muted2)">${rg?esc(rg.code)+' · '+esc(rg.name):'—'}${occ}</div><div style="margin-top:3px">${items}</div></div>`;}).join('');
+     const secs=Object.keys(byReg).map(rid=>{const rg=G.regions.find(x=>x.id===+rid);const items=byReg[rid].slice().sort((a,b)=>b.lv-a.lv).map(b=>{const d=_kx(BUILD,b.k);return `<span class="small" style="display:inline-block;margin:2px 8px 2px 0">${d?esc(d.n):esc(b.k)} <b>L${b.lv}</b></span>`;}).join('');const occ=rg&&!regionIsCore(c,rg)?' <span style="color:var(--warn)">· occupied</span>':'';return `<div style="padding:6px 0;border-top:1px solid var(--border)"><div class="mono small" style="color:var(--muted2)">${rg?esc(rg.code)+' · '+esc(rg.name):'—'}${occ}</div><div style="margin-top:3px">${items}</div></div>`;}).join('');
      v.appendChild(h(`<details class="card mb"><summary style="cursor:pointer"><span style="font-weight:700">🏗 What you've built</span> <span class="muted small" style="font-weight:400">${built.length} building${built.length!==1?'s':''} across ${nReg} region${nReg!==1?'s':''}</span></summary><div class="mt">${secs}</div></details>`));
    }else v.appendChild(h('<div class="card mb"><span class="muted small">🏗 You haven\'t built anything yet, queue your first building below.</span></div>'));}
   const CATICON={Industry:'🏭',Energy:'⚡',Agriculture:'🌾',Technology:'🔬',Military:'🛡',Intelligence:'🛰',Logistics:'📦'};
@@ -11916,7 +11918,7 @@ function commsRender(){const c=you();if(!c)return;commsMount();const el=document
   el.querySelector('[data-cmin]').onclick=()=>{COMMS.min=!COMMS.min;commsRender();};
   el.querySelectorAll('[data-ctab]').forEach(b=>b.onclick=()=>{COMMS.tab=b.dataset.ctab;commsRender();});
   el.querySelectorAll('[data-cnoise]').forEach(b=>b.onclick=()=>{COMMS.showAll=!COMMS.showAll;commsRender();});
-  const send=async text=>{text=String(text||'').trim();if(!text)return;let r;if(tab.kind==='clan')r=await cmdClanPost(c,text,tab.k);else if(tab.kind==='theater')r=await cmdClusterPost(c,text);else r=await cmdForumPost(c,text,'general');
+  const send=async text=>{text=String(text||'').trim();if(!text){toast('Type a message first.','warn');return;}let r;if(tab.kind==='clan')r=await cmdClanPost(c,text,tab.k);else if(tab.kind==='theater')r=await cmdClusterPost(c,text);else r=await cmdForumPost(c,text,'general');
     if(r.ok){COMMS._draft='';save();commsRender();const m=document.getElementById('cmsgs');if(m)m.scrollTop=0;}else toast(r.error,'bad');};
   const inp=el.querySelector('#cin');if(inp){if(COMMS._draft&&COMMS._draftTab===tab.k)inp.value=COMMS._draft;inp.oninput=()=>{COMMS._draft=inp.value;COMMS._draftTab=tab.k;};inp.onkeydown=e=>{if(e.key==='Enter')send(inp.value);};el.querySelector('#csend').onclick=()=>send(inp.value);}
   el.querySelectorAll('[data-cpre]').forEach(b=>b.onclick=()=>{const p=COMMS_PRESETS[+b.dataset.cpre];const t=p.t(c);if(inp){inp.value=t;inp.focus();}if(p.ch&&p.ch!==tab.k&&tabs.some(x=>x.k===p.ch)){COMMS.tab=p.ch;commsRender();const i2=document.getElementById('cin');if(i2){i2.value=t;i2.focus();}}});
@@ -13228,7 +13230,7 @@ VIEWS.codex=v=>{
       <div><b>Safety nets</b><br>Auto-mobilise + emergency shield (RoE) are OFF by default; switch them on in Army, Home defence. Auto-build and auto-research are both OFF by default (you run your own economy and tech; turn either on in Overview if you want help with it). Small nations (Rising Nation) shield earlier. Rebuild relief +15% for ${REBUILD_TICKS} ticks after losing a region.</div>
       <div><b>Building</b><br>${BUILD_SLOTS} builds per region at once · ${REGION_DP} Development Points of footprint per region</div>
       <div><b>Occupation &amp; Autonomy</b><br>Your <b>home sector</b> is your Core State — free. Every region you hold outside it is <b>occupied</b> and drags <b>+${OCC_PENALTY} overextension</b> on your <i>whole</i> empire (cuts production and money income, at most −50%; a calm, pacified region drags half). Build a <b>Provincial Capitol</b> in an occupied region to integrate it into a Core State and remove that drag. Commonwealth (−25% overextension) and Supply Chain (−25%) stack on top. Conquest is cheap; holding it means consolidating.</div>
-      <div><b>Alliances</b><br>max ${CLAN_MAX} members · bureaucracy penalty beyond ${CLAN_CORE} · war lasts ${WAR_DURATION} ticks, rematch after ${WAR_REMATCH_CD}</div>
+      <div><b>Alliances</b><br>max ${CLAN_MAX} members · bureaucracy penalty beyond ${CLAN_CORE} · war: first to ${window.wdGoal?window.wdGoal():WAR_GOAL} war points wins, at most ${WAR_DURATION} ticks, rematch after ${WAR_REMATCH_CD}</div>
       <div><b>Alliances &amp; computer nations</b><br>Computer nations can join your alliance, but a <b>player-led</b> alliance holds at most <b>${MAX_AI_IN_HUMAN_CLAN}</b> of them — grow further with real players. Real teammates raise your coordination efficiency; many computer nations lower it (alliances without players are unaffected). They won't do all the dying in a joint assault where the leader commits only a token force, and a nation that is mistreated or has an absent leader will leave. Treat them fairly: they are teammates, never a private army.</div>
       <div><b>War bonus</b><br>+${Math.round(WAR_ATK_BONUS*100)}% attack against an alliance you're at war with</div>
       <div><b>ACS</b><br>up to ${ACS_MAX_FLEETS} armies land together · impact within ${ACS_MAX_WINDOW} ticks</div>
@@ -21709,7 +21711,7 @@ if(typeof news==='function'){const _n=news;news=function(cat,head){try{if(SOLO()
 // sitrep: shorter AI lines, no long dashes
 if(typeof sitrep==='function'){const _s=sitrep;sitrep=function(c,cls,head,opts){try{head=p183Txt(String(head||''));}catch(e){}return _s.call(this,c,cls,head,opts);};}
 // rival nations: at most one unprompted message every 20 turns, none in the first 6 turns
-function p183Mail(){try{const c=ME();if(!c||!c.mail)return;const seen=c.mail.filter(m=>m&&!m._p183v);seen.forEach(m=>{m._p183v=1;});const fresh=seen.filter(m=>!m.mine&&m.kind==='direct'&&G.tick-(m.tick||0)<=1&&!m.offer);if(!fresh.length)return;
+window.p183Mail=p183Mail;function p183Mail(){try{const c=ME();if(!c||!c.mail)return;const seen=c.mail.filter(m=>m&&!m._p183v);seen.forEach(m=>{m._p183v=1;});const fresh=seen.filter(m=>!m.mine&&m.kind==='direct'&&G.tick-(m.tick||0)<=1&&!m.offer);if(!fresh.length)return;
   const asked=id=>c.mail.some(m=>m&&m.mine&&m.peerId===id&&G.tick-m.tick<=12);
   const drop=[];fresh.forEach(m=>{if(asked(m.peerId)||m.peerId===G._rival)return;const ok=G.tick>=6&&G.tick-(c._p183mail==null?-99:c._p183mail)>=20;if(ok){c._p183mail=G.tick;}else drop.push(m);});
   if(!drop.length)return;c.mail=c.mail.filter(m=>!drop.includes(m));
@@ -22930,7 +22932,7 @@ setInterval(()=>{try{ladder();champCard();}catch(e){}},500);
     box.dataset.sig=sig;
     box.querySelectorAll('[data-p198def]').forEach(b=>b.onclick=()=>{const k=b.dataset.p198def;try{warTab='defence';}catch(e){}try{go(k==='me'?'self':'fleets');}catch(e){}});
     box.querySelectorAll('[data-p198join]').forEach(b=>b.onclick=()=>{try{window.OPEN_JOINOP(+b.dataset.p198join);}catch(e){}});
-    box.querySelectorAll('[data-p198mng]').forEach(b=>b.onclick=()=>{more.open=true;window.__p198open=true;const want=b.dataset.p198mng;
+    box.querySelectorAll('[data-p198mng]').forEach(b=>b.onclick=()=>{if(b.dataset.p198mng==='chat'){COMMS.open=true;COMMS.min=false;commsRender();return;}more.open=true;window.__p198open=true;const want=b.dataset.p198mng;
       const find=()=>{const hs=[...more.querySelectorAll('h3,summary,.clabel,b')];return want==='chat'?(more.querySelector('#clanChat, .chat, [id*="forum"], textarea')||hs.find(h=>/chat|forum/i.test(h.textContent||''))):hs.find(h=>/Alliance Management|merger|merge/i.test(h.textContent||''));};
       let el=find();if(el){let d=el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}el.scrollIntoView({block:'start',behavior:'smooth'});}
       else{try{toast(want==='chat'?'The chat is under Alliance details.':'Merging is under Alliance details, only the leader can propose it.','info');}catch(e){}more.scrollIntoView({block:'start',behavior:'smooth'});}});
@@ -25800,11 +25802,13 @@ let EST=null,ESTq=0,REAL=0;
 if(typeof regionDef==='function'){const _rg=regionDef;regionDef=function(r){const d=_rg.apply(this,arguments);try{if(r&&!REAL){if(EST===null&&!ESTq){ESTq=1;Promise.resolve().then(()=>{EST=null;ESTq=0;});}EST=r.id;}}catch(e){}return d;};try{window.regionDef=regionDef;}catch(e){}}
 if(typeof incomingTo==='function'){const _it=incomingTo;incomingTo=function(){const keep=EST;try{return _it.apply(this,arguments);}finally{EST=keep;}};try{window.incomingTo=incomingTo;}catch(e){}}
 if(typeof advanceBattle==='function'){const _ab=advanceBattle;advanceBattle=function(){REAL++;try{return _ab.apply(this,arguments);}finally{REAL--;}};try{window.advanceBattle=advanceBattle;}catch(e){}}
-function bunkerAdd(atkC,r){try{if(!r||r.owner==null||(atkC&&atkC.id===r.owner))return 0;const bl=bunkerLevel(r);if(bl<1)return 0;return bl*BUNKER_DEF*((r._p270hold||0)>=G.tick?2:1);}catch(e){return 0;}}
-if(typeof resolveBattle==='function'){const _rb=resolveBattle;resolveBattle=function(atkC,atkU,r){const R=_rb.apply(this,arguments);try{if(!R||!(R.defP>0)||!r)return R;const add=bunkerAdd(atkC,r);if(!add)return R;
+/* hoe goed deze verdedigers tegen dit aanvallende leger vechten: zelfde klassentabel als rawPower, gewogen naar verdediging */
+function worksMatch(defU,atkU){try{let a=0,b=0;UNIT.forEach(u=>{const n=+(defU||{})[u.k]||0;if(n>0){const v=n*u.def;b+=v;a+=v*vsComp(u.cls,atkU||{});}});return b>0?clamp(a/b,.5,2):1;}catch(e){return 1;}}
+function bunkerAdd(atkC,r){try{if(!r||r.owner==null||(atkC&&atkC.id===r.owner))return 0;const bl=bunkerLevel(r);if(bl<1)return 0;return bl*BUNKER_DEF*(window.p65Of?window.p65Of(r).b:1)*((r._p270hold||0)>=G.tick?2:1);}catch(e){return 0;}}
+if(typeof resolveBattle==='function'){const _rb=resolveBattle;resolveBattle=function(atkC,atkU,r,defC,coord,defU){const R=_rb.apply(this,arguments);try{if(!R||!(R.defP>0)||!r)return R;let add=bunkerAdd(atkC,r);if(!add)return R;const hold=(r._p270hold||0)>=G.tick;add*=worksMatch(defU||(defC&&defC.units),atkU);
     const k=R.defP/(R.defP+add);R.ratio=R.ratio*k;R.defP=R.defP+add;R._p270bunker=add;const am=(R.detail&&R.detail.atkM)!=null?R.detail.atkM:1;R.success=R.ratio>=1;R.captured=R.ratio>=1.25&&am>.3;
     if(R.detail){R.detail.ratio=+R.ratio.toFixed(3);R.detail.dRaw=R.defP;R.detail.needSuccess=R.defP;R.detail.needCapture=Math.round(R.defP*1.25);}
-    try{(R.phases||[]).push({p:'Bunkers',t:BN('bunker')+' +'+F(add)+' defence'+(add>bunkerLevel(r)*BUNKER_DEF?' (holding the line)':''),win:false});}catch(e){}}catch(e){}return R;};try{window.resolveBattle=resolveBattle;}catch(e){}}
+    try{(R.phases||[]).push({p:'Defence works',t:'Defence works +'+F(add)+' defence'+(hold?' (holding the line)':''),win:false});}catch(e){}}catch(e){}return R;};try{window.resolveBattle=resolveBattle;}catch(e){}}
 if(typeof _regionDef==='function'){const _rd=_regionDef;_regionDef=function(r){const d=_rd.apply(this,arguments);try{if(r&&(r._p270hold||0)>=G.tick)return d+bunkerLevel(r)*BUNKER_DEF;}catch(e){}return d;};}
 
 /* ---------- 1. production line ---------- */
@@ -25865,7 +25869,7 @@ function harvestDo(c,how,quiet){const h=c&&c._p270h;if(!h||!h.ready)return err('
 window.cmdHarvest=harvestDo;
 
 /* ---------- 4. hold the line ---------- */
-window.cmdHoldLine=function(c,rid){const r=_rgId(rid);if(!c||!r||r.owner!==c.id)return err('Not your land');if(bunkerLevel(r)<1)return err('Build a '+BN('bunker')+' here first');
+window.cmdHoldLine=function(c,rid){const r=_rgId(rid);if(!c||!r||r.owner!==c.id)return err('Not your land');if(bunkerLevel(r)<1)return err('Build a '+BN('bunker')+', '+BN('fortress_network')+' or '+BN('drone_hive')+' here first');
   if((c.res.influence||0)<100)return err('You need 100 influence');if((r._p270cd||0)>G.tick)return err('The bunkers need rest: again in '+(r._p270cd-G.tick)+' turns');
   c.res.influence-=100;r._p270hold=G.tick+3;r._p270cd=G.tick+12;try{if(_defCache&&_defCache.clear)_defCache.clear();}catch(e){}return ok();};
 
@@ -25887,7 +25891,7 @@ function ctl(c,k){if(k==='factory'){if(!(c.tech||[]).includes('automation'))retu
   if(k==='base'){const cur=c._p270st||'normal';return '<div class="p270c">Readiness: '+Object.keys(STANCE).map(s=>'<button class="p270b'+(s===cur?' on':'')+'" data-p270="stance" data-v="'+s+'">'+STANCE[s]+'</button>').join('')+'<span class="p270h">'+(cur==='training'?'troops 15% cheaper':cur==='ready'?'a far land under attack gets 20% of your home army at once':'')+'</span></div>';}
   if(k==='farm'){const h=c._p270h;return '<div class="p270c">Harvest: '+(h&&h.ready?'<b class="good">'+F(h.amt)+' '+FOOD()+' is in</b> (see Overview)':'next harvest in '+Math.max(0,(c._p270hn||G.tick+EVERY)-G.tick)+' turns')+'</div>';}
   if(k==='power'){const cur=c._p270pw||'production';return '<div class="p270c">When power runs short: '+Object.keys(PMODE).map(m=>'<button class="p270b'+(m===cur?' on':'')+'" data-p270="power" data-v="'+m+'">'+PMODE[m]+'</button>').join('')+'<span class="p270h">'+(cur==='peace'?'factories pause, stability holds':'industry keeps running, stability drops')+'</span></div>';}
-  if(k==='bunker')return '<div class="p270c">Hold the line: when a land with bunkers is attacked, make its bunkers count double for 3 turns (100 influence).</div>';return '';}
+  if(k==='bunker')return '<div class="p270c">Hold the line: when a land with defence works is attacked, make them count double for 3 turns (100 influence).</div>';return '';}
 const _b=VIEWS.p250b;VIEWS.p250b=v=>{const r=_b(v);try{const c=ME();if(!c)return r;['factory','power','base','farm','bunker'].forEach(k=>{if(k!=='bunker'&&bTotal(c,k)<1)return;
     const btn=v.querySelector('[data-p250="bld"][data-id="'+k+'"]');const row=btn?btn.closest('.p250row'):null;if(!row)return;const m=row.querySelector('.p250m');if(m&&!m.querySelector('.p270c'))m.insertAdjacentHTML('beforeend',ctl(c,k));});}catch(e){}return r;};
 const _o=VIEWS.p250o;VIEWS.p250o=v=>{const r=_o(v);try{const c=ME();const h=c&&c._p270h;if(h&&h.ready){const o=hungry(c);const html='<section class="p250box pin p270box"><div class="p250row"><div class="p250m"><div class="p250t"><b class="good">Harvest is in: '+F(h.amt)+' '+FOOD()+'</b></div><div class="p250s">store it, sell it'+(o?', or give it to '+E(o.name)+' (they remember it, +150 influence)':'')+'. Not chosen in 6 turns: stored.</div></div><div class="p250b"><button class="btn sm p250btn p250main" data-p270="harvest" data-v="store">Store</button><button class="btn sm p250btn" data-p270="harvest" data-v="sell">Sell for '+(typeof fmt==='function'?fmt(r4HarvestSale(c,h).m,true):F(r4HarvestSale(c,h).m))+'</button>'+(o?'<button class="btn sm p250btn" data-p270="harvest" data-v="give">Give</button>':'')+'</div></div></section>';
@@ -26259,7 +26263,7 @@ function plan(c,rid){const r=_rgId(rid);if(!c||!r||r.owner!==c.id)return null;le
   if(c.clan!=null){const asked=c._p276sos&&c._p276sos[r.id]&&G.tick-c._p276sos[r.id]<4;add({k:'sos',t:'Ask your alliance for help',d:asked?'Sent. Allies who can be there in time send troops.':'An S.O.S. in the alliance chat. Allies who can be there in time send troops.',p:0,btn:asked?'':'<button class="btn sm p250btn" data-p276="sos" data-v="'+r.id+'">S.O.S.</button>'});}
   else steps.push({k:'join',t:'No alliance to call',d:'In an alliance, allies send help when you are attacked.',p:0,after:tot,btn:'<button class="btn sm p250btn" data-p250="go" data-id="p250al">Alliance</button>'});
   // 4. hold the line
-  try{const bl=bunkerLevel(r);if(bl>0&&window.cmdHoldLine){const on=(r._p270hold||0)>=G.tick,cd=(r._p270cd||0)>G.tick;if(!on&&!cd)add({k:'hold',t:'Hold the line',d:'Your bunkers here count double for 3 turns, for 100 influence.',p:bl*BUNKER_DEF,btn:'<button class="btn sm p250btn" data-p270="hold" data-v="'+r.id+'">Hold</button>'});}}catch(e){}
+  try{const bl=bunkerLevel(r);if(bl>0&&window.cmdHoldLine){const on=(r._p270hold||0)>=G.tick,cd=(r._p270cd||0)>G.tick;if(!on&&!cd)add({k:'hold',t:'Hold the line',d:'Your defence works here count double for 3 turns, for 100 influence.',p:Math.round(window.__p270.bunkerAdd(null,r)),btn:'<button class="btn sm p250btn" data-p270="hold" data-v="'+r.id+'">Hold</button>'});}}catch(e){}
   // 5. train
   if(eta>=2)add({k:'train',t:'Train troops',d:'Train at home this turn, then send them'+(isFar?'':' (they defend at once)')+'.',p:0,btn:'<button class="btn sm p250btn" data-p250="go" data-id="p250b" data-p276t="Troops">Train</button>'});
   // where it ends
@@ -26545,7 +26549,7 @@ function attackers(v){try{const c=ME();if(!c)return;v.querySelectorAll('.p276').
     return '<div class="p278wr"><div>'+xy+' <b>attack '+F(g.atk)+'</b> · lands in '+T(g.eta)+'<div class="p250s">'+F(g.size)+' troops · '+what+' · <span class="muted">'+E(o.name||'Unknown')+(o.tag?' '+E(o.tag):'')+'</span></div></div><div class="p278wb2">'+btn+(window.p58btns?window.p58btns(o):'')+'</div></div>';};
   const TOP=6;const rows=list.slice(0,TOP).map(row).join('')+(list.length>TOP?'<details class="p278more"><summary>'+(list.length-TOP)+' more attackers</summary>'+list.slice(TOP).map(row).join('')+'</details>':'');
   const d=document.createElement('div');d.className='p278who';d.innerHTML='<div class="p278wh">Who is coming · tap a coordinate to scout, attack or see it on the map</div>'+rows;const n=box.querySelector('.p276n');(n||box.firstElementChild).after(d);});}catch(e){}}
-function xyBtn(cd){return '<button type="button" class="p278xy" data-p278xy="'+E(cd)+'" title="Scout, attack or show on the map">'+E(cd)+'</button>';}
+function xyBtn(cd){return '<button type="button" class="p278xy" data-p278xy="'+E(cd)+'" title="Scout, attack or show on the map">'+E(cd)+'</button>';}window.xyBtn=xyBtn;
 function F(v){try{return fmt(v);}catch(e){return String(Math.round(v));}}
 function T(n){n=Math.max(0,+n||0);return n+(n===1?' turn':' turns');}
 ['p250a','p250o'].forEach(k=>{const f=VIEWS&&VIEWS[k];if(typeof f!=='function')return;VIEWS[k]=function(v){const r=f.apply(this,arguments);try{if(k==='p250a')attackers(v);}catch(e){}return r;};});
@@ -26861,7 +26865,7 @@ if(VIEWS&&VIEWS.p250a){const _a23=VIEWS.p250a;VIEWS.p250a=function(v){const r=_a
 window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-p220plan]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openTab('p250al','Joint attacks');},true);
 // coordinate menu: Attack with alliance
 if(typeof coordMenu==='function'){const _cm23=coordMenu;coordMenu=function(coord){const r0=_cm23.apply(this,arguments);try{const c=ME();const pop=document.getElementById('_coordpop');const r=G.regions.find(x=>x.coord===coord);
-  if(c&&pop&&r&&c.clan!=null&&r.owner!==c.id&&!sameAllianceMember(c,r)){const at=[...pop.querySelectorAll('button')].find(b=>/attack/i.test(b.textContent));const html='<button class="btn sm" data-p278acs="'+r.id+'">🤝 Attack with alliance</button>';if(at)at.insertAdjacentHTML('afterend',html);else pop.insertAdjacentHTML('beforeend',html);}}catch(e){}return r0;};try{window.coordMenu=coordMenu;}catch(e){}}
+  if(c&&pop&&r&&c.clan!=null&&r.owner!==c.id&&!sameAllianceMember(c,r)){const at=[...pop.querySelectorAll('button')].find(b=>/attack/i.test(b.textContent));const html='<button class="btn sm" data-p278acs="'+r.id+'">🤝 Attack with alliance</button>';if(at)at.insertAdjacentHTML('afterend',html);else{const bx=pop.querySelector('div[style*="flex-direction:column"]')||pop.firstElementChild||pop;const sl=bx.lastElementChild;if(sl)sl.insertAdjacentHTML('beforebegin',html);else bx.insertAdjacentHTML('beforeend',html);}}}catch(e){}return r0;};try{window.coordMenu=coordMenu;}catch(e){}}
 
 
 // full screens look like the pages: same width, no box around boxes
@@ -27383,7 +27387,7 @@ function conflictHTML(c){const cl=clanOf(c);if(!cl)return '';const W=(G.wars||[]
   return '<div class="p296w"><div class="p278wh">Active conflicts</div>'+W.slice(0,2).map(w=>{const f=clanById(w.a===cl.id?w.b:w.a);if(!f)return '';const us=clanPow(cl),them=clanPow(f);const front=G.regions.filter(r=>r.owner!=null&&G.countries[r.owner]&&G.countries[r.owner].clan===f.id).map(r=>({r,t:acsTravel(c,r)})).sort((a,b)=>a.t-b.t)[0];
     return '<div class="p250row"><div class="p250m"><div class="p250t">'+E(cl.tag)+' vs '+E(f.name)+' ['+E(f.tag)+']</div><div class="p250s">Army power: you '+F(us)+' vs them '+F(them)+' · <b class="'+(us>=them*1.1?'good':us<them*0.9?'bad':'warn')+'">'+(us>=them*1.1?'stronger':us<them*0.9?'weaker':'even')+'</b>'+(front?' · nearest front '+xyBtn(front.r.coord):'')+'</div></div><div class="p250b">'+(front?'<button type="button" class="btn sm ghost p250btn" data-p288="'+front.r.id+'">Front</button>':'')+'</div></div>';}).join('')+'</div>';}
 
-function rankOf(c,kind){try{const me=power(c,kind);const L=G.countries.filter(o=>o&&!o.retired&&regionsOf(o).length);const above=L.filter(o=>{try{return power(o,kind)>me;}catch(e){return false;}}).length;return [above+1,L.length];}catch(e){return [0,0];}}
+function rankOf(c,kind){try{if(kind==='atk'&&typeof catRank==='function'){const n=catRank(c.id,'military');if(n>0)return [n,G.countries.filter(o=>o&&!o.retired&&regionsOf(o).length).length];}const me=power(c,kind);const L=G.countries.filter(o=>o&&!o.retired&&regionsOf(o).length);const above=L.filter(o=>{try{return power(o,kind)>me;}catch(e){return false;}}).length;return [above+1,L.length];}catch(e){return [0,0];}}
 
 function bestUnit(c,cls){const U=(typeof UNIT!=='undefined'?UNIT:[]).filter(u=>u.cls===cls&&(!u.req||(c.tech||[]).includes(u.req)));if(!U.length)return null;return U.map(u=>({u,v:(u.atk+u.def)/Math.max(1,(u.cost&&u.cost.money)||1)})).sort((a,b)=>b.v-a.v)[0].u;}
 function trainBtn(c,cls,split){const u=bestUnit(c,cls);if(!u)return '';const budget={};for(const r in (u.cost||{}))budget[r]=(u.cost[r]||0);let n=0;try{const all=maxAffordable(c,u.cost||{});const byMoney=Math.floor(((c.res.money||0)*0.25/Math.max(1,split||1))/Math.max(1,(u.cost&&u.cost.money)||1));n=Math.min(all,byMoney);}catch(e){}
@@ -27519,7 +27523,7 @@ if(typeof runTick==='function'){const _rt46=runTick;runTick=function(){const out
 /* 48a. */
 /* 48b. Outside a turn, the forecast is for the coming turn: projection runs as if it is already the next turn number (season-age effects such as the comeback bonus switch on by turn) */
 if(typeof runTick==='function'){const _rt48b=runTick;runTick=function(){window.__inTick=(window.__inTick||0)+1;try{return _rt48b.apply(this,arguments);}finally{window.__inTick--;}};try{window.runTick=runTick;}catch(e){}}
-if(typeof projection==='function'){const _pj48=projection;projection=function(){if(window.__inTick||window.__MP__||typeof G==='undefined'||!G)return _pj48.apply(this,arguments);const t=G.tick;G.tick=t+1;try{return _pj48.apply(this,arguments);}finally{G.tick=t;}};try{window.projection=projection;}catch(e){}}
+/* the rule "the forecast is the next turn" stands around every layer of projection: see layer26_be */
 
 /* 48. The money forecast in the top bar uses your score as it is now (the comeback bonus depends on it), so it matches the next turn */
 if(typeof runTick==='function'){const _rt48=runTick;runTick=function(){const out=_rt48.apply(this,arguments);try{const c=ME();if(c&&!c.retired&&typeof scores==='function'){c._lastScore=scores(c).overall;}}catch(e){}return out;};try{window.runTick=runTick;}catch(e){}}
@@ -28156,7 +28160,7 @@ if(typeof VIEWS!=='undefined'&&VIEWS.p250b){const _b69=VIEWS.p250b;VIEWS.p250b=f
   ['p250a','p250al'].forEach(page=>{if(typeof VIEWS!=='undefined'&&VIEWS[page]){const _v=VIEWS[page];VIEWS[page]=function(v){const r=_v.apply(this,arguments);try{bar(v,page);}catch(e){}return r;};}});
   document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const c=ME();if(!c)return;
     const box=t.closest('.p75');
-    if(t.closest('[data-p75go]')&&box){e.preventDefault();show(box,c,window.__p75page||'p250a');return;}
+    if(t.closest('[data-p75go]')&&box){e.preventDefault();const i0=box.querySelector('input'),o0=box.querySelector('.p75out');if(i0&&o0&&!i0.value.trim()){o0.innerHTML='<div class="p75msg">Type a coordinate like 1:2:7, or 1:2 for a whole sector.</div>';i0.focus();return;}show(box,c,window.__p75page||'p250a');return;}
     const ch=t.closest('[data-p75c]');if(ch&&box){e.preventDefault();const inp=box.querySelector('input');inp.value=ch.dataset.p75c;show(box,c,window.__p75page||'p250a');return;}
     const a=t.closest('[data-p75a]');if(a){e.preventDefault();e.stopPropagation();const r=_rgId(+a.dataset.p75a);if(r)remember(c,r.coord);try{atkPanel(+a.dataset.p75a);}catch(x){}return;}
     const sp=t.closest('[data-p75s]');if(sp){e.preventDefault();e.stopPropagation();const id=String(sp.dataset.p75s);window.__p250classic='covert';try{go('covert');}catch(x){}
@@ -30351,7 +30355,7 @@ function reportAtkProtected(b){try{const d=G.countries[b.defId];const R={shield:
   return '<div class="br-wrap" style="padding:11px 0;border-top:1px solid var(--border)"><div class="br-hero gold"><div class="br-badge" style="color:var(--gold)">SHIELD</div><div class="br-story">Your army reached '+E_(b.region||'the land')+(b.coord?' ('+E_(b.coord)+')':'')+', but the land could not be taken: '+nm+' is protected by '+R+'.'+until+' No capture is possible until then. Pick another target.</div>'+
     '<div style="margin-top:8px"><button type="button" class="btn sm p250btn p250main" data-p310tg="1">Choose another target</button></div></div></div>';}catch(e){return null;}}
 try{wrapFn('battleReportHTML',f=>{_BRH=f;return function(b){try{if(b&&b.protected&&b.youAtk){const h=reportAtkProtected(b);if(h)return h;}if(b&&b._ally&&b.detail&&!b.youAtk){const h=reportAlly(null,b);if(h)return h;}}catch(e){}return f.apply(this,arguments);};});}catch(e){}
-try{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-p310tg]');if(!t)return;e.preventDefault();e.stopPropagation();try{document.querySelectorAll('.modal-bg').forEach(m=>m.remove());}catch(x){}try{openTab('p250a','Targets');}catch(x){try{go('p250a');}catch(y){}}},true);}catch(e){}
+try{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-p310tg]');if(!t)return;e.preventDefault();e.stopPropagation();try{document.querySelectorAll('.modal-bg').forEach(m=>m.remove());}catch(x){}try{(window._p250tab=window._p250tab||{}).p250a='Targets';go('p250a');}catch(x){}},true);}catch(e){}
 
 /* ---------- 7: alliance board, no state from the world warm-up or from the last season ---------- */
 function p309Reset(){try{const s=G&&G._p309b;if(s&&((s.nowTick!=null&&s.nowTick>G.tick)||(s.prevTick!=null&&s.nowTick!=null&&s.prevTick>s.nowTick))){
@@ -31263,7 +31267,7 @@ function decide(m){const c=ME_(),fi=m.fi,r=m.r,out=[],tr=troops();if(!c)return o
   try{if(m.state==='march'&&m.d&&m.d.level>0&&!c.shield&&!r.nexus&&fleetsAllHome(c)&&!(G.acs||[]).some(op=>(op.fleets||[]).some(f=>f.owner===c.id))&&m.left>=SHIELD_ARM)B('shield','Raise your shield','Arms in '+SHIELD_ARM+' turns, in time for the attack that lands in '+T(m.left)+'. Then your lands cannot be taken, production drops to 50% and you cannot attack.',{});}catch(e){}
   try{if(window.__lhAway)window.__lhAway(c,r,m,out,B);}catch(e){}
   try{const bl=bunkerLevel(r);if(bl>0&&typeof window.cmdHoldLine==='function'&&(r._p270hold||0)<G.tick&&(r._p270cd||0)<=G.tick&&(c.res.influence||0)>=100&&(m.state==='battle'||m.left<=3)){const add=window.__p270&&window.__p270.bunkerAdd?window.__p270.bunkerAdd(null,r):0;
-    B('hold','Hold the line','Your bunkers count double for 3 turns'+(add?': +'+F(add)+' defence':'')+', costs 100 influence.',{rid:r.id});}}catch(e){}
+    B('hold','Hold the line','Your defence works count double for 3 turns'+(add?': +'+F(add)+' defence':'')+', costs 100 influence.',{rid:r.id});}}catch(e){}
   return out;}
 
 /* ---------- drawing ---------- */
@@ -32089,7 +32093,7 @@ function labels(){try{const v=document.getElementById('view');const c=ME_();if(!
 window.__p313a.labels=labels;
 
 /* ---------- C1 / C3: one name for each number ---------- */
-function ground(r){let g=0;try{g=(r.sv||0)*45+(r.pop||0)/40000+(r.infra||0)*20+(typeof bunkerLevel==='function'&&typeof BUNKER_DEF!=='undefined'?bunkerLevel(r)*BUNKER_DEF:0);}catch(e){}return g;}
+function ground(r){let g=0;try{g=(r.sv||0)*45+(r.pop||0)/40000+(r.infra||0)*20+(window.__p270&&window.__p270.bunkerAdd?window.__p270.bunkerAdd(null,r):0);}catch(e){}return g;}
 window.__p313a.def=function(r){try{const tot=regionDef(r);const ally=typeof regionReinforce==='function'?regionReinforce(r):0;const g=Math.min(tot,ground(r));return {total:tot+ally,ground:g,army:Math.max(0,tot-g),ally};}catch(e){return null;}};
 function relabel(){try{const v=document.getElementById('view');const c=ME_();if(!v||!c)return;
   const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT);let n;const todo=[];while((n=w.nextNode()))todo.push(n);
@@ -36904,7 +36908,7 @@ if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'&&!(typeo
  var KEEP=8;function pv(s){var m=/([0-9.]+)\s*([KMB]?)/.exec(String(s||'').replace(/[≈,]/g,''));if(!m)return 0;return parseFloat(m[1])*({K:1e3,M:1e6,B:1e9}[m[2]]||1);}
  function fm(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v));}
  function fix(root){try{root.querySelectorAll('.p280t:not([data-zb])').forEach(function(t){t.setAttribute('data-zb','1');
-  var nm=(t.querySelector('.p280h b')||{}).textContent;try{if(nm&&nexuses().some(function(n){return n&&n.name===nm;})){var sm=t.querySelector('.p280sum');if(sm)sm.insertAdjacentHTML('beforeend',' <span class="muted">· Fortress bonus ×'+ZB.FORT+' (garrison and stationed defenders)</span>');}}catch(e){}
+  var nm=(t.querySelector('.p280h b')||{}).textContent;try{var nz=nm&&aiNexusList().find(function(n){return n&&n.name===nm;});if(nz){var sm=t.querySelector('.p280sum');if(sm)sm.insertAdjacentHTML('beforeend',' <span class="muted">· Fortress bonus ×'+zbFort(nz).toFixed(2)+' (garrison and stationed defenders)</span>');}}catch(e){}
   var rows=[].slice.call(t.querySelectorAll('.p280r.red'));if(rows.length<=KEEP+2)return;var hid=rows.slice(KEEP);var tags={},sum=0;hid.forEach(function(r){var p=r.querySelector('.p280p'),tg=r.querySelector('.p280i .muted:last-child');sum+=pv(p&&p.textContent);var k=tg?tg.textContent.trim():'?';tags[k]=1;r.style.display='none';});
   var tr=document.createElement('div');tr.className='p280r red';tr.style.cursor='pointer';tr.innerHTML='<span class="p280e">+</span><span></span><span class="p280p">≈'+fm(sum)+'</span><span class="p280i"><b>+ '+hid.length+' more armies from '+Object.keys(tags).length+' nations</b> <span class="muted">· show all</span></span>';
   var open=false;tr.onclick=function(){open=!open;hid.forEach(function(r){r.style.display=open?'':'none';});tr.querySelector('.muted').textContent=open?'· hide':'· show all';};hid[0].parentNode.insertBefore(tr,hid[0]);});}catch(e){}}
@@ -38624,7 +38628,7 @@ try{
  set(DOC,'free','+20% money, −2 stability.');set(DOC,'war','+9% army strength, −10% money.');set(DOC,'research','+20% '+R+', −5% money.');set(DOC,'welfare','+6 stability, population grows 25% faster, +8% army upkeep.');set(DOC,'mixed','+4% money, +1 stability.');
  var P=function(k,g,l,b){var p=PBYK[k];if(p){p.gain=g;p.lose=l;if(b)p.blurb=b;}};
  P('industrial',['+12% '+L('steel'),'+10% '+L('electronics'),'+5% '+L('money'),'+25% training capacity'],['−4 stability'],'Your land becomes the arsenal of the world, but the pace wears your people out.');
- P('green',['+15% '+L('energy'),'−15% '+L('fuel')+' use','+3 stability'],['−8% '+L('steel')+' and '+L('electronics')]);
+ P('green',['+'+Math.round(PBYK.green.mult.energy*100)+'% '+L('energy'),'−15% '+L('fuel')+' use','+3 stability'],['−8% '+L('steel')+' and '+L('electronics')]);
  P('scientific',['+20% '+L('research'),'+8% '+L('electronics'),'+1 recon'],['−3% army strength']);
  P('fortress',['+15% defence on every land','+5 stability'],['−6% '+L('money'),'−5% '+L('steel'),'Armies travel 10% slower']);
  P('trade',['+15% '+L('money'),'+15% '+L('influence'),'+1 stability'],['−10% '+L('steel')+', '+L('food')+' and '+L('fuel')]);
@@ -38633,7 +38637,10 @@ try{
  B('aero',function(d){return d.replace(/ per level \(max −50%\)\./,' per level (max −50%), rounded to whole turns.');});
  B('provincial_capitol',function(d){return d+' +1 stability.';});
  B('monument','A prestige project: +2 stability and +300 diplomacy score per level. No military effect.');
- B('fortress_network',function(d){return '+5% defence for this land per level (max +40%). Costs money here.';});
+ var WK='+'+BUNKER_DEF.toLocaleString('en-US')+' defence for this land per level';
+ B('bunker',function(d){return WK+'. No path needed.';});
+ B('fortress_network',function(d){return WK+', and +5% on top (max +40%). Costs money here.';});
+ B('drone_hive',function(d){return WK+'. Uses '+L('electronics')+'.';});
  K('supply',function(d){return d.replace('cheaper ops, less overextension','+15% training capacity, occupied land weighs 25% less');});
  K('rapid','+15% logistics: large armies keep more of their strength.');
  K('recon_net','+1 recon: your scouts are turned away less often.');
@@ -39411,6 +39418,8 @@ projection=function(c){
   finally{deep--;S.forEach(function(x){x[0].pop=x[1];});}
   try{if(p&&!p._be){p=Object.assign({},p,{_be:1,pop:(p.pop||0)+gone,warn:(p.warn||[]).concat(S.map(function(x){var n=left(x[0]);return x[0].name+' is still settling in: its people pay taxes and use food and energy for '+Math.round(x[2]*100)+'%, all of it in '+n+' turn'+(n===1?'':'s')+'.';}))});}}catch(e){}
   return p;};
+/* a number per turn on the screen is what the next turn really brings. Keep this the outermost layer of projection. */
+{var _pjn=projection;projection=function(){if(window.__inTick||window.__MP__||typeof G==='undefined'||!G)return _pjn.apply(this,arguments);var t=G.tick;G.tick=t+1;try{return _pjn.apply(this,arguments);}finally{G.tick=t;}};}
 try{window.projection=projection;}catch(e){}
 var _fb=finalizeBattle;finalizeBattle=function(c,f,r){var before=r?r.owner:null,out=_fb.apply(this,arguments);
   try{if(r&&c&&r.owner===c.id&&before!==c.id&&!r.nexus&&solo()){
@@ -40178,8 +40187,8 @@ function risk(c,r,lo){var o={w:lo,lo:lo,why:[],allies:false,block:'',maybe:false
       else o.why.push(d.name+' is in an alliance; its allies can still send help that no scout report shows');}}
   /* Hold the line: the defender's bunkers count double for 3 turns (cooldown 12); the computer orders it when an attack is one turn away */
   try{var bl=(typeof bunkerLevel==='function')?bunkerLevel(r):0,BD=(typeof BUNKER_DEF!=='undefined')?BUNKER_DEF:3000;
-    if(bl>=1&&!((r._p270hold||0)>=land+2)&&(r._p270cd||0)<=land+2){var it2=null;try{it2=regionIntel(c,r.id);}catch(e){}var D2=Math.max(1,it2&&it2.hi?it2.hi:regionDef(r));var add=bl*BD;
-      o.w=o.w*D2/(D2+add);o.why.push(d.name+' can order "Hold the line" (its bunkers count double: +'+FM(add)+' defence)');}}catch(e){}
+    if(bl>=1&&!((r._p270hold||0)>=land+2)&&(r._p270cd||0)<=land+2){var it2=null;try{it2=regionIntel(c,r.id);}catch(e){}var D2=Math.max(1,it2&&it2.hi?it2.hi:regionDef(r));var add=bl*BD*(window.p65Of?window.p65Of(r).b:1);
+      o.w=o.w*D2/(D2+add);o.why.push(d.name+' can order "Hold the line" (its defence works count double: +'+FM(add)+' defence)');}}catch(e){}
   /* the defender's own fatigue wears off */
   try{var fd=(typeof p168Fatigue==='function')?p168Fatigue(d):0;if(fd>0){o.w=o.w*(1-0.03*fd);o.why.push('the defenders\' fatigue (−'+(3*fd)+'% defence) can wear off');}}catch(e){}}
   /* your own fatigue by the last round: battles you fought or will finish in the 6 turns before it */
@@ -41394,7 +41403,7 @@ function actions(c,b){var A=[],tw=TW(),r=b.r,k=b.k,last=BT();
       var t=f.status==='garrison'?(f.travel||2):Math.max(1,(f.travel||2)-((f.eta||G.tick)-G.tick));var R=round(t);
       if(R<=last)add('Bring home '+FU(SZ(f.units))+' from '+nm(q)+': home in '+T(t)+', join round '+R+(foeAt(q)?'; '+E(q.name)+' is attacked too':'')+'.','Bring home','recall',{ids:String(f.id)});});}
   if(mine){try{var rd=c.ready||'standby',nx=rd==='standby'?'ready':null;if(nx&&typeof READY!=='undefined'&&READY[nx])add('Readiness '+READY[rd].l+' ('+Math.round(READY[rd].p*100)+'% strength). '+READY[nx].l+': '+Math.round(READY[nx].p*100)+'% from round '+(k+1)+', upkeep x'+(READY[nx].u/READY[rd].u)+'.','Set '+READY[nx].l,'ready',{l:nx});}catch(e){}
-    try{var bl=typeof bunkerLevel==='function'?bunkerLevel(r):0;if(bl>0&&typeof window.cmdHoldLine==='function'&&(r._p270hold||0)<G.tick&&(r._p270cd||0)<=G.tick&&(c.res.influence||0)>=100)add('Hold the line: your bunkers count double for 3 turns, from round '+(k+1)+'; 100 influence.','Hold the line','hold',{rid:r.id});}catch(e){}}
+    try{var bl=typeof bunkerLevel==='function'?bunkerLevel(r):0;if(bl>0&&typeof window.cmdHoldLine==='function'&&(r._p270hold||0)<G.tick&&(r._p270cd||0)<=G.tick&&(c.res.influence||0)>=100)add('Hold the line: your defence works count double for 3 turns, from round '+(k+1)+'; 100 influence.','Hold the line','hold',{rid:r.id});}catch(e){}}
   if(!A.length)return '<div class="h0act"><b>What you can still do</b><div class="h0ai"><span>Nothing you can do now reaches this battle before its last round.</span></div></div>';
   return '<div class="h0act"><b>What you can still do</b>'+A.join('')+'</div>';}
 function battleHTML(c,b){var tw=TW(),r=b.r,last=BT(),dn=b.defC?b.defC.name:'Empty land',an=b.lead.o.name+(b.L.length>1?' +'+(b.L.length-1):'');
@@ -41465,15 +41474,16 @@ async function act(b){var c=ME();if(!c)return;var a=b.getAttribute('data-h0a'),d
     else if(a==='send'){var com={};for(var k in c.units){var q=Math.floor((c.units[k]||0)*(d.p||1));if(q>0)com[k]=q;}r=await cmdStation(c,d.rid,com);msg=FU(SZ(com))+' '+tw+' on their way.';}
     else if(a==='ready'){r=await cmdReady(c,d.l);msg='Readiness set.';}
     else if(a==='hold'){r=await window.cmdHoldLine(c,d.rid);msg='Hold the line set.';}
-    else if(a==='open'){var l=b.closest('.h0l');if(l)go2(l);return;}
+    else if(a==='open'){b.disabled=false;var l=b.closest('.h0l');if(l)go2(l);return;}
     if(r){try{toast(r.ok?msg:(r.error||'Not possible right now.'),r.ok?'good':'bad');}catch(e){}}
     try{if(typeof save==='function')save();if(typeof drawTop==='function')drawTop();}catch(e){}try{go(view);}catch(e){}
   }catch(e){W('act',e);try{toast('Not possible right now.','bad');}catch(x){}}}
 function go2(l){try{var k=l.getAttribute('data-h0go'),land=l.getAttribute('data-h0land')||'',v=document.getElementById('view');if(!v||!k)return;
   var t=v.querySelector('.pbt9c[data-pbt9k="'+k+'"]')||v.querySelector('.h0b[data-h0k="'+k+'"]');
   if(!t&&land){var bx=onMoveBox(v)||v;t=[].slice.call(bx.querySelectorAll('.p250row,.pbt9c')).find(function(e){return !e.closest('.h0box')&&e.offsetParent!==null&&(e.textContent||'').indexOf(land)>=0;});}
-  if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('h0hl');}}catch(e){}}
-document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('[data-h0a]');if(b&&b.closest('.h0box')){e.preventDefault();e.stopPropagation();if(!b.disabled){b.disabled=true;act(b);}return;}
+  if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('h0hl');}
+  else{var xy=/\d+:\d+:\d+/.exec(l.textContent||'');if(xy){var q=l.getBoundingClientRect();setTimeout(function(){coordMenu(xy[0],q.left+40,q.top+q.height/2);},0);}else{(window._p250tab=window._p250tab||{}).p250al='Defence';go('p250al');}}}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('[data-h0a]');if(b){e.preventDefault();e.stopPropagation();if(!b.disabled){b.disabled=true;act(b);}return;}
   var l=t.closest('.h0l[data-h0go]');if(l&&l.closest('.h0box')){go2(l);}},true);
 /* ---------- hooks: the shared render round + one observer on #view ---------- */
 var mo=new MutationObserver(function(){if(!busy)render();});
@@ -41930,7 +41940,7 @@ if(GAME==='ro'){
   var RX=/Armed ([Ff])orces|ARMED FORCES/g;
   var rep=function(s){return s.replace(RX,function(a,f){return a==='ARMED FORCES'?'LEGION MUSTER':f==='F'?'Legion Muster':'Legion muster';});};
   var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};
-  var fix=function(n){try{if(n.nodeType===3){var p=n.parentNode;if(!p||SKIP[p.nodeName])return;var v=n.nodeValue;if(v&&v.length>11&&/rmed [Ff]orces|RMED FORCES/.test(v)){n.nodeValue=rep(v);Z.ro++;}return;}
+  var fix=function(n){try{if(n.nodeType===3){var p=n.parentNode;if(!p||SKIP[p.nodeName])return;var v=n.nodeValue;if(v&&v.length>11&&/rmed [Ff]orces|RMED FORCES/.test(v)){var tb=p.closest&&p.closest('.p250tabs>button');if(tb&&!tb.dataset.p308n)tb.dataset.p308n=v.trim();n.nodeValue=rep(v);Z.ro++;}return;}
       if(n.nodeType!==1||SKIP[n.nodeName])return;if(!/rmed [Ff]orces|RMED FORCES/.test(n.textContent||'')){if(n.title&&RX.test(n.title)){RX.lastIndex=0;n.title=rep(n.title);}RX.lastIndex=0;return;}
       var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),x,L=[];while((x=w.nextNode()))L.push(x);for(var i=0;i<L.length;i++)fix(L[i]);}catch(e){}};
   try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='characterData')fix(m.target);else for(var j=0;j<m.addedNodes.length;j++)fix(m.addedNodes[j]);}})
@@ -42313,7 +42323,7 @@ function levers(c,b,F0){var A=[],r=b.r,side=b.side,last=BT(),tw=TW(),Hc=IDX(c),d
           if(!same(F0,F1))add('Raise readiness to '+E(READY[l].l),'Your army fights at '+Math.round(READY[l].p*100)+'% strength from round '+(k+1)+'. Now it is '+E(READY[cur].l)+', '+Math.round(READY[cur].p*100)+'%. Upkeep becomes '+(+(READY[l].u/READY[cur].u).toFixed(2))+' times as high. '+eff(F0,F1,'def'),H('ready','Set '+READY[l].l,{l:l}),'ready_'+l);});}catch(e){W('ready',e);}
       try{var bl=typeof bunkerLevel==='function'?bunkerLevel(r):0;if(bl>0&&typeof window.cmdHoldLine==='function'&&!((r._p270hold||0)>G.tick)&&(r._p270cd||0)<=G.tick&&(c.res.influence||0)>=100){
           var F1h=temp(function(){var s={h:r._p270hold,x:('_p270hold' in r)};r._p270hold=G.tick+3;defCacheClear();return s;},function(s){if(s.x)r._p270hold=s.h;else delete r._p270hold;defCacheClear();},function(){return forecast(r);});
-          if(!same(F0,F1h))add('Hold the line','bunkers count double for 3 turns from round '+(k+1)+', 100 influence. '+eff(F0,F1h,'def'),H('hold','Hold the line',{rid:r.id}),'hold');}}catch(e){W('hold',e);}
+          if(!same(F0,F1h))add('Hold the line','defence works count double for 3 turns from round '+(k+1)+', 100 influence. '+eff(F0,F1h,'def'),H('hold','Hold the line',{rid:r.id}),'hold');}}catch(e){W('hold',e);}
       if(GAME()==='romaterra'&&typeof P168F!=='undefined'){var cf=c._p168def||'line';Object.keys(P168F).forEach(function(fm){if(fm===cf)return;var F1=temp(function(){var s={v:c._p168def,x:('_p168def' in c)};c._p168def=fm;return s;},function(s){if(s.x)c._p168def=s.v;else delete c._p168def;},function(){return forecast(r);});
         if(!same(F0,F1))add('Formation '+E(P168F[fm].n),'From round '+(k+1)+'. Now it is '+E((P168F[cf]||P168F.line).n)+'. '+eff(F0,F1,'def'),B('fdef','Set '+P168F[fm].n,fm),'fdef_'+fm);});}}
     var cl=clanOfC(c);var inClan=cl&&defC&&cl.members&&cl.members.indexOf(defC.id)>=0;
@@ -44040,7 +44050,7 @@ function P(){var F=typeof FINALE_WINDOW!=='undefined'?FINALE_WINDOW:20,S=typeof 
  'Empty land needs no scout. For land that someone holds, you only know what stands there after a report. The calculator uses the report, or else the numbers you type.',
  'A coordinate such as 1:2:5 names the area, the part of it and the land.']],
 ['p250l','Lands and defence',['Each land has its own card. New shows land you took lately, Under attack shows land with an enemy on the way.','A garrison at home lets you and your allies hold a land, and it raises the limit on how much allied help can defend you.',
- 'When a land with bunkers is attacked, Lands shows a button that makes those bunkers count double for 3 turns.']],
+ 'When a land with defence works is attacked, Lands shows a button that makes those count double for 3 turns.']],
 ['p250b','Build',['Each land has a fixed number of building points, and every building uses some.','Orders that are bigger than your training capacity wait for room.','Cancel gives the full price back while a building is not finished. Copy this land repeats the buildings of one land in another, at the normal price.',
  'Build plan, on Buildings: up to 5 buildings that start by themselves when you can pay. At most 2 start each turn.','Keep my army at, on Troops: losses are trained back, up to the most you ever had of that kind (or 200). It uses at most half of your stock each turn.',
  'The attack and defence next to Train count your '+TR+' at home. The defence of a land under attack is on '+AR+', Defend a land.']],
@@ -44424,10 +44434,10 @@ function far(cl,nx){var v=cl._rv,l=G.countries[cl.leader],o=nx&&nx.owner!=null?G
 
 /* ---------- AG2 + the score of the campaign ---------- */
 function kills(f){return fleetSize(f.bDefLost||{});}
-function loot(c,d,r){if(d._agP===G.tick)return 0;d._agP=G.tick;var v=0,got=[];STOCK.forEach(function(k){var n=Math.floor((d.res[k]||0)*LOOT);if(n<=0)return;d.res[k]-=n;var g=Math.max(0,Math.min(Math.floor(n/2),Math.floor(capOf(c,k)-(c.res[k]||0))));c.res[k]=(c.res[k]||0)+g;
-    v+=k==='money'?n:n*((typeof BASEP==='object'&&BASEP[k])||0);if(k==='money'||k==='food'||k==='steel')got.push(fmt(c.isAI===false?g:n,k==='money')+' '+((RMETA[k]||{}).l||k).toLowerCase());});
-  var tx=got.join(', ');if(!tx)return v;
-  if(c.isAI===false)sitrep(c,'battle','💰 War loot from '+d.name+': '+tx+'. As much again was burnt.',{coord:r.coord,sev:0,go:'reports'});
+function loot(c,d,r){if(d._agP===G.tick)return 0;d._agP=G.tick;var v=0,got=[],vol=0;STOCK.forEach(function(k){var n=Math.floor((d.res[k]||0)*LOOT);if(n<=0)return;d.res[k]-=n;var g=Math.max(0,Math.min(Math.floor(n/2),Math.floor(capOf(c,k)-(c.res[k]||0))));c.res[k]=(c.res[k]||0)+g;
+    v+=k==='money'?n:n*((typeof BASEP==='object'&&BASEP[k])||0);if(g<Math.floor(n/2))vol=1;if((k==='money'||k==='food'||k==='steel')&&(g>0||c.isAI!==false))got.push(fmt(c.isAI===false?g:n,k==='money')+' '+((RMETA[k]||{}).l||k).toLowerCase());});
+  var tx=got.join(', ');if(!tx&&!(v>0&&c.isAI===false))return v;
+  if(c.isAI===false)sitrep(c,'battle','💰 War loot from '+d.name+': '+(tx||'nothing you had room for')+'. '+(vol?'Your stores were full, so more than half was burnt.':'As much again was burnt.'),{coord:r.coord,sev:0,go:'reports'});
   if(d.isAI===false)sitrep(d,'battle','🔥 '+c.name+' won at '+r.name+' and took or burnt '+tx+' of your stock. This happens in an alliance war.',{coord:r.coord,sev:2,go:'reports'});return v;}
 function who1(v,id){return v.m[id]||(v.m[id]={});}
 function parts(c,f){var l=f.acs&&f.members?f.members.filter(function(m){return m&&m.owner!=null&&m.share>0;}):[],t=l.reduce(function(s,m){return s+m.share;},0);return t>0?l.map(function(m){return [m.owner,m.share/t];}):[[c.id,1]];}
@@ -44609,9 +44619,28 @@ function brWhy(b){try{if(!b)return '';const me=typeof you==='function'?you():nul
    return '<section class="p250box pin br36w"><div class="p250h">At war<span>'+W.length+'</span></div><div class="p250row"><div class="p250m"><div class="p250t"><b class="'+(lost>won?'bad':'warn')+'">'+W.length+' war'+(W.length>1?'s':'')+'</b> against '+E(foes.join(', '))+'</div><div class="p250s">war score '+mine+' you, '+theirs+' them · '+won+' winning · '+lost+' losing</div></div><div class="p250b"><button type="button" class="btn sm" data-br36w="1">Open wars</button></div></div></section>';}catch(e){return '';}}
  if(typeof VIEWS==='object'&&typeof VIEWS.p250o==='function'){const _o=VIEWS.p250o;VIEWS.p250o=function(v){const out=_o.apply(this,arguments);
    try{if(v&&!v.querySelector('.br36w')){const x=warLine();if(x){const t=document.createElement('div');t.innerHTML=x;const s=t.firstChild;const top=v.querySelector(':scope>.p250top');if(top&&top.nextSibling)v.insertBefore(s,top.nextSibling);else v.insertBefore(s,v.firstChild);
-     s.querySelector('[data-br36w]').onclick=()=>{try{(window._p250tab=window._p250tab||{}).p250al='Diplomacy';window.__p250classic=null;go('p250al');}catch(e){}};}}}catch(e){}
+     s.querySelector('[data-br36w]').onclick=()=>{try{ooOpenWars();}catch(e){}};}}}catch(e){}
    return out;};}
 })();
 </script>
+<script>/* layer40_oo: war pill in the top bar, one click to Alliance > Diplomacy */
+(function(){if(window.__oo40)return;window.__oo40=1;
+function openWars(){try{window.__p250classic='diplomacy';go('diplomacy');
+ setTimeout(function(){try{const v=document.getElementById('view');const t=[...v.querySelectorAll('.threatpanel')].find(x=>/War Status/i.test(x.textContent));if(t)t.scrollIntoView({block:'start'});}catch(e){}},60);}catch(e){}}
+window.ooOpenWars=openWars;
+function pill(){try{const c=you();const cl=c&&clanOf(c);if(!cl||typeof activeWars!=='function')return null;
+ const W=activeWars().filter(w=>w.a===cl.id||w.b===cl.id);if(!W.length)return null;
+ let lost=0,won=0;try{W.forEach(w=>{const k=warVerdict(w,cl.id).k;if(k==='b')lost++;else if(k==='g')won++;});}catch(e){}
+ const s=document.createElement('span');s.className='pill oo40';s.setAttribute('role','button');s.tabIndex=0;
+ const clr=lost>won?'var(--bad)':'var(--warn)';
+ s.style.cssText='cursor:pointer;color:'+clr+';border:1px solid '+clr+';background:transparent';
+ s.title='Your alliance is at war ('+W.length+'): '+won+' winning, '+lost+' losing. Click for War status.';
+ s.textContent='\u2694 AT WAR '+W.length;
+ s.onclick=function(e){e.stopPropagation();openWars();};s.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();openWars();}};
+ return s;}catch(e){return null;}}
+if(typeof drawTop==='function'){const _d=drawTop;drawTop=function(){const out=_d.apply(this,arguments);
+ try{const t=document.getElementById('topNation');if(t){const o=t.querySelector('.oo40');if(o)o.remove();const p=pill();if(p)t.appendChild(p);}}catch(e){}
+ return out;};try{window.drawTop=drawTop;}catch(e){}}
+})();</script>
 </body>
 </html>

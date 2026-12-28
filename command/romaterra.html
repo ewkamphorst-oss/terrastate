@@ -4463,7 +4463,7 @@ const TX = {
     tw4: 'Setup with a points budget: change your army within 78 points and the limits per type.',
     unitsH: 'Units', terrainH: 'Terrain', specialH: 'Special unit',
     colName: 'Unit', colStr: 'Str.', colCount: 'Qty', colCost: 'Cost',
-    aboutTitle: 'About', aboutMade: 'Made by Wim Kamphorst with the help of AI tools.',
+    aboutTitle: 'About', aboutMade: 'Made by Wim Kamphorst.',
     aboutGame: '{x} is a hidden-rank battle game with its own rules, units and board. Free, no ads, no account. Your progress is stored only in this browser.',
     creditsH: 'Credits', creditsFonts: 'Fonts: Archivo, IBM Plex Mono and Cinzel (SIL Open Font License).',
     creditsSfx: 'Sound effects: Kenney.nl (CC0), packs Interface Sounds, RPG Audio, Impact Sounds and Sci-fi Sounds, mixed and re-encoded.',
@@ -4572,7 +4572,7 @@ const TX = {
     tw4: 'Opstelling met puntenbudget: pas je leger aan binnen 78 punten en de grenzen per soort.',
     unitsH: 'Eenheden', terrainH: 'Terrein', specialH: 'Bijzondere eenheid',
     colName: 'Eenheid', colStr: 'Kracht', colCount: 'Aantal', colCost: 'Kosten',
-    aboutTitle: 'Over dit spel', aboutMade: 'Gemaakt door Wim Kamphorst met hulp van AI-tools.',
+    aboutTitle: 'Over dit spel', aboutMade: 'Gemaakt door Wim Kamphorst.',
     aboutGame: '{x} is een strijdspel met verborgen rangen, met eigen regels, eenheden en bord. Gratis, zonder reclame, zonder account. Je voortgang staat alleen in deze browser.',
     creditsH: 'Verantwoording', creditsFonts: 'Lettertypen: Archivo, IBM Plex Mono en Cinzel (SIL Open Font License).',
     creditsSfx: 'Geluidseffecten: Kenney.nl (CC0), pakketten Interface Sounds, RPG Audio, Impact Sounds en Sci-fi Sounds, gemixt en opnieuw gecodeerd.',
@@ -4884,7 +4884,7 @@ function rulePages() {
     { h: t('unitsH') + ' (1)', body: table(rowList.slice(0, half)) },
     { h: t('unitsH') + ' (2)', body: table(rowList.slice(half)) + `<p class="small">${esc(t('keyboard'))}</p>` },
     { h: t('aboutTitle'), back: true, body: `<p>${esc(t('aboutGame', { x: wname() }))}</p>
-      <p class="madeby"><b>Made by Wim Kamphorst with the help of AI tools.</b>${lang === 'nl' ? `<br><span>${esc(t('aboutMade'))}</span>` : ''}</p>
+      <p class="madeby"><b>Made by Wim Kamphorst.</b>${lang === 'nl' ? `<br><span>${esc(t('aboutMade'))}</span>` : ''}</p>
       <h4>${esc(t('creditsH'))}</h4><p class="small">${esc(t('creditsSfx'))}<br>${esc(t('creditsSynth'))}<br>${esc(t('creditsFonts'))}<br>${esc(t('creditsArt'))}</p>
       <p><button class="textbtn quiet" data-a="support">${esc(t('support'))}</button></p>
       ${linksHTML('small')}
