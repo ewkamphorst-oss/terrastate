@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base href="/">
 <meta name="robots" content="noindex, nofollow"><script>/* TEST BUILD on /beta/: own saves (beta_ prefix), no ranking uploads, no stats. Live saves are never read or touched. */
 (function(){var P='beta_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key,c=S.clear,L=Object.getOwnPropertyDescriptor(S,'length');
 function mine(t){var a=[];for(var i=0;i<L.get.call(t);i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
@@ -65,7 +66,7 @@ if(cn&&cn.set)Object.defineProperty(Element.prototype,'className',{configurable:
 <meta name="twitter:image" content="https://playterrastate.nl/img/ironfront-share.jpg">
 <meta name="author" content="Wim Kamphorst">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","@id":"https://playterrastate.nl/ironfront.html#game","name":"Ironfront","url":"https://playterrastate.nl/ironfront.html","description":"Free WW2-style grand strategy in your browser. Lead one invented nation in a 1940s world at war, hold 2 of the 3 Capital Sectors, and make every tick a decision: battle orders, field works, radio intel and feints. No account, no download.","image":"https://playterrastate.nl/img/ironfront-share.jpg","genre":["Strategy","Grand strategy","Turn-based strategy","War game","Browser game"],"gamePlatform":["Web browser","Windows","macOS","Linux","Android","iOS"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"},"author":{"@type":"Person","@id":"https://playterrastate.nl/#wim","name":"Wim Kamphorst","url":"https://wimkamphorst.nl"},"publisher":{"@type":"Person","@id":"https://playterrastate.nl/#wim","name":"Wim Kamphorst","url":"https://wimkamphorst.nl"},"softwareVersion":"21.8","dateModified":"2026-11-05","sameAs":["https://wimkamphorstcoaching.itch.io/ironfront"]}</script>
-<link rel="manifest" href="../ironfront.webmanifest"><meta name="theme-color" content="#14160c"><link rel="icon" href="../icons/ironfront-64.png?v=2"><link rel="apple-touch-icon" href="../icons/ironfront-180.png?v=2">
+<link rel="manifest" href="ironfront.webmanifest"><meta name="theme-color" content="#14160c"><link rel="icon" href="icons/ironfront-64.png?v=2"><link rel="apple-touch-icon" href="icons/ironfront-180.png?v=2">
 <script>window.__MP_URL__=''; /* '' = live multiplayer not open yet */ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script>__WC.probe("blok1#1")</script>
 
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">

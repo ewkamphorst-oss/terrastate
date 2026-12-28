@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base href="/">
 <meta name="robots" content="noindex, nofollow"><script>/* TEST BUILD on /beta/: own saves (beta_ prefix), no ranking uploads, no stats. Live saves are never read or touched. */
 (function(){var P='beta_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key,c=S.clear,L=Object.getOwnPropertyDescriptor(S,'length');
 function mine(t){var a=[];for(var i=0;i<L.get.call(t);i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
@@ -65,7 +66,7 @@ if(cn&&cn.set)Object.defineProperty(Element.prototype,'className',{configurable:
 <meta name="twitter:image" content="https://playterrastate.nl/img/v4/romaterra-share.jpg">
 <meta name="author" content="Wim Kamphorst">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","@id":"https://playterrastate.nl/romaterra.html#game","name":"Romaterra","url":"https://playterrastate.nl/romaterra.html","description":"Free Roman grand strategy in your browser. Rule a people of the ancient world against hundreds of rivals, take Roma, raise the Imperial Palace and hold it. No account, no download.","image":"https://playterrastate.nl/img/v4/romaterra-share.jpg","genre":["Strategy","Grand strategy","Turn-based strategy","4X","Browser game"],"gamePlatform":["Web browser","Windows","macOS","Linux","Android","iOS"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"},"author":{"@type":"Person","@id":"https://playterrastate.nl/#wim","name":"Wim Kamphorst","url":"https://wimkamphorst.nl"},"publisher":{"@type":"Person","@id":"https://playterrastate.nl/#wim","name":"Wim Kamphorst","url":"https://wimkamphorst.nl"},"softwareVersion":"21.8","sameAs":["https://wimkamphorstcoaching.itch.io/romaterra"]}</script>
-<link rel="manifest" href="../romaterra.webmanifest"><meta name="theme-color" content="#1a1410"><link rel="icon" href="../icons/romaterra-64.png?v=2"><link rel="apple-touch-icon" href="../icons/romaterra-180.png?v=2">
+<link rel="manifest" href="romaterra.webmanifest"><meta name="theme-color" content="#1a1410"><link rel="icon" href="icons/romaterra-64.png?v=2"><link rel="apple-touch-icon" href="icons/romaterra-180.png?v=2">
 <script>window.__MP_URL__=''; /* '' = live multiplayer not open yet */ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script>__WC.probe("blok1#1")</script>
 
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
