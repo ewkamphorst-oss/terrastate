@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "nl.playterrastate.terrastate",
+   "sha256_cert_fingerprints": [
+    "6B:03:88:BE:46:20:AF:9A:47:3C:F8:06:A3:32:2C:E0:44:2C:93:EA:9A:0D:7F:64:16:28:20:62:C1:BF:7B:94"
+   ]
+  }
+ }
+]
