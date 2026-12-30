@@ -6448,7 +6448,9 @@ function phase5Home(){try{
  }catch(e){}})();
 // small text on phones: whatever CSS missed (inline sizes set by code), lifted to 12px after each render
 function p5Small(){try{return window.innerWidth<=600||window.innerHeight<=500;}catch(e){return false;}} // phone, upright or sideways
-function p5MinText(){try{if(!_p5on()||!p5Small())return;const now=Date.now();if(now-(window._p5mtAt||0)<1500){if(!window._p5mtQ)window._p5mtQ=setTimeout(()=>{window._p5mtQ=0;p5MinText();},1510-(now-(window._p5mtAt||0)));return;}window._p5mtAt=now;const v=document.getElementById('view');if(!v)return;
+function p5MinText(){try{if(!_p5on()||!p5Small())return;const now=Date.now();if(now-(window._p5mtAt||0)<1500){if(!window._p5mtQ)window._p5mtQ=setTimeout(()=>{window._p5mtQ=0;p5MinText();},1510-(now-(window._p5mtAt||0)));return;}window._p5mtAt=now;p5MinNu();}catch(e){}}
+// the same pass without waiting: it belongs to the render round, so the first picture already has the right letter size
+function p5MinNu(){try{if(!_p5on()||!p5Small())return;const v=document.getElementById('view');if(!v)return;
   const kl=[];v.querySelectorAll('span,div,b,small,td,th,label,a,button,i,em,strong,p,li').forEach(e=>{if(!e.firstChild||e.firstChild.nodeType!==3&&!e.childElementCount)return;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs>0&&fs<12)kl.push(e);});kl.forEach(e=>e.style.setProperty('font-size','12px','important'));/* 26.3.33: measure first, then change */}catch(e){}}
 
 var GAME_CFG={"track": "ironfront", "save": "ironfront", "prize": "the Capital Sectors", "currency": "£", "name": "Ironfront"};
@@ -10074,7 +10076,7 @@ function drawOpsAlert(){const el=$('opsalert');if(!el)return;const c=you();if(!c
 function drawTop(){const c=you();const rt=rankTitle(c.id);try{wireSoloFF();}catch(e){}{const tn=$('ticknow');if(tn)tn.textContent=String(G.tick);const tb=tn&&tn.closest('.tick');if(tb){const left=endgameLeft();const eg=left<=ENDGAME_TICKS&&!G._winner;tb.classList.toggle('endgame',eg);const k=tb.querySelector('.k');if(k){const lab=k.firstChild;if(lab&&lab.nodeType===3)lab.nodeValue=(G._overtime&&!G._seasonEnd)?'OVERTIME '+(G.tick-G._overtime.start+1)+'/'+FINALE_OT+' ':eg?left+' LEFT · TURN ':(window.__MP__?'NEXT TICK ':(G.solo&&G.solo.mode==='turn'?'TURN ':'NEXT TICK ▶ '));}}try{drawSoloTempo();drawScenarioPill();}catch(e){}}try{commsRender();}catch(e){}const _cl=clanOf(c);drawTension();drawOpsAlert();
   const _hr=homeRegionOf(c);const _hc=_hr?_hr.coord:null;const _ai=myAlliedInbound(c);
   const _coordPill=_hc?`<span class="tag lk" onclick="event.stopPropagation();if(typeof GOTO_COORD==='function')GOTO_COORD('${_hc}')" title="Your capital, ${_hc} — click to see it on the map">📍 ${_hc}</span>`:'';
-  const _defPill=_ai.n>0?`<span class="pill" style="background:rgba(74,222,128,.16);color:var(--ok);cursor:pointer;border:1px solid var(--ok)" onclick="event.stopPropagation();if(typeof SHOW_ALLYDEF==='function')SHOW_ALLYDEF()" title="${_ai.n} allied reinforcement ${_ai.n===1?'army is':'armies are'} on the way to defend your regions — click to see who and when">🛡 ${_ai.n} allied arm${_ai.n===1?'y':'ies'} inbound${_ai.soon>0?' · '+_ai.soon+'t':''}</span>`:'';
+  const _defPill=_ai.n>0?`<span class="pill" style="background:rgba(74,222,128,.16);color:var(--ok);cursor:pointer;border:1px solid var(--ok)" onclick="event.stopPropagation();if(typeof SHOW_ALLYDEF==='function')SHOW_ALLYDEF()" title="${_ai.n} allied reinforcement ${_ai.n===1?'army is':'armies are'} on the way to defend your regions — click to see who and when">🛡 ${_ai.n} allied arm${_ai.n===1?'y':'ies'} inbound${_ai.soon>0?(_ai.n>1?' · first in ':' · ')+_ai.soon+'t':''}</span>`:'';
   // v3.30 NEXUS LIVE indicator: when the Command Center is up or building, a gold chip in the header shows the hold
   // counter at a glance and jumps to the Nexus Watch. Only during the moments that matter, so the header stays calm.
   let _nxPill='';try{const _nxw=nxcPick(c);if(_nxw&&(_nxw.commandCenter||_nxw.ccBuild)){const _held=_nxw.commandCenter;const _left=NEXUS_HOLD-(_nxw.ccHeld||0);
@@ -10090,10 +10092,12 @@ function drawTop(){const c=you();const rt=rankTitle(c.id);try{wireSoloFF();}catc
   _barKeys.forEach(k=>{const net=pj.net[k];const pctv=clamp(c.res[k]/capOf(c,k)*100,0,100);const near=pctv>90;
     // A tradeable resource draining (energy) becomes a one-tap deep-link to the Market to buy it — info→action, so a
     // shortage during a war doesn't need a hunt through menus while the siren is blaring.
+    /* money that runs out within 10 turns says so, here, where every screen shows it */const op=k==='money'&&net<0?Math.ceil(Math.max(0,c.res.money)/-net):99,leeg=op<=10;
     const buyable=(k!=='money'&&typeof MARKET!=='undefined'&&MARKET.includes(k)&&net<0);
-    const el=h(`<div class="res${buyable?' res-buy':''}" title="${buyable?'Draining — click to buy '+RMETA[k].l+' on the Market':Math.round(pctv)+'% of storage cap'}"><span class="k">${RMETA[k].i} ${RMETA[k].l}</span><span class="v">${fmt(c.res[k],RMETA[k].money)}</span><span class="d ${net>=0?'pos':'neg'}">${signed(net,RMETA[k].money)}/t${buyable?' <span style="color:var(--accent2)">· buy ▸</span>':''}</span>
+    const el=h(`<div class="res${buyable?' res-buy':''}" title="${buyable?'Draining — click to buy '+RMETA[k].l+' on the Market':leeg?'You spend more than you earn. Click to see where your money goes':Math.round(pctv)+'% of storage cap'}"><span class="k">${RMETA[k].i} ${RMETA[k].l}</span><span class="v">${fmt(c.res[k],RMETA[k].money)}</span><span class="d ${net>=0?'pos':'neg'}">${signed(net,RMETA[k].money)}/t${buyable?' <span style="color:var(--accent2)">· buy ▸</span>':leeg?' <span class="geldop" style="color:var(--warn);display:block;white-space:normal">'+(op<1?'empty now':op===1?'last turn':op+' turns left')+'</span>':''}</span>
       <div style="height:3px;width:100%;background:var(--bg2);border-radius:2px;margin-top:3px;overflow:hidden"><span style="display:block;height:100%;width:${pctv}%;background:${near?'var(--bad)':'linear-gradient(90deg,var(--accent),var(--accent2))'}"></span></div></div>`);
     if(buyable){el.style.cursor='pointer';el.onclick=(e)=>{e.stopPropagation();if(typeof BUY_RES==='function')BUY_RES(k);};}
+    if(leeg){el.style.cursor='pointer';el.onclick=e=>{e.stopPropagation();go('p250e');};}
     st.appendChild(el);});
   // Command Points, your per-tick action budget — always visible now, since every order needs them and running dry is a common stall.
   {const cpv=Math.floor(c.cp||0),cap=cpCap(),low=cpv<1;
@@ -28526,7 +28530,7 @@ try{let q=0;const bump=()=>{if(q)return;q=setTimeout(()=>{q=0;try{if(typeof draw
     try{Object.keys(f).forEach(p=>{w[p]=f[p];});}catch(e){}window[k]=w;});}catch(e){}
 
 // Targets: known targets first, unscouted ones after them
-function sortKnown(v){try{v.querySelectorAll('.p250box,.p268pane,section').forEach(box=>{
+function sortKnown(v){try{v.querySelectorAll('.p250box,.p268pane,section').forEach(box=>{if(box.querySelector(':scope>.k0sort'))return;/* a list with a Sort bar is ordered by that bar */
     const rows=[...box.children].filter(x=>x.classList&&(x.classList.contains('p250row')||x.classList.contains('p278wr')));if(rows.length<2)return;
     const unk=rows.filter(x=>/defence unknown|not scouted yet/i.test(x.textContent||''));if(!unk.length||unk.length===rows.length)return;
     const last=rows[rows.length-1];let after=last;unk.forEach(x=>{if(x===after)return;after.after(x);after=x;});});}catch(e){}}
@@ -29527,7 +29531,7 @@ const CLS=['good','warn','bad'];const VERB=['holds','is a close call','will like
 const PROTN={shield:'your shield, once',beginner:'beginner protection',emergency:'emergency shield',last:'last-land shield, once',admin:'protection'};
 /* 24.9: one place builds the summary of an attacked land of your own, so the card is drawn with it straight away and does not switch between two texts */
 window.__p308sum=function(r){try{const d=window.__p308def&&window.__p308def(r);if(!d)return null;return 'attack <b class="bad">'+F(d.attack)+'</b> · defence <b class="good">'+F(d.defence)+'</b> · '+verdictHTML(d);}catch(e){return null;}};
-function verdictHTML(d){let h='<b class="'+dhKleur(d)+'">'+d.verdict+'</b>'+(d.level===0&&d.protectedBy?' <span class="muted">('+(d.protectedBy==='last'?'last-land shield: it stops the capture once':(PROTN[d.protectedBy]||'protected')+' stops the capture')+')</span>':'');if(d.level>0&&d.ratio>0)h+=' · <b class="bad">'+kort27(d)+'</b>';return h;}
+function verdictHTML(d){let h='<b class="'+dhKleur(d)+'">'+d.verdict+'</b>'+(d.level===0&&d.protectedBy?' <span class="muted">('+(d.protectedBy==='last'?'last-land shield: it stops the capture once; the land is then safe for 24 turns and your buildings lose about 40% of their levels':(PROTN[d.protectedBy]||'protected')+' stops the capture')+')</span>':'');if(d.level>0&&d.ratio>0)h+=' · <b class="bad">'+kort27(d)+'</b>';return h;}
 function lineHTML(d){return 'their attack <b>'+F(d.attack)+'</b> · your defence <b>'+F(d.defence)+'</b> · '+verdictHTML(d);}
 /* F6 item 13: when the defence figure of an own land is not what it was a few turns ago, one line says what changed */
 const _dh={};
@@ -31870,9 +31874,12 @@ function lean330(c,r,tot){try{if(M330.t!==G.tick)M330={t:G.tick,m:{}};const key=
   const SH=[0.02,0.03,0.04,0.06,0.08,0.1,0.13,0.16,0.2,0.25,0.3,0.4,0.5,0.6,0.7,0.8,0.9];let pick=null;
   [4,3,2,1.6,1.3].forEach(T=>{if(pick||(T>2&&r.owner==null))return;if(truth330(c,r,part(c,1))<T)return;for(let i=0;i<SH.length&&(T<=2||SH[i]<=0.25);i++){const com=part(c,SH[i]);if(fleetSize(com)>0&&truth330(c,r,com)>=T){pick={s:SH[i],com};return;}}});
   M330.m[key]=pick;return pick;}catch(e){return null;}}
+/* 29 dec: an attack is only advised on a fresh report. Measured: on reports of 9 to 12 turns old, 5 of 7 advised attacks on a nation were beaten off */
+const OUD_MAX=3;function oudRapport(c,r){const it=r.owner!=null&&c._regionIntel&&c._regionIntel[r.id];return it&&it.tick!=null?G.tick-it.tick:0;}
 function plan(c,r){try{if(!c||!r)return null;if(r.owner===c.id)return {k:'own'};window.__rd330.R.set(r.id,G.tick);
   if(S330()&&busy330(c,r))return {k:'busy'};
   if(!intel(c,r))return {k:'scout'};
+  const oud=oudRapport(c,r);if(oud>OUD_MAX)return {k:'scout',old:oud};
   const tot=fleetSize(c.units||{});let T330=null;if(S330()&&tot>0){try{T330=r4Truth(c,r,part(c,1),{peek:true});}catch(e){}if(T330&&(T330.blind||!(T330.ratio>0)))T330=null;}
   const whole=T330?T330.ratio:ratioOf(c,r,part(c,1));
   if(tot>0&&whole>=1.25){let pick=S330()?lean330(c,r,tot):null;if(!pick)[0.3,0.4,0.5,0.6,0.7,0.8,0.9].forEach(s=>{if(pick)return;const com=part(c,s);if(fleetSize(com)>0&&ratioOf(c,r,com)>=1.3)pick={s,com};});
@@ -31886,6 +31893,7 @@ function plan(c,r){try{if(!c||!r)return null;if(r.owner===c.id)return {k:'own'};
   return {k:'train',order,n:fleetSize(order),cost:orderCost(order)};}catch(e){return null;}}
 function planText(P,r){try{if(!P)return null;
   if(P.k==='attack')return 'Attack with '+FN(P.n)+(P.stay>0?', '+FN(P.stay)+' stay home':', none stay home');
+  if(P.k==='scout'&&P.old)return 'Scout again first, your report is '+P.old+' turns old';
   if(P.k==='train')return 'Train '+FN(P.n)+' '+TW()+' now for '+FM(P.cost)+(S330()?', then attack with what is needed':', then attack with your whole army');
   return null;}catch(e){return null;}}
 const regOfBtn=b=>{try{const id=b.getAttribute('data-id')||b.getAttribute('data-p192atk');return _rgId(+id);}catch(e){return null;}};
@@ -31908,7 +31916,7 @@ window.__p313a.plan=plan;
 let lastTick=-1;
 function march(){try{if(MP())return;const c=ME_();if(!c||!c._p313go||G.tick===lastTick)return;lastTick=G.tick;const g=c._p313go;const r=_rgId(g.rid);
   if(!r||r.owner===c.id||G.tick-g.at>12){c._p313go=null;return;}
-  if((c.mq||[]).length)return;const P=plan(c,r);if(!P||P.k!=='attack'){/* bal2: no waiting for 12 turns; goal not possible after training: drop it after 2 checks so the army is free for the next Do now advice */g.nf=(g.nf||0)+1;if(g.nf>=2){c._p313go=null;try{sitrep(c,'fleet',r.name+' is out of reach for now. Your troops stay home and are free for the next advice.',{go:'dashboard'});}catch(e){}}return;}c._p313go=null;
+  if((c.mq||[]).length)return;const P=plan(c,r);if(P&&P.old){c._p313go=null;sitrep(c,'fleet','Your new troops are ready, but your report on '+r.name+' is '+P.old+' turns old. Scout it again before you attack.',{coord:r.coord,sev:2,go:'p250a'});return;}if(!P||P.k!=='attack'){/* bal2: no waiting for 12 turns; goal not possible after training: drop it after 2 checks so the army is free for the next Do now advice */g.nf=(g.nf||0)+1;if(g.nf>=2){c._p313go=null;try{sitrep(c,'fleet',r.name+' is out of reach for now. Your troops stay home and are free for the next advice.',{go:'dashboard'});}catch(e){}}return;}c._p313go=null;
   Promise.resolve(cmdOp(c,r.id,P.com,{})).then(res=>{if(res&&res.ok)sitrep(c,'fleet','Your new troops are ready: '+FN(P.n)+' march on '+r.name+', '+FN(P.stay)+' stay home.',{go:'dashboard'});}).catch(()=>{});}catch(e){}}
 /* 26.0 r3: no 350 ms timer. march only acts once per turn and only when a land was asked for (c._p313go): it runs shortly after each turn (wrap of runTick) and once after the order is given. */
 (function(){try{const _rt=window.runTick;if(typeof _rt==='function'&&!_rt.__p313m){let q=0;const w=function(){const r=_rt.apply(this,arguments);try{const c=ME_();if(c&&c._p313go&&!q)q=setTimeout(function(){q=0;march();},60);}catch(e){}return r;};w.__p313m=1;window.runTick=w;}}catch(e){}})();
@@ -32684,7 +32692,7 @@ window.__p314c.world=WORLD;window.__p314c.paint=paintAll;window.__p314c.ctxOn=()
 const RULES=[];
 RULES.push(/* all worlds */
   [/\b1 lands\b/g,'1 land'],[/\b1 more turns\b/g,'1 more turn'],[/\b1 troops\b/g,'1 troop'],[/\b1 turns\b/g,'1 turn'],[/\bticks\b/g,'turns'],[/\btick\b/g,'turn'],[/(\S) — (?=\S)/g,'$1, '],[/(\S)—(?=[A-Za-z])/g,'$1, '],
-  [/\bEarth (Command Center|Imperial Palace|Capital Command|GHQ Bunker)\b/g,'$1'],[/\(last-land shield, once stops the capture\)/g,'(last-land shield: it stops the capture once)'],
+  [/\bEarth (Command Center|Imperial Palace|Capital Command|GHQ Bunker)\b/g,'$1'],[/\(last-land shield, once stops the capture\)/g,'(last-land shield: it stops the capture once; the land is then safe for 24 turns and your buildings lose about 40% of their levels)'],
   /* C4: one number for the capture ratio */
   [/\ba capture needs about 1\.3 times their defence\b/g,'taking the land needs 125% of their defence'],[/\(1\.3× its defence\)/g,'(1.3× its defence, a margin above the 125% needed)']);
 if(WORLD==='T')RULES.push([/Army, fleets & battles/g,'Armies & battles'],[/\bregions\b/g,'lands'],[/\bregion\b/g,'land'],[/\bRegions\b/g,'Lands'],[/\bRegion\b/g,'Land'],[/\bfleets\b/g,'armies'],[/\bfleet\b/g,'army'],[/\bFleets\b/g,'Armies']);
@@ -33267,7 +33275,7 @@ if(typeof window==='undefined'||typeof document==='undefined')return;
 if(window.__p316)return;
 const S=window.__p316={fns:[],add(fn,name){try{if(typeof fn==='function'&&!S.fns.some(x=>x.fn===fn))S.fns.push({fn,name:name||''});}catch(e){}},run(){return run();}};
 let busy=false;
-function run(){if(busy)return;busy=true;try{ssIn(()=>S.fns.forEach(x=>{try{x.fn();}catch(e){}}));}finally{busy=false;}}
+function run(){if(busy)return;busy=true;try{ssIn(()=>S.fns.forEach(x=>{try{x.fn();}catch(e){}}));if(typeof p5MinNu==='function')p5MinNu();/* last: letter size on a phone */}finally{busy=false;}}
 function hook(){try{const v=document.getElementById('view');if(!v)return false;const mo=new MutationObserver(()=>{if(busy)return;run();try{mo.takeRecords();}catch(e){}});mo.observe(v,{childList:true});return true;}catch(e){return false;}}
 if(!hook())document.addEventListener('DOMContentLoaded',hook);
 /* the active tab is set after the render: the fixers that depend on the open tab run again at that moment */
@@ -33900,26 +33908,6 @@ var F=function(n){try{return fmt(Math.round(n||0));}catch(e){return String(Math.
 var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 var obs=function(fn,ms){var t=null;var f=function(){if(t)return;t=setTimeout(function(){t=null;try{fn();}catch(e){}},ms||200);};try{new MutationObserver(f).observe(document.body,{childList:true,subtree:true});}catch(e){}f();return f;};
 var WD=/Romaterra/i.test(document.title)?'R':/Ironfront/i.test(document.title)?'I':'T';var textNodes=function(root){var a=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))a.push(n);return a;};
-try{var st=document.createElement('style');st.textContent='.r6ncu{margin:6px 0;padding:8px 12px;border-left:3px solid #f0b43c;background:rgba(240,180,60,.10);border-radius:6px;font-size:13px;line-height:1.35}';document.head.appendChild(st);}catch(e){}
-/* item 2: the turn the catch-up bonus ends for a player who gave no orders for 20 turns (rule p158Idle), the Overview says what ended and by how much */
-function ncuNote(){try{var c=me();if(!c||c.isAI!==false||typeof p158Idle!=='function'||typeof projection!=='function')return;var V=VIEW();if(!V)return;
- var old=V.querySelector('.r6ncu');var ok=false,txt='';
- if(typeof view!=='undefined'&&view==='p250o'||V.querySelector('.p250top')){
-  var last=c._p17lastOrd!=null?c._p17lastOrd:(c._born||0);
-  if(c._p17ord!=null&&G.tick-last>=20&&G.tick-last<=23){/* the shown production already looks one turn ahead: the drop appears when 20 turns have passed */
-   var key=G.tick+'|'+last;if(old&&old.__k===key)return;
-   var off=projection(c);var sv=c._p17lastOrd;c._p17lastOrd=G.tick;var on;try{on=projection(c);}finally{c._p17lastOrd=sv;}
-   var a=on.prod.money,b=off.prod.money;var pct=a>0?Math.round((1-b/a)*100):0;
-   if(pct>=1){ok=true;txt='<b>Catch-up bonus ended.</b> You gave no orders for 20 turns, so the extra production that lagging nations get has stopped. Production is about <b>'+pct+'% lower</b> (money '+F(a)+' to '+F(b)+' a turn; steel, fuel, electronics and research fall about the same, food and energy less). Giving an order counts as activity again.';}
-  }}
- if(!ok){if(old)old.remove();return;}
- if(old&&old.__k===key)return;if(old)old.remove();
- var d=document.createElement('div');d.className='r6ncu';d.__k=key;d.innerHTML=txt;
- var ref=V.querySelector('.p314rank')||V.querySelector('.p261bar')||V.querySelector('.p250top');
- if(ref&&ref.parentNode)ref.parentNode.insertBefore(d,ref.nextSibling);
-}catch(e){}}
-obs(ncuNote,250);(function(){function r(){try{if(window.__p316&&window.__p316.add){window.__p316.add(ncuNote,'p317ncu');return true;}}catch(e){}return false;}if(!r())document.addEventListener('DOMContentLoaded',r);})();
-
 /* item 3a: Take never asks for more than the pot holds, also in Ironfront (the earlier handler there is skipped because another block puts the same flag name on every element) */
 window.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('button[data-p250="withdraw"]');if(!b)return;var c=me(),cl=c&&clanOf(c);if(!cl||!cl.treasury)return;var k=b.dataset.id,pot=Math.floor(+cl.treasury[k]||0);
  var inp=b.parentNode&&b.parentNode.querySelector('input.p250n');if(!inp)return;var v=Math.floor(+inp.value)||0;if(!(v>pot))return;
@@ -34260,10 +34248,10 @@ document.addEventListener('input',function(e){try{var t=e.target;if(!t||!t.match
 })();
 
 /* N2: the catch-up line says how much production really falls (compared with the turn before the bonus ended, not with a bonus-on guess) and stays while the nation stays idle */
-(function(){var rec={};CSS+='.r6ncu{display:none!important}.p318ncu{margin:6px 0;padding:8px 12px;border-left:3px solid #f0b43c;background:rgba(240,180,60,.10);border-radius:6px;font-size:13px;line-height:1.35}';
+(function(){var rec={};CSS+='.p318ncu{margin:6px 0;padding:8px 12px;border-left:3px solid #f0b43c;background:rgba(240,180,60,.10);border-radius:6px;font-size:13px;line-height:1.35}';
  var noteNow=function(){try{var c=me();if(!c||c.isAI!==false||typeof projection!=='function')return;var V=VIEW();if(!V)return;
   var last=c._p17lastOrd!=null?c._p17lastOrd:(c._born||0);var idle=G.tick-last;var old=V.querySelector('.p318ncu');
-  var on=c._p17ord!=null&&idle>=20&&(typeof view!=='undefined'&&view==='p250o'||V.querySelector('.p250top'));
+  var on=c._p17ord!=null&&idle>=20&&idle<=23&&typeof view!=='undefined'&&view==='p250o';/* the only owner of this line: Home, four turns long */
   if(c._p17ord!=null&&idle>=14&&idle<20&&rec[G.tick]===undefined){try{rec[G.tick]=projection(c).prod;}catch(e){}}
   if(!on){if(old)old.remove();return;}
   var prev=rec[last+19]||rec[last+18]||rec[last+17]||null;
@@ -37884,12 +37872,9 @@ if(typeof sitrep==='function'){var _sr=sitrep;sitrep=function(c,cls,head,opts){t
 
 /* ---- 3 + 6 + 8: drawing ---- */
 try{var st=document.createElement('style');st.textContent='header #topNation{max-width:max(432px,min(600px,calc(100vw - 880px)))!important}header #topNation>.pill{min-width:min(9em,100%)!important;flex-shrink:1!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}.st26note{margin:4px 0 8px;font-size:12.5px;opacity:.85}body:has(#p19d) #view{padding-bottom:150px!important}';document.head.appendChild(st);}catch(e){}
-function ncuOnlyOverview(){try{var v=document.getElementById('view');if(!v)return;var c=ME();var n=v.querySelectorAll('.p318ncu,.r6ncu');if(!n.length||!c)return;
-  var last=c._p17lastOrd!=null?c._p17lastOrd:(c._born||0);var idle=G.tick-last;var ov=(typeof view!=='undefined'&&view==='p250o');
-  if(!ov||idle>23)n.forEach(function(x){x.remove();});}catch(e){}}
 var _gpAanwijs=true;try{_gpAanwijs=!matchMedia('(hover:none)').matches;}catch(e){}/* gp: a tip that only a mouse can show is not worked out on a touch screen */
 function pillTitles(){try{if(!_gpAanwijs)return;var t=document.getElementById('topNation');if(!t)return;[].forEach.call(t.querySelectorAll(':scope>.pill'),function(p){var full=p.textContent.replace(/\s+/g,' ').trim();if(p.scrollWidth>p.clientWidth+1&&!p.title)p.title=full;});}catch(e){}}
-try{if(window.__p316&&window.__p316.add){window.__p316.add(ncuOnlyOverview,'st26ncu');window.__p316.add(pillTitles,'st26pill');}}catch(e){}
+try{if(window.__p316&&window.__p316.add){window.__p316.add(pillTitles,'st26pill');}}catch(e){}
 if(typeof VIEWS!=='undefined'&&typeof VIEWS.calc==='function'){var _vc=VIEWS.calc;VIEWS.calc=function(v){var S=window.__p214,gone='';
   try{var c=ME();if(S&&c){if(S.mode==='defend'){var ok=false;try{ok=(incomingTo(c.id)||[]).some(function(x){return x.region&&x.region.id===S.rid&&x.from&&x.from.id===S.atkCid;});}catch(e){}
       if(!ok&&S.fromBattle!==S.rid){var rn='';try{rn=_rgId(S.rid).name;}catch(e){}gone='The attack on '+(rn||'your land')+' you were checking is no longer coming (called off, or it has landed), so the calculator was cleared.';S.mode='attack';S.rid=null;S.atkCid=null;S.atk={};S.def={};}}
@@ -41550,7 +41535,7 @@ function feiten32(v,c){try{var box=v.querySelector(':scope>.p250box[data-p268t="
    if(!(c.mq||[]).length){var n=0;for(var k in c.units)n+=+c.units[k]||0;L.t=['No troops in training',FN(n)+(n===1?' troop':' troops')+' at home · '+fmt(mo,true)+' to spend','p250b|Troops','Troops'];}
    if(!(c.queue||[]).length){var R0=regionsOf(c),fr=0;R0.forEach(function(r){fr+=Math.max(0,REGION_DP-regionFootprintUsed(c,r.id));});if(fr>0)L.b=['Nothing being built',fr+' of '+R0.length*REGION_DP+' building points free','p250b|Buildings','Buildings'];}}
   ['b','t'].forEach(function(k){var ex=box.querySelector(':scope>.f32[data-f32="'+k+'"]'),x=L[k];if(!x){if(ex)ex.remove();return;}var h=x.join('|');if(ex&&ex.dataset.h===h)return;
-   var d=document.createElement('div');d.className='p310drow f32';d.dataset.f32=k;d.dataset.h=h;d.innerHTML='<div class="p250m"><div class="p250t">'+x[0]+'</div><div class="p250s">'+x[1]+'</div></div><div class="p250b"><button type="button" class="btn sm p250btn" data-p278tab="'+x[2]+'">'+x[3]+'</button></div>';
+   var d=document.createElement('div');d.className='p310drow f32';d.dataset.f32=k;d.dataset.k='f32'+k;/* its own key: keepRows keeps one row per key */d.dataset.h=h;d.innerHTML='<div class="p250m"><div class="p250t">'+x[0]+'</div><div class="p250s">'+x[1]+'</div></div><div class="p250b"><button type="button" class="btn sm p250btn" data-p278tab="'+x[2]+'">'+x[3]+'</button></div>';
    var na=k==='b'&&box.querySelector(':scope>.f32[data-f32="t"]');if(ex)ex.replaceWith(d);else if(na)na.after(d);else{var hd=box.querySelector(':scope>.p250h');if(hd)hd.after(d);else box.prepend(d);}});}catch(e){}}
 /* V17 twee knoppen met dezelfde opdracht: een is genoeg */
 function dubbel32(v){v.querySelectorAll('.p250row').forEach(function(r){var B=r.querySelectorAll('button[data-p250="mix"]');if(B.length!==2)return;var z=B[0].textContent.trim()===B[1].textContent.trim();if(z!==(B[1].style.display==='none'))B[1].style.display=z?'none':'';});}
@@ -41984,8 +41969,6 @@ function s0Paint(){try{var v=document.getElementById('view');if(!v||typeof G==='
     var m=/(\d+:\d+:\d+)\s*$/.exec(t.textContent.trim());var r=m&&byCoord(m[1]);if(!r)return;cd.dataset.s0=String(G.tick);var d=null;try{d=window.__p308def(r);}catch(e){}
     [].forEach.call(s.querySelectorAll('span.muted'),function(sp){if(sp.textContent==='(protection stops the capture)'&&d&&d.protectedBy)sp.textContent='('+(PROT[d.protectedBy]||'protection stops the capture')+')';});
     var old=cd.querySelector('.s0fight');var fh=fightLine(r);if(old)old.remove();if(fh&&!(d&&d.fight)){var e=document.createElement('div');e.className='s s0fight';e.innerHTML=fh;s.insertAdjacentElement('beforebegin',e);}});
-  // S0-5: the short verdict note (rows, overview)
-  [].forEach.call(v.querySelectorAll('span.muted'),function(sp){if(sp.textContent==='(last-land shield: it stops the capture once)')sp.textContent='(last-land shield: it stops the capture once; the land is then safe for 24 turns and your buildings lose about 40% of their levels)';});
   // S0-4: the defence figure is measured against this attack
   walkText(v,function(n){var x=n.nodeValue;if(/· your defence $/.test(x)&&n.nextSibling&&n.nextSibling.nodeName==='B'){var p=n.parentNode;if(p&&p.closest&&p.closest('.p312card,.p276,.p278inc,.p250row'))n.nodeValue=x.replace(/your defence $/,'your defence against this attack ');}});
   // S0-4: the 'Defence was ... now ...' note
