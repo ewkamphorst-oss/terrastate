@@ -1000,6 +1000,7 @@ body.w-terrastate::before { background: radial-gradient(ellipse 70% 65% at 40% 4
   .hud .objpips em { font-size: 12px; padding: 2px 3px; margin-left: 0; }
 }
 </style>
+<script>try{if(/[?&]app=play\b/.test(location.search))sessionStorage.setItem('gpapp','1');if(sessionStorage.getItem('gpapp')==='1')document.documentElement.classList.add('gpapp')}catch(e){}</script><style>.gpapp .give-btn,.gpapp a[href*="paypal"],.gpapp a[href*="fluisternederland.nl/steun"],.gpapp a[href*="itch.io"],.gpapp a[href*="gamejolt"],.gpapp p.give,.gpapp .give p:has(.give-btn),.gpapp .give p:has(.give-btn)~p,.gpapp [data-a="support"]{display:none!important}</style>
 </head>
 <body class="w-terrastate">
 <div id="app"></div>
@@ -6464,6 +6465,7 @@ if (PH) PH.load().then(() => {
    opens; a compact card after the first win and then at most once every five battles (never after a defeat), with
    the full text one tap away; always reachable through "Support" in the menu and the manual. */
 (function(){
+if(document.documentElement.classList.contains('gpapp'))return;
 var GAME="Hidden Command";
 var PAYPAL='https://fluisternederland.nl/steun'+encodeURIComponent(GAME)+')';
 var ORG='Stichting Fluister Nederland (Fluister Nederland Foundation)',IBAN='NL07 INGB 0102 3512 87',BIC='INGBNL2A';
