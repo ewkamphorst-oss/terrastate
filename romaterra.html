@@ -44265,6 +44265,149 @@ var obs=null,seen=null;
 setInterval(function(){var s=document.getElementById('wsvg');if(!s){return;}hookBtn();if(s!==seen){seen=s;if(obs)obs.disconnect();obs=new MutationObserver(function(){draw();});obs.observe(s,{childList:true});}draw();},400);
 window.kmMapDraw=draw;
 })();</script>
+<style>/* layer4224_cp (26.3.42.4, 31 Dec 2026): the overview is less full, on the phone and on the computer.
+   Wim: "op mobiel is deze pagina erg vol door de balken" and "inklapmenu's voor teksten die groter zijn dan 2 regels".
+   Measured on a 390 px phone: one battle card was about 420 px, three attacks filled two whole screens, the page was 5 screens.
+   A. A battle card now reads in a few lines: land, place and terrain; status and rounds; one line per side (who, bar, troops);
+      one short verdict line. The full sentence and the button explanations open under "Why?". From 3 battles on, 2 show
+      and the rest opens with one tap.
+   B. On the overview, a text of more than 2 lines shows 2 lines and "more". Warnings about attacks are never folded.
+   C. Phone only: the top bar is a little lower, and its row with the alert counts and the 4 round buttons slides away while
+      you scroll down and comes back as soon as you scroll up. Nothing is moved or renamed, other code keeps finding it. */
+section.pbt9c.cpk{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;row-gap:6px;align-items:center;padding-top:12px;padding-bottom:12px}
+section.pbt9c.cpk>.pbt9hd{display:contents}
+section.pbt9c.cpk>.pbt9hd>b{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.pbt9c.cpk>.pbt9hd>.pbt9co{grid-column:2}
+section.pbt9c.cpk>.pbt9hd>.pbt9tr{grid-column:3;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+section.pbt9c.cpk>.pbt9hd>.pbt9st{grid-column:1;grid-row:2;margin:0;white-space:nowrap}
+section.pbt9c.cpk>.pbt9pips{grid-column:2/-1;grid-row:2;margin:0;font-size:12px;flex-wrap:wrap;row-gap:2px}
+section.pbt9c.cpk>:not(.pbt9hd):not(.pbt9pips){grid-column:1/-1}
+section.pbt9c.cpk.cp-lp>.pbt9hd>.pbt9st{grid-column:1/-1}
+section.pbt9c.cpk.cp-lp>.pbt9pips{grid-column:1/-1;grid-row:3}
+section.pbt9c.cpk .pbt9vs{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:0}
+section.pbt9c.cpk .pbt9sd{width:100%}
+section.pbt9c.cpk .pbt9x{display:none}
+section.pbt9c.cpk .pbt9sd{display:grid;grid-template-columns:minmax(0,9.5em) minmax(40px,1fr) auto;column-gap:8px;align-items:center;padding:0;margin:0;min-width:0}
+section.pbt9c.cpk .pbt9sd>*{margin:0!important}
+section.pbt9c.cpk .pbt9nm{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:6px;min-width:0;white-space:nowrap;font-size:13px}
+section.pbt9c.cpk .pbt9nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+section.pbt9c.cpk .pbt9sd.me .pbt9nm>span{display:none}
+section.pbt9c.cpk .pbt9sd.me .pbt9nm>em{font-style:normal;font-weight:700;color:var(--text,#e8eef8)}
+section.pbt9c.cpk .pbt9sd.foe .pbt9nm>em{display:none}
+section.pbt9c.cpk .pbt9bar{height:6px!important;min-height:0}
+section.pbt9c.cpk .pbt9bar>i{height:100%}
+section.pbt9c.cpk .pbt9nu{font-size:12px;white-space:nowrap;text-align:right}
+section.pbt9c.cpk .cp-fc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px;line-height:1.35;margin:0}
+section.pbt9c.cpk .cp-fc .cp-v{font-weight:700}
+section.pbt9c.cpk .cp-why{background:none;border:0;padding:4px 2px;margin:-4px 0;color:var(--accent,#5fb4ff);font:inherit;font-size:13px;cursor:pointer;min-height:28px}
+section.pbt9c.cpk.cpf:not(.cp-open)>.pbt9fc{display:none}
+section.pbt9c.cpk:not(.cp-open) .pbt9b>small,section.pbt9c.cpk:not(.cp-open) .q-det{display:none!important}
+section.pbt9c.cpk .pbt9ac{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}
+section.pbt9c.cpk .pbt9ac .q-act{margin:0}
+section.pbt9c.cpk .pbt9b{min-height:40px;padding-top:6px;padding-bottom:6px}
+section.pbt9c.cpk .pbt9out:empty,section.pbt9c.cpk .pbt9out:has(>strong:empty):has(>span:empty){display:none}
+section.pbt9c.cp-hide{display:none!important}
+.cp-allb{display:block;width:100%;margin:2px 0 10px;min-height:44px}
+@media (min-width:700px){
+ section.pbt9c.cpk .pbt9vs{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+}
+/* B */
+#view .cp-clamp{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#view .cp-fold{position:relative;cursor:pointer}
+#view .cp-fold.cp-clamp::after{content:'more \25BE';position:absolute;right:0;bottom:0;padding-left:30px;background:linear-gradient(90deg,transparent,var(--cpbg) 26px);color:var(--accent,#5fb4ff);font-size:13px;font-weight:600;line-height:inherit}
+#view .cp-fold:not(.cp-clamp)::after{content:'less \25B4';display:block;color:var(--accent,#5fb4ff);font-size:13px;font-weight:600}
+#view .cp-fold:focus-visible{outline:2px solid var(--accent,#5fb4ff);outline-offset:2px}
+@media (max-width:600px){
+ #view .p250row.cp-rk:not(.cp-ro) :is(.r4m,.u0bfx,.p270c){display:none!important}
+ #view .cp-det{display:inline-block;background:none;border:0;padding:4px 0;margin:2px 0 0;color:var(--accent,#5fb4ff);font-size:13px;font-weight:600;cursor:pointer;min-height:28px}
+ #view .p250b.cp-pb{display:flex!important;width:100%;justify-content:space-between;align-items:center;gap:10px}
+ #view .p250b.cp-pb>.cp-det{margin:0}
+ #view .p294l{min-height:34px!important;padding-top:5px!important;padding-bottom:5px!important}
+}
+/* C */
+@media (max-width:600px){
+ header.top .strip .res{padding-top:3px!important;padding-bottom:3px!important}
+ header.top.cp-min #opsalert,header.top.cp-min #p220chat,header.top.cp-min #helpbtn,header.top.cp-min #mutebtn,header.top.cp-min #settingsbtn{display:none!important}
+}
+</style>
+<script>/* layer4224_cp: see the style block above */
+(function(){if(window.__cp4224)return;window.__cp4224=1;
+var OPEN={t:-1,s:{}};function st(){var t=(typeof G!=='undefined'&&G)?G.tick:0;if(OPEN.t!==t){OPEN.t=t;OPEN.s={};}return OPEN.s;}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+/* A: battle cards */
+function verdict(fc){var b=fc.querySelector('b.good,b.bad,b.warn,b');var tx=fc.textContent.replace(/\s+/g,' ');
+ var m=tx.match(/(over 1,000|under 1|\d[\d,]*)% as strong/);var n=tx.match(/needs (\d+)%/);if(!b||!m)return null;
+ var w=b.textContent.trim(),cls=b.classList.contains('good')?'good':b.classList.contains('bad')?'bad':b.classList.contains('warn')?'warn':'';
+ var lab=/win the fight but not|not the land|not taken/i.test(tx)&&cls!=='bad'?'Win, not taken':cls==='good'||/^take\b/i.test(w)?'You take it':cls==='bad'||/^lose/i.test(w)?'You lose':w.charAt(0).toUpperCase()+w.slice(1);
+ return {lab:lab,cls:cls,pct:m[1]+'%',need:n?n[1]+'%':''};}
+function card(c){if(c.classList.contains('cpk'))return;c.classList.add('cpk');
+ var pp=c.querySelector(':scope>.pbt9pips');if(pp&&pp.textContent.replace(/\s+/g,' ').trim().length>18)c.classList.add('cp-lp');
+ var fc=c.querySelector(':scope>.pbt9fc');var k=c.getAttribute('data-pbt9k')||'';
+ var hasMore=!!(fc||c.querySelector('.pbt9b>small,.q-det'));
+ if(fc){var v=verdict(fc);var line=el('div','cp-fc');
+  if(v){c.classList.add('cpf');var s=el('span','cp-v'+(v.cls?' '+v.cls:''),v.lab);line.appendChild(s);
+   line.appendChild(el('span','cp-p',v.pct+' of the defence'+(v.need?' (needs '+v.need+')':'')));}
+  if(v||hasMore){var w=el('button','cp-why','Why? \u25BE');w.type='button';w.setAttribute('aria-expanded','false');line.appendChild(w);
+   w.addEventListener('click',function(e){e.stopPropagation();var o=!c.classList.contains('cp-open');c.classList.toggle('cp-open',o);w.textContent=o?'Less \u25B4':'Why? \u25BE';w.setAttribute('aria-expanded',String(o));if(o)st()['c:'+k]=1;else delete st()['c:'+k];});
+   if(st()['c:'+k]){c.classList.add('cp-open');w.textContent='Less \u25B4';w.setAttribute('aria-expanded','true');}
+   fc.parentNode.insertBefore(line,fc);}}
+}
+function host(h){var cs=[].slice.call(h.querySelectorAll(':scope>.pbt9c'));cs.forEach(card);
+ var old=h.querySelector(':scope>.cp-allb');var live=cs.filter(function(c){return !c.classList.contains('fin');});
+ var rest=cs.length>2?cs.slice(2):[];var open=!!st()['h'];
+ cs.forEach(function(c,i){c.classList.toggle('cp-hide',i>=2&&!open);});
+ if(!rest.length){if(old)old.remove();return;}
+ var b=old||el('button','btn sm cp-allb');b.type='button';
+ b.textContent=open?'Show fewer battles':'Show '+rest.length+' more '+(rest.length===1?'battle':'battles');
+ if(!old){b.addEventListener('click',function(){if(st()['h'])delete st()['h'];else st()['h']=1;host(h);});h.appendChild(b);}
+ else if(b!==h.lastElementChild)h.appendChild(b);void live;}
+/* A2 (phone): list rows (targets, buildings, research) keep title, main line, warning and button; the extra lines open under Details */
+var XS='.r4m,.u0bfx,.p270c';
+function row(r){if(r.dataset.cpr||window.innerWidth>600)return;var m=r.querySelector(':scope>.p250m');if(!m)return;var x=[].slice.call(r.querySelectorAll(XS)).filter(function(e){return e.offsetHeight>0;});
+ r.dataset.cpr='1';if(!x.length||r.offsetHeight<150)return;var k='r:'+(r.querySelector('.p250t')||r).textContent.trim().slice(0,50);
+ r.classList.add('cp-rk');var b=el('button','cp-det','Details \u25BE');b.type='button';b.setAttribute('aria-expanded','false');
+ function set(o){r.classList.toggle('cp-ro',o);b.textContent=o?'Less \u25B4':'Details \u25BE';b.setAttribute('aria-expanded',String(o));if(o)st()[k]=1;else delete st()[k];}
+ b.addEventListener('click',function(e){e.stopPropagation();set(!r.classList.contains('cp-ro'));});var pb=r.querySelector(':scope>.p250b');if(pb&&pb.querySelector('button:not(.cp-det)')){pb.classList.add('cp-pb');pb.insertBefore(b,pb.firstChild);}else m.appendChild(b);if(st()[k])set(true);}
+/* B: fold long texts */
+var INL={B:1,STRONG:1,EM:1,I:1,SPAN:1,A:1,SMALL:1,CODE:1,SVG:1,svg:1,U:1,BR:1,USE:1,use:1,SUP:1,SUB:1,MARK:1,TIME:1};
+var WARN=/attack(s)? (is |are )?(coming|on its way|on the way|incoming)|under attack|incoming attack|being attacked|you will lose|is falling/i;
+function foldable(e){if(e.classList.contains('cp-clamp')||e.dataset.cpk)return false;
+ if(e.closest('button,select,nav,header,.pbt9vs,.pbt9hd,.pbt9pips,.cp-fc,.modal,.p250tabs,.p266sel,.bad,.warn,.p250warn,[role=dialog]'))return false;
+ var own=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim().length>2)own=true;else if(n.nodeType===1&&!INL[n.tagName])return false;}
+ if(!own)return false;if(e.querySelector('button,input,select,textarea'))return false;
+ var t=e.textContent.trim();if(t.length<70||WARN.test(t)&&!/no attack/i.test(t))return false;
+ var cs=getComputedStyle(e);if(cs.display!=='block'||cs.position==='absolute'||parseInt(cs.fontWeight,10)>=600&&t.length<90)return false;
+ var lh=parseFloat(cs.lineHeight);if(!lh)lh=parseFloat(cs.fontSize)*1.35;if(!lh||e.offsetHeight<lh*2.6)return false;return true;}
+function fold(root){var list=[].slice.call(root.querySelectorAll('p,div,li'));list.forEach(function(e){if(!foldable(e)){return;}
+ var key='t:'+e.textContent.trim().slice(0,60);e.dataset.cpk='1';e.classList.add('cp-clamp');
+ function set(o){e.classList.toggle('cp-clamp',!o);e.setAttribute('aria-expanded',String(o));if(o)st()[key]=1;else delete st()[key];}
+ var bg='',a=e;while(a&&a!==document.body){var c=getComputedStyle(a).backgroundColor,m=c&&c.match(/rgba?\(([^,]+),([^,]+),([^,)]+)(?:,\s*([\d.]+))?\)/);if(m&&(m[4]==null||+m[4]>=0.85)&&(+m[1]+ +m[2]+ +m[3])<300){bg='rgb('+m[1]+','+m[2]+','+m[3]+')';break;}a=a.parentElement;}
+ e.style.setProperty('--cpbg',bg||'#101826');e.classList.add('cp-fold');e.setAttribute('role','button');e.tabIndex=0;e.title='Tap to read all';
+ e.addEventListener('keydown',function(ev){if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();set(e.classList.contains('cp-clamp'));}});
+ e.addEventListener('click',function(ev){if(ev.target!==e&&ev.target.closest('a,button,[role=button],input,select'))return;ev.stopPropagation();set(e.classList.contains('cp-clamp'));});
+ e.setAttribute('aria-expanded','false');if(st()[key])set(true);});}
+var NOFOLD={codex:1,story:1,map:1,calc:1,roles:1,worldmap:1};
+var FOLD=function(k){return !window.__cpOff&&!NOFOLD[k];};
+var busy=false,queued=false;
+function run(){queued=false;var v=document.getElementById('view');if(!v||busy||window.__cpOff)return;busy=true;
+ try{v.querySelectorAll('.pbt9host').forEach(host);v.querySelectorAll('.p250row:not([data-cpr])').forEach(row);v.querySelectorAll('section.pbt9c:not(.cpk)').forEach(card);
+  if(typeof view!=='undefined'&&FOLD(view))fold(v);}catch(e){}
+ busy=false;}
+function later(){if(queued)return;queued=true;(window.requestAnimationFrame||setTimeout)(run);}
+function hook(){var v=document.getElementById('view');if(!v){setTimeout(hook,300);return;}
+ new MutationObserver(function(){if(!busy)later();}).observe(v,{childList:true,subtree:true});
+ v.addEventListener('click',function(){setTimeout(later,60);},true);later();}
+/* C: the top bar row that slides away while scrolling down (phone) */
+function bar(){var m=document.querySelector('main.main')||document.querySelector('main');var h=document.querySelector('header.top');if(!m||!h){setTimeout(bar,400);return;}
+ var last=m.scrollTop,acc=0,quiet=0;
+ m.addEventListener('scroll',function(){var y=m.scrollTop,d=y-last;last=y;var now=Date.now();if(now<quiet)return;
+  if(window.innerWidth>600){if(h.classList.contains('cp-min'))h.classList.remove('cp-min');return;}
+  acc=(acc>0)===(d>0)?acc+d:d;
+  if(!h.classList.contains('cp-min')&&y>120&&acc>40){h.classList.add('cp-min');acc=0;quiet=now+250;}
+  else if(h.classList.contains('cp-min')&&(acc<-30||y<40)){h.classList.remove('cp-min');acc=0;quiet=now+250;}},{passive:true});
+ if(typeof go==='function'){var _g=go;go=function(){h.classList.remove('cp-min');return _g.apply(this,arguments);};try{window.go=go;}catch(e){}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){hook();bar();});else{hook();bar();}
+})();</script>
 <script>/* layer40_oo: war pill in the top bar, one click to Alliance > Diplomacy */
 (function(){if(window.__oo40)return;window.__oo40=1;
 function openWars(){try{window.__p250classic='diplomacy';go('diplomacy');
