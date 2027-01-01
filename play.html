@@ -8540,9 +8540,9 @@ function renderLanding(){
       <a class="card" href="updates.html" target="_self" rel="noopener" style="display:block;text-decoration:none;color:inherit;margin:0 auto">
         <div class="row between wrap" style="gap:10px;align-items:center">
           <div style="min-width:0;flex:1">
-            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.42 · CLEAR RULES</span><!-- layer26_nw --> <span class="muted small">December 2026</span></div>
-            <div style="font-weight:700;margin-top:3px">Update 26.3.42: Clear rules</div>
-            <div class="muted small mt">A shield stops one attack that would take a land. Defence always means their strength on the turn you land. What a button costs is what you pay.</div>
+            <div><span class="mono" style="color:var(--gold);font-size:11px;letter-spacing:1px">UPDATE 26.3.43 · THE RACE FOR THE PRIZE</span><!-- layer26_nw --> <span class="muted small">January 2027</span></div>
+            <div style="font-weight:700;margin-top:3px">Update 26.3.43: The race for the prize</div>
+            <div class="muted small mt">Your alliance leader says whether you go for the Nexus, hold it or let it go, and the Overview gives you the button to join. You see the last turn your army can leave. Holding long counts more than holding last.</div>
           </div>
           <span class="btn ghost sm" style="flex:none;pointer-events:none">What is new</span>
         </div>
@@ -23964,7 +23964,8 @@ VIEWS.p250l=v=>{const c=ME();if(!c)return;seen();const I={};inc(c).forEach(g=>{I
 VIEWS.p250b=v=>{const c=ME();if(!c)return;const L=regionsOf(c);let rid=window._p250rid;if(!L.some(r=>r.id===rid))rid=(L[0]||{}).id;window._p250rid=rid;const r=R(rid);
   let html=head('Build');
   html+='<div class="p250pick"><select id="p250land">'+L.map(x=>'<option value="'+x.id+'"'+(x.id===rid?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select>';
-  try{html+=' <span class="p250s">'+regionFootprintUsed(c,rid)+'/'+REGION_DP+' points used</span>';}catch(e){}html+='</div>';
+  /* 26.3.43: building points are not about troops, so the Troops tab does not show them */
+  try{if(!/^troops$/i.test(String((window._p250tab||{}).p250b||'')))html+=' <span class="p250s p250dp">'+regionFootprintUsed(c,rid)+'/'+REGION_DP+' building points used</span>';}catch(e){}html+='</div>';
   const q=(c.queue||[]).map(x=>{const d=_kx(BUILD,x.k);const rr=R(x.rid);return (d?d.n:x.k)+' L'+(x.target||'')+' in '+(rr?rr.name:'?')+(x.ticks!=null?' · '+T(x.ticks):'');});
   const mq=(c.mq||[]).map(x=>{const u=_kx(UNIT,x.k);let rr=x.rid!=null?R(x.rid):null;if(!rr||rr.owner!==c.id)try{rr=(typeof tcHome==='function'?tcHome(c):null)||L[0];}catch(e){rr=L[0];}return F(x.count||x.n||0)+' '+(u?u.n:x.k)+(rr?' in '+rr.name:'')+(x.ticks!=null?' · '+T(x.ticks):'');});
   html+=box('Buildings',BUILD.filter(d=>{try{return buildUnlocked(c,d);}catch(e){return true;}}).map(d=>{let lv=0;try{lv=blevel(c,rid,d.k);}catch(e){}
@@ -32000,7 +32001,7 @@ const HINTS=[
  ['cc',/\bclose call\b/i,'Close call: either side could win.'],
  ['lf',/\bwill likely fall\b/i,'Will likely fall: the attack is clearly stronger than the defence.'],
  ['hd',/(?:·|(?<!\b[Ii]f )\bit) holds\b(?! the| at| most)/i,/* 26.3.42.7: not after "If it holds" (a what-if, it explained a land that was about to fall) */'Holds: the defence is stronger than the attack.'],
- ['pu',/\b\d+\/\d+ points used\b/i,'Each land has a fixed number of building points. Every building uses some.'],
+ ['pu',/\b\d+\/\d+ (?:building )?points used\b/i,'Each land has a fixed number of building points. Every new kind of building uses some. Troops do not: they come from your training capacity.'],
  ['sb',/\bon standby\b/i,'Standby: your army fights at 60% strength and costs less to keep. Set it to Ready to fight at full strength.'],
  ['st',/\bStorage full\b/,'Storage full: what does not fit in your storage is wasted every turn.'],
  ['wc',/\bWorld Council\b|\bworld law\b|\blaw in force\b/i,'World Council: alliances vote, weighted by Influence, on a law that applies to every nation until it ends.'],
@@ -35951,10 +35952,11 @@ if(typeof p153NexusGuard==='function'){p153NexusGuard=function(c){var cl=c&&clan
 function dNow(r){var D=0;try{D=regionDef(r)+regionReinforce(r);}catch(e){}return D;}
 function scaleTo(c,com,maxP){var p=0;try{p=power(c,'atk',com);}catch(e){}if(p<=maxP||p<=0)return com;var k=Math.max(0,maxP/p),o={};for(var u in com){var n=Math.floor(com[u]*k);if(n>0)o[u]=n;}return o;}
 /* 26.3.32: one rule for "no joint strike on the Nexus now". The alliance asks it before it plans, the order asks it again. The refusal carries a code, so nobody has to recognise it by its text. */
-function nxBezet(r){var z=Z(),ids0=new Set(aiNexusList().map(function(n){return n.id;}));return nxrHeld(r)<3||G.tick-(z.acsT||-99)<8||busyAt(ids0,G.tick+HOLDR.LEAD)||(G.acs||[]).some(function(op){return op&&ids0.has(op.target);});}
+function nxBezet(r,land){var z=Z(),ids0=new Set(aiNexusList().map(function(n){return n.id;}));var gap=8;try{if(typeof holdLast==='function'&&holdLast())gap=(window.NX43&&NX43.GAP_LB)||4;}catch(e){}/* 26.3.43: in the Last Battle a new joint strike may start 4 turns after the last one, and it is checked against the turn it really lands */
+ return nxrHeld(r)<3||G.tick-(z.acsT||-99)<gap||busyAt(ids0,land!=null?land:G.tick+HOLDR.LEAD)||(G.acs||[]).some(function(op){return op&&ids0.has(op.target)&&op.landTick>G.tick;});}
 function nxErr(t){var x=err(t);x.code='nx_busy';return x;}window.nxBezet=nxBezet;
 if(typeof cmdLaunchACS==='function'){var _acs=cmdLaunchACS;cmdLaunchACS=function(c,rid,com,off){try{if(c&&c.isAI!==false){var r=_rgId(rid);if(r&&r.nexus&&r.owner!=null){var z=Z();var ids0=new Set(aiNexusList().map(function(n){return n.id;}));
-  if(nxBezet(r)){z.acsBlocked=(z.acsBlocked||0)+1;return nxErr(nxrHeld(r)<3?'The Nexus has just changed hands. A joint strike on it is possible in '+(3-nxrHeld(r))+' turn'+(3-nxrHeld(r)===1?'':'s')+'.':'Another strike on the Nexus is on its way or has just landed. Only one joint strike at a time: land with it, or try again in a few turns.');}
+  if(nxBezet(r,G.tick+Math.max(off|0,HOLDR.LEAD))){z.acsBlocked=(z.acsBlocked||0)+1;return nxErr(nxrHeld(r)<3?'The Nexus has just changed hands. A joint strike on it is possible in '+(3-nxrHeld(r))+' turn'+(3-nxrHeld(r)===1?'':'s')+'.':'Another strike on the Nexus is on its way or has just landed. Only one joint strike at a time: land with it, or try again in a few turns.');}
   var com2=scaleTo(c,com||{},2*dNow(r));if(fleetSize(com2)<20){z.acsBlocked=(z.acsBlocked||0)+1;return nxErr('Too small');}
   var lead=Math.max(off|0,HOLDR.LEAD),res=_acs.call(this,c,rid,com2,lead);if(res&&res.ok){z.acsT=G.tick;z.acs=(z.acs||0)+1;strikeCall(r,1,lead,(clanOf(c)||c).name);}return res;}}}catch(e){}return _acs.apply(this,arguments);};}
 if(typeof cmdJoinACS==='function'){var _jacs=cmdJoinACS;cmdJoinACS=function(c,opId,com){try{if(c&&c.isAI!==false){var op=(G.acs||[]).find(function(o){return o&&o.id===opId;});var r=op?_rgId(op.target):null;if(r&&r.nexus){var have=0;(op.fleets||[]).forEach(function(f){var m=G.countries[f.owner];if(m)try{have+=power(m,'atk',f.units);}catch(e){}});var room=2*dNow(r)-have;if(room<=0){var z=Z();z.joinBlocked=(z.joinBlocked||0)+1;return err('The joint strike is big enough');}arguments[2]=scaleTo(c,com||{},room);if(fleetSize(arguments[2])<20)return err('Too small');}}}catch(e){}return _jacs.apply(this,arguments);};}
@@ -42232,9 +42234,15 @@ try{if(typeof VIEWS!=='undefined'&&typeof VIEWS.p250e==='function'){var _gse=VIE
   VIEWS.p250e=function(v){var r=_gse.apply(this,arguments);try{var t=v&&v.querySelector('.g0spend .g0spendtop');
     if(t&&!t.querySelector('.gsinf'))t.insertAdjacentHTML('beforeend',' <span class="gsinf">Influence pays for scouting, joint attacks, envoys and policy changes.</span>');}catch(e){W_('ec',e);}return r;};}}catch(e){W_('ve',e);}
 /* what one more level adds: the game's own trainCap on a copy of the nation, so the number always follows the rule */
-function capText(c){var cap=trainCap(c),out=[];['base','heavy_complex','factory'].forEach(function(k){var d=_kx(BUILD,k);if(!d||!buildUnlocked(c,d))return;
-  var f=Object.create(c);f.buildings=(c.buildings||[]).concat([{rid:-1,k:k,lv:1}]);var n=trainCap(f)-cap;if(n>0)out.push(d.n+' +'+fmt(n));});
-  return out.length?'Each level adds per turn: '+out.join(', ')+'.':'';}
+/* 26.3.43 (Wim: "waarom zou ik moeten wachten als ik een gebouw heb om units te bouwen op units van een ander land"): the line also says what the capacity is
+   made of, land by land, and that every base trains for the one queue, wherever the troops go. */
+function capText(c){var cap=trainCap(c),out=[],have=[];['base','heavy_complex','factory'].forEach(function(k){var d=_kx(BUILD,k);if(!d)return;
+  var L=(c.buildings||[]).filter(function(b){return b&&b.k===k&&(b.lv||0)>0;});if(L.length){var g=Object.create(c);g.buildings=(c.buildings||[]).filter(function(b){return !(b&&b.k===k);});var m=cap-trainCap(g);
+   var lv=L.reduce(function(a,b){return a+b.lv;},0);var nm=L.map(function(b){var r=null;try{r=_rgId(b.rid);}catch(e){}return r?r.name:'?';});
+   if(m>0)have.push(d.n+' '+lv+' level'+(lv===1?'':'s')+' +'+fmt(m)+' ('+nm.slice(0,3).join(', ')+(nm.length>3?' and '+(nm.length-3)+' more':'')+')');}
+  if(!buildUnlocked(c,d))return;var f=Object.create(c);f.buildings=(c.buildings||[]).concat([{rid:-1,k:k,lv:1}]);var n=trainCap(f)-cap;if(n>0)out.push(d.n+' +'+fmt(n));});
+  var s=have.length?'From: '+have.join(', ')+'. All of these train for one queue, wherever the troops go.':'';
+  return s+(out.length?(s?' ':'')+'Each new level adds per turn: '+out.join(', ')+'.':'');}
 Z.cap=capText;
 try{if(typeof VIEWS!=='undefined'&&typeof VIEWS.p250b==='function'){var _gsb=VIEWS.p250b;
   VIEWS.p250b=function(v){var r=_gsb.apply(this,arguments);try{var c=ME(),t=c&&v&&v.querySelector('.g0cap .p250s');
@@ -44095,3 +44103,167 @@ if(typeof drawTop==='function'){const _d=drawTop;drawTop=function(){const out=_d
 })();</script>
 </body>
 </html>
+<script>/* layer43_nx (26.3.43, 1 Jan 2027): THE RACE FOR THE PRIZE HAS A PLAN.
+   Wim: "rond de nexus nog niet echt een boel gaande ... de alliance met 42 punten had gewonnen maar was nog niet duidelijk of reactie van leider alliance
+   dat we moesten gaan voor de nexus of een strategie om de nexus te pakken of in de race te blijven."
+   Measured on 26.3.42.7 (15 seasons, 3 games, passive player in an alliance): fights at the prize in 3-8 of the 20-30 last turns, the end bonus decided
+   the winner in 6 of 15 seasons (a side that held the last 6 turns beat a side that held 20), one alliance leader in 60 said anything about the prize,
+   and the player's alliance never said whether to go for it.
+   A. The race card: from PLAN_LEAD turns before the Last Battle the Overview shows the race (holder, standings, who marches on it and when), your
+      alliance's plan with buttons (join the joint strike / send guards / start one if you lead), and the last turn your army can leave to land in time.
+      Two turns before that last turn, and on it, a report warns you.
+   B. Alliance plans: every EVERY turns (and when the holder changes) each alliance decides GO (strong enough: a computer leader starts a joint strike that
+      lands before the season ends), HOLD (it holds the prize: guards), RACE (too weak now: get close, strike when the holder is worn down) or SIT
+      (cannot win the points or far too weak: guard our own lands). The leader posts the plan and why in the war chat; members hear it in a report.
+   C. Balance: the end bonus is a smaller share of what a prize gives (Terrastate 30 -> 12, Romaterra 23 -> 9, Ironfront 15 -> 6 a sector), so holding
+      long counts more than holding last. Alliances whose plan is GO join the coalition of the strongest alliances (at most 3 more), a planned strike picks a
+      free landing turn (layer zb nxBezet now checks the real landing turn), and the holder's computer allies top up the guards every 3 turns.
+      The pace of joint strikes stays as it was (8 turns apart, announced 9 ahead): a pace of 4 or 6 turns took away the strong holders (Terrastate,
+      0-1 of 6 seasons). Final measurement, 24 seasons each (Terrastate + Romaterra): strong holder 15 (26.3.42.7) / 13 (26.3.43) / 13 (26.3.43 with
+      NX43.AI=0); longest hold 13.8 / 13.8 / 13.1 turns; turns with a fight at the prize 39 / 44 / 42%; the end bonus decided the winner 8 / 2 / 3 times.
+   No joint strike may land after the season ends (the prize: its battle must end before the overtime is over); measured in 26.3.42.7, leaders started
+      strikes on ordinary lands on turn 83 to land on turn 94.
+   Counters in G._nx43.st. Same rules for players and computer nations. */
+(function(){
+if(window.__nx43||typeof HOLDR==='undefined'||typeof finaleTargets!=='function')return;window.__nx43=1;
+var NX43={PLAN_LEAD:10,EVERY:4,GO:1.15,RACE:0.55,GAP_LB:8,AI:1,TOP:0.35,TOPGAP:3,TOPFAR:9,END:{terrastate:0.16,romaterra:0.12,ironfront:0.08}};window.NX43=NX43;
+function S4(){var s=G._nx43;if(!s||typeof s!=='object')s=G._nx43={};s.plans=s.plans||{};s.w=s.w||{};s.st=s.st||{plans:0,posts:0,acs:0,acsFail:{},top:0,warn:0,k:{}};return s;}
+function W(){try{return p18W();}catch(e){return {g:'terrastate',prize:'the Nexus',prizeA:'the Nexus',army:'forces'};}}
+function E_(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}}
+function up1(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function full_(n){try{return full(Math.round(n));}catch(e){return String(Math.round(n));}}
+function st0(){return (G.season&&G.season.startTick)||0;}
+function turnNo(t){return Math.max(0,t-st0());}
+function endT(){try{return finaleEndTick();}catch(e){return st0()+SEASON_TICKS;}}
+function over(){try{return G._winner!=null||!!G._seasonEnd||!!(G._finale&&G._finale.done);}catch(e){return false;}}
+function lastBattle(){try{return typeof holdLast==='function'&&holdLast();}catch(e){return false;}}
+function planStart(){var u=0;try{u=ccUnlockTick();}catch(e){}return Math.max(u,endT()-FINALE_WINDOW-NX43.PLAN_LEAD);}
+function prizeName(r){try{return p18PrizeName(r);}catch(e){return W().prizeA;}}
+function bt(){return typeof BATTLE_TICKS==='number'?BATTLE_TICKS:3;}
+function acsWin(){return typeof ACS_MAX_WINDOW==='number'?ACS_MAX_WINDOW:12;}
+function side(id){try{return holdSide(id);}catch(e){return 'n'+id;}}
+function clanSide(cl){return 'c'+cl.id;}
+function defOf(r){var D=0;try{D=regionDef(r)+(r.owner!=null?regionReinforce(r):0);}catch(e){}return Math.max(1,D);}
+function travelOf(m,r){try{var h=homeFor(m,r);if(!h)return null;return {h:h,t:travelFor(m,h,r)};}catch(e){return null;}}
+function heldBy(r,k){return r&&r.owner!=null&&G.countries[r.owner]&&side(r.owner)===k;}
+/* ---------- C. balance ---------- */
+try{for(var g in NX43.END)HOLDR.END[g]=NX43.END[g];}catch(e){}
+function comFrac(m,f){var o={};try{UNIT.forEach(function(u){if(u.cls==='sam')return;var n=Math.floor((m.units[u.k]||0)*f);if(n>0)o[u.k]=n;});}catch(e){}return o;}
+function guardAt(m,r){var n=0;(m.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&(f.intent==='garrison'||f.intent==='reinforce')&&(f.status==='garrison'||f.status==='outbound'||f.status==='staged'))n+=fleetSize(f.units||{});});return n;}
+/* the holder's computer allies keep a share of their army on the prize in the Last Battle */
+function topUp(){if(!NX43.AI||!lastBattle())return;var S=S4(),Y=S.st.topWhy=S.st.topWhy||{};function w(k){Y[k]=(Y[k]||0)+1;}finaleTargets().forEach(function(r){if(r.owner==null)return;var o=G.countries[r.owner];if(!o||o.clan==null){w('alone');return;}var cl=null;try{cl=clanOf(o);}catch(e){}if(!cl)return;
+ clanMembers(cl).forEach(function(m){if(!m||m.isAI===false||m.retired||m.shield||!regionsOf(m).length||m.id===r.owner)return;if(G.tick-(m._nx43g||-99)<NX43.TOPGAP)return;
+  try{if(typeof holdLate==='function'&&holdLate(m)){w('late');return;}}catch(e){}if(underThreat(m)){w('threat');return;}var tr=travelOf(m,r);if(!tr||tr.t>NX43.TOPFAR){w('far');return;}if(G.tick+tr.t>endT()+FINALE_OT-1){w('time');return;}
+  var home=fleetSize(m.units||{}),there=guardAt(m,r),tot=home+there;if(tot<200){w('small');return;}if(there>=NX43.TOP*tot){w('has');return;}var f=Math.min(0.3,(NX43.TOP*tot-there)/Math.max(1,home));if(f<0.05){w('frac');return;}
+  var com=comFrac(m,f);if(fleetSize(com)<60){w('tiny');return;}m._nx43g=G.tick;var res;globalThis.__r16go=1;try{res=cmdStation(m,r.id,com);}catch(e){res=null;}finally{globalThis.__r16go=0;}if(res&&res.ok)S.st.top++;else w('fail:'+String((res&&res.error)||'?').slice(0,24));});});}
+/* only an attack that lands soon keeps a member at home */
+function underThreat(m){try{return incomingTo(m.id).some(function(x){return x.threat>=0.45&&x.eta!=null&&x.eta<=3;});}catch(e){return false;}}
+/* ---------- B. alliance plans ---------- */
+function myRow(k){try{var T=finaleHoldTable();for(var i=0;i<T.length;i++)if(T[i].k===k)return T[i];}catch(e){}return null;}
+function leaderRow(){try{var T=finaleHoldTable();return T[0]||null;}catch(e){return null;}}
+function bonusNow(){try{return finaleEndBonus();}catch(e){return 0;}}
+function targetFor(cl,lead){var k=clanSide(cl),T=finaleTargets().filter(Boolean);var foe=T.filter(function(r){return !heldBy(r,k);});if(!foe.length)return null;
+ return foe.map(function(r){var tr=lead?travelOf(lead,r):null;return {r:r,t:tr?tr.t:99};}).sort(function(a,b){return a.t-b.t||defOf(a.r)-defOf(b.r);})[0].r;}
+function reach(cl,r){var A=0,tmax=0,n=0,room=endT()-G.tick;clanMembers(cl).forEach(function(m){if(!m||m.retired||!regionsOf(m).length)return;try{if(typeof holdLate==='function'&&holdLate(m))return;}catch(e){}
+  var tr=travelOf(m,r);if(!tr||tr.t>acsWin()||tr.t>Math.max(1,room))return;var p=0;try{p=power(m,'atk')*0.5;}catch(e){}if(p<=0)return;A+=p;n++;if(tr.t>tmax)tmax=tr.t;});return {A:A,tmax:tmax,n:n};}
+function decide(cl){var k=clanSide(cl),T=finaleTargets().filter(Boolean);if(!T.length)return null;var lead=G.countries[cl.leader];
+ var ours=T.filter(function(r){return heldBy(r,k);});if(ours.length&&ours.length>=Math.ceil(T.length/2)){var r0=ours[0];return {k:'hold',rid:r0.id,D:defOf(r0)};}
+ var r=targetFor(cl,lead);if(!r)return null;var D=defOf(r),R=reach(cl,r),room=endT()-G.tick,eb=bonusNow();
+ var L=leaderRow(),me=myRow(k),my=me?me.t:0;var P={k:'sit',rid:r.id,D:Math.round(D),A:Math.round(R.A),tmax:R.tmax,n:R.n};
+ if(!R.n){P.why='far';return P;}
+ if(L&&L.k!==k){var base=L.t-(L.bonus||0);var best=my+2*Math.max(0,room-R.tmax)+eb;if(best<base){P.why='points';P.L=L.tag;P.Lt=Math.round(base);P.best=Math.round(best);return P;}}
+ if(R.A>=NX43.GO*D){P.k='go';return P;}
+ if(R.A>=NX43.RACE*D){P.k='race';P.need=Math.round(NX43.GO*D-R.A);P.next=nextLand(r);return P;}
+ P.why='weak';return P;}
+function opOf(cl,rid){return (G.acs||[]).filter(function(o){return o&&o.clan===cl.id&&o.target===rid&&o.landTick>G.tick;}).slice(-1)[0]||null;}
+/* the next strike that lands on this prize (turn), any alliance */
+function nextLand(r){var t=null,who=null;G.countries.forEach(function(o){(o&&o.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&f.intent!=='garrison'&&f.intent!=='reinforce'&&(f._nxc||f.acs)&&(f.status==='outbound'||f.status==='staged')&&(t==null||f.eta<t)){t=f.eta;who=o;}});});
+ (G.acs||[]).forEach(function(o){if(o&&o.target===r.id&&(t==null||o.landTick<t)){t=o.landTick;who=G.countries[o.leader];}});return t==null?null:{t:t,who:who?(clanOf(who)||who).name:null};}
+function launchFor(cl,P){if(!NX43.AI)return;var lead=G.countries[cl.leader],S=S4();if(!lead||lead.isAI===false||lead.retired)return;var r=_rgId(P.rid);if(!r)return;if(opOf(cl,r.id))return;
+ var tr=travelOf(lead,r);if(!tr){S.st.acsFail.home=(S.st.acsFail.home||0)+1;return;}var off0=Math.max(tr.t+1,Math.min(acsWin(),P.tmax+1),r.owner!=null?HOLDR.LEAD:0);
+ if(off0>acsWin()){S.st.acsFail.far=(S.st.acsFail.far||0)+1;return;}
+ var off=null;for(var o=off0;o<=acsWin();o++){if(G.tick+o+bt()>endT()+FINALE_OT)break;if(r.owner==null||typeof window.nxBezet!=='function'||!window.nxBezet(r,G.tick+o)){off=o;break;}}
+ if(off==null){var z=G._zb||{},why=G.tick+off0+bt()>endT()+FINALE_OT?'late':'busy';try{if(r.owner!=null&&nxrHeld(r)<3)why='fresh';else if(why==='busy'&&G.tick-(z.acsT||-99)<(lastBattle()?4:8))why='acsGap';}catch(e){}S.st.acsFail[why]=(S.st.acsFail[why]||0)+1;P.wait=why;P.next=nextLand(r);return;}
+ var com=null;try{com=aiStrikeForce(lead,r,0.7,0.5);}catch(e){}if(!com||!fleetSize(com))com=comFrac(lead,0.5);if(!fleetSize(com)){S.st.acsFail.none=(S.st.acsFail.none||0)+1;return;}
+ var res=null;try{res=cmdLaunchACS(lead,r.id,com,off);}catch(e){res={ok:false,error:String(e)};}
+ if(res&&res.ok){S.st.acs++;var op=opOf(cl,r.id);if(op){op._nx43=1;P.op=op.id;P.land=op.landTick;}}else{var why=String((res&&(res.code||res.error))||'?').slice(0,24);S.st.acsFail[why]=(S.st.acsFail[why]||0)+1;}}
+function planLabel(r){var w=W();return w.g==='romaterra'?'Roma':w.g==='ironfront'?'Capital Sector':'Nexus';}
+/* one line, short enough for the war chat (240) and a report (220) */
+function planText(cl,P){var r=_rgId(P.rid),lab=planLabel(r)+' plan: ',eb=bonusNow(),end=turnNo(endT());var us='About '+full_(P.A)+' of us against a defence of '+full_(P.D);
+ var nx=P.next&&P.next.t>G.tick?P.next:null,who=nx&&nx.who?' of '+String(nx.who).slice(0,34):'';
+ if(P.k==='hold')return '🛡 '+lab+'we HOLD it. Every turn counts, and holding it at the end of turn '+end+' gives +'+eb+'. Send guards there now and keep them there.';
+ if(P.k==='go')return '🎯 '+lab+'we GO. '+us+'. '+(P.land?'Our joint strike lands on turn '+turnNo(P.land)+': join it on the Overview.':nx?'Land your army with the strike'+who+' on turn '+turnNo(nx.t)+'. Our own strike follows when the way is clear.':'Our strike starts when the way is clear: keep your army ready to join.');
+ if(P.k==='race')return '⏳ '+lab+'we STAY IN THE RACE. '+us+', about '+full_(P.need)+' short. '+(nx?'Land your army with the strike'+who+' on turn '+turnNo(nx.t)+': together we can break it.':'Keep your army close: we strike when the holder is worn down.');
+ var why=P.why==='points'?String(P.L||'?').slice(0,12)+' has '+P.Lt+' points, we can reach at most '+P.best:P.why==='far'?'none of us can reach it before the season ends':us.charAt(0).toLowerCase()+us.slice(1);
+ return '🏳 '+lab+'we let it go this season: '+why+'. We guard our own lands and keep our rank.';}
+function humans(cl){return clanMembers(cl).filter(function(m){return m&&m.isAI===false&&!m.retired;});}
+function planTick(){if(over()||G.tick<planStart())return;var S=S4();var hk=finaleTargets().map(function(r){return r?r.id+':'+(r.owner!=null?side(r.owner):'-'):'';}).join('|');var changed=hk!==S.hk;S.hk=hk;
+ (G.clans||[]).forEach(function(cl){if(!cl||!cl.members||!cl.members.length)return;var old=S.plans[cl.id];if(old&&!changed&&G.tick-old.t<NX43.EVERY&&!(old.k==='go'&&!old.op&&G.tick-old.t>=2))return;
+  if(old&&old.k==='go'&&old.op&&(G.acs||[]).some(function(o){return o&&o.id===old.op;})&&!changed)return; /* the strike is on its way: the plan stands */
+  var P=decide(cl);if(!P)return;P.t=G.tick;if(P.k==='go'&&old&&old.k==='go'&&old.op&&old.rid===P.rid&&(G.acs||[]).some(function(o){return o&&o.id===old.op;})){P.op=old.op;P.land=old.land;}
+  if(P.k==='go')launchFor(cl,P);S.plans[cl.id]=P;S.st.plans++;S.st.k[P.k]=(S.st.k[P.k]||0)+1;
+  var sig=P.k+':'+P.rid+':'+(P.op||'')+':'+(P.next&&!P.op?P.next.t:'');if(!old||old.sig!==sig||(P.k!=='go'&&P.k!==old.k)){P.sig=sig;var txt=planText(cl,P);var k0=cl._p153k,k1=cl._p185p;try{cl._p153k=null;cl._p185p=null;/* the plan is never cut by the chat limits for computer members (layers p153 C and p185); the limits for other posts stay */clanPost(cl,cl.leader,txt,'war');S.st.posts++;}catch(e){}finally{cl._p153k=k0;cl._p185p=k1;}
+   humans(cl).forEach(function(m){if(m.id===cl.leader)return;try{sitrep(m,'alliance',txt,{sev:P.k==='go'||P.k==='hold'?2:1,go:'p250o'});}catch(e){}});}else P.sig=old.sig;});}
+/* ---------- A2. the last turn to leave ---------- */
+function myTarget(c){var T=finaleTargets().filter(Boolean),k=side(c.id);var foe=T.filter(function(r){return !heldBy(r,k);});if(!foe.length)return null;
+ var best=null;foe.forEach(function(r){var tr=travelOf(c,r);if(!tr)return;if(!best||tr.t<best.t)best={r:r,t:tr.t,h:tr.h};});return best;}
+function marching(c,r){return (c.fleets||[]).some(function(f){return f&&f.target===r.id&&(f.status==='outbound'||f.status==='staged'||f.status==='battle');})||(G.acs||[]).some(function(o){return o&&o.target===r.id&&(o.fleets||[]).some(function(f){return f.owner===c.id;});});}
+function myLand(c,r){var t=null;(c.fleets||[]).forEach(function(f){if(f&&f.target===r.id&&(f.status==='outbound'||f.status==='staged'))t=t==null?f.eta:Math.min(t,f.eta);if(f&&f.target===r.id&&f.status==='battle')t=G.tick;});
+ (G.acs||[]).forEach(function(o){if(o&&o.target===r.id&&(o.fleets||[]).some(function(f){return f.owner===c.id;}))t=t==null?o.landTick:Math.min(t,o.landTick);});return t;}
+function warnTick(){if(over()||G.tick<planStart()||G._overtime)return;var S=S4();G.countries.forEach(function(c){if(!c||c.isAI!==false||c.retired)return;var m=myTarget(c);if(!m)return;var last=endT()-m.t;
+ if(marching(c,m.r)||fleetSize(c.units||{})<100)return;var w=S.w[c.id]=S.w[c.id]||{};var pz=prizeName(m.r),left=last-G.tick;
+ if(left>0&&left<=2&&!w.a){w.a=1;S.st.warn++;try{sitrep(c,'alert','⏳ '+up1(pz)+': an army from '+m.h.name+' needs '+m.t+' turn'+(m.t===1?'':'s')+'. Send it by turn '+turnNo(last)+' (in '+left+' turn'+(left===1?'':'s')+') to land before the season ends.',{coord:m.r.coord,sev:2,go:'p250o'});}catch(e){}}
+ if(left===0&&!w.b){w.b=1;S.st.warn++;try{sitrep(c,'alert','⏳ Last turn to send an army to '+pz+': from '+m.h.name+' it needs '+m.t+' turn'+(m.t===1?'':'s')+' and lands on turn '+turnNo(endT())+', the last turn of the season.',{coord:m.r.coord,sev:3,go:'p250o'});}catch(e){}}});}
+/* ---------- A1. the race card ---------- */
+function marchRows(r,c){var m=null;try{m=finaleMarch(r);}catch(e){}if(!m||!m.list.length)return '<div class="p250s">No army is marching on it.</div>';
+ var L=m.list.slice(0,5).map(function(e){var mine=c&&(e.id===c.id||(c.clan!=null&&(G.countries[e.id]||{}).clan===c.clan));return '<span class="nx43m'+(mine?' me':'')+'">'+(e.atk?'⚔ ':'🛡 ')+E_(e.tag||'?')+' '+full_(e.n)+' · '+(e.fighting?'fighting':e.eta<=0?'now':'turn '+turnNo(G.tick+e.eta))+(e.joint?' · joint':'')+'</span>';}).join('');
+ return '<div class="p250s">On the way: '+L+(m.list.length>5?' <span class="muted">+'+(m.list.length-5)+' more</span>':'')+'</div>';}
+function landBtns(c,r,t){var tr=travelOf(c,r);if(!tr)return '';var dep=t-G.tick-tr.t;var mx=typeof DEPART_MAX==='number'?DEPART_MAX:12;
+ if(dep<0)return '<div class="p250s">Your army needs '+tr.t+' turns: too late to land with the strike on turn '+turnNo(t)+'.</div>';if(dep>mx)return '<div class="p250s">The strike lands on turn '+turnNo(t)+'. You can set your army to land with it from turn '+turnNo(t-tr.t-mx)+'.</div>';
+ return '<div class="nx43b">Land with the strike on turn '+turnNo(t)+(dep?' (leaves in '+dep+' turn'+(dep===1?'':'s')+')':' (leaves now)')+': '+[25,50,75].map(function(p){return '<button type="button" class="btn sm" data-nx43w="'+r.id+'|'+t+'" data-f="'+(p/100)+'">'+p+'%</button>';}).join(' ')+'</div>';}
+function planLine(c){if(c.clan==null)return '<div class="p250s">You are not in an alliance, so nobody plans with you. You can still march on it yourself, or join an alliance.</div>';
+ var cl=null;try{cl=clanOf(c);}catch(e){}if(!cl)return '';var P=S4().plans[cl.id];if(!P)return '<div class="p250s">Your alliance has not made a plan yet.</div>';
+ var t=planText(cl,P).replace(/^\S+\s/,'');var b='';var r=_rgId(P.rid);
+ if(P.k==='go'&&r){var op=P.op!=null?(G.acs||[]).find(function(o){return o&&o.id===P.op;}):opOf(cl,r.id);
+  if(op&&op.landTick>G.tick){var inIt=(op.fleets||[]).some(function(f){return f.owner===c.id;});var tr=travelOf(c,r);
+   b=inIt?'<div class="p250s"><b>You are in the joint strike.</b> It lands on turn '+turnNo(op.landTick)+'.</div>':(tr&&G.tick+tr.t<=op.landTick?'<div class="nx43b">Join the strike (lands turn '+turnNo(op.landTick)+'): '+[25,50,75].map(function(p){return '<button type="button" class="btn sm" data-nx43j="'+op.id+'" data-f="'+(p/100)+'">'+p+'%</button>';}).join(' ')+'</div>':'<div class="p250s">Your army cannot reach it before the strike lands'+(tr?' (it needs '+tr.t+' turns)':'')+'.</div>');}
+  else if(P.next&&P.next.t>G.tick){b=landBtns(c,r,P.next.t);}
+  else if(cl.leader===c.id&&r){var tr2=travelOf(c,r);if(tr2){var off=Math.max(tr2.t+1,r.owner!=null?HOLDR.LEAD:0);if(off<=acsWin())b='<div class="nx43b">You lead: start the joint strike with '+[50,75].map(function(p){return '<button type="button" class="btn sm" data-nx43l="'+r.id+'" data-off="'+off+'" data-f="'+(p/100)+'">'+p+'%</button>';}).join(' ')+' <span class="muted">lands turn '+turnNo(G.tick+off)+'; your allies join</span></div>';}}}
+ if(P.k==='race'&&r&&P.next&&P.next.t>G.tick)b=landBtns(c,r,P.next.t);
+ if(P.k==='hold'&&r){var tr3=travelOf(c,r);if(r.owner===c.id)b='<div class="p250s">You hold it yourself: keep your army at home there.</div>';else if(tr3)b='<div class="nx43b">Send guards (they need '+tr3.t+' turn'+(tr3.t===1?'':'s')+'): '+[25,50].map(function(p){return '<button type="button" class="btn sm" data-nx43g="'+r.id+'" data-f="'+(p/100)+'">'+p+'%</button>';}).join(' ')+'</div>';}
+ return '<div class="p250s"><b>Your alliance</b> ('+E_(cl.tag||cl.name)+', turn '+turnNo(P.t)+'): '+E_(t)+'</div>'+b;}
+function leaveLine(c){var m=myTarget(c);if(!m)return '';var pz=prizeName(m.r);var lt=myLand(c,m.r);if(lt!=null)return '<div class="p250s">Your army reaches '+E_(pz)+' on turn '+turnNo(lt)+'.</div>';
+ var last=endT()-m.t;if(G._overtime||last<G.tick)return '<div class="p250s">From '+E_(m.h.name)+' your army needs '+m.t+' turns: too late to land before the season ends.</div>';
+ return '<div class="p250s">From '+E_(m.h.name)+' your army needs '+m.t+' turn'+(m.t===1?'':'s')+' to '+E_(pz)+'. <b>Leave by turn '+turnNo(last)+'</b>'+(last===G.tick?' (this turn)':' ('+(last-G.tick)+' turn'+(last-G.tick===1?'':'s')+' from now)')+' to land before the season ends.</div>';}
+function standLine(c){var L=leaderRow();if(!L)return '<div class="p250s">Nobody has hold points yet.</div>';var k=side(c.id),me=myRow(k),my=me?me.t:0,mine=L.k===k;
+ return '<div class="p250s">👑 Leader <b>'+E_(L.tag||L.name||'?')+'</b> '+L.t+' point'+(L.t===1?'':'s')+(mine?' (that is '+(c.clan!=null?'your alliance':'you')+')':' · '+(c.clan!=null?'your alliance':'you')+': '+my+', '+Math.max(0,L.t-my)+' behind')+'. Holding at the end gives +'+bonusNow()+'.</div>';}
+function raceHTML(c,inFinale){if(!c||over()||G.tick<planStart())return '';var T=finaleTargets().filter(Boolean);if(!T.length)return '';var w=W();var lb=Math.max(0,endT()-FINALE_WINDOW-G.tick);
+ var title=(c.clan!=null?'Your alliance and ':'You and ')+E_(w.prize)+(inFinale?'':(lb>0?' · Last Battle in '+lb+' turn'+(lb===1?'':'s'):''));
+ var way=T.slice(0,3).map(function(r){return (T.length>1?'<div class="p250s"><b>'+E_(r.name)+'</b></div>':'')+marchRows(r,c);}).join('');
+ return '<div class="nx43"><div class="p250row"><div class="p250m"><div class="p250t">'+title+'</div>'+(inFinale?'':standLine(c))+planLine(c)+leaveLine(c)+way+'</div></div></div>';}
+try{var st=document.createElement('style');st.textContent='.nx43 .nx43m{display:inline-block;margin:2px 6px 2px 0;padding:1px 6px;border:1px solid var(--border);border-radius:9px;white-space:nowrap}.nx43 .nx43m.me{border-color:var(--accent,#4f8cff)}.nx43 .nx43b{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nx43 .nx43b .btn{min-height:32px}';document.head.appendChild(st);}catch(e){}
+if(typeof finalePanelHTML==='function'){var _fp=finalePanelHTML;finalePanelHTML=function(c){var a='';try{a=_fp.apply(this,arguments)||'';}catch(e){}var b='';try{b=raceHTML(c,!!a);}catch(e){}return a+b;};try{window.finalePanelHTML=finalePanelHTML;}catch(e){}}
+function done_(r,ok){try{if(r&&r.ok){toast(ok,'');}else toast((r&&r.error)||'That did not work.','warn');}catch(e){}try{if(typeof render==='function')render();}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-nx43j],[data-nx43g],[data-nx43l],[data-nx43w]');if(!b)return;e.preventDefault();e.stopPropagation();var c=null;try{c=you();}catch(x){}if(!c)return;var f=+b.dataset.f||0.5,com=p14Com(c,f);
+ if(!fleetSize(com)){try{toast('No '+W().army+' at home. Train some first.','warn');}catch(x){}return;}var r;
+ if(b.dataset.nx43w!=null){var q=String(b.dataset.nx43w).split('|'),rid=+q[0],land=+q[1],rr=_rgId(rid),tt=rr?travelOf(c,rr):null,dep=tt?land-G.tick-tt.t:-1;
+  if(dep<0||dep>(typeof DEPART_MAX==='number'?DEPART_MAX:12)){try{toast('Too late to land with that strike now.','warn');}catch(x){}return;}r=cmdOp(c,rid,com,{departIn:dep,_sbw:land});done_(r,dep?'Your army leaves in '+dep+' turn'+(dep===1?'':'s')+' and lands with the strike.':'Your army is on its way and lands with the strike.');}
+ else if(b.dataset.nx43j!=null){r=cmdJoinACS(c,+b.dataset.nx43j,com);done_(r,'You joined the joint strike.');}
+ else if(b.dataset.nx43g!=null){r=cmdStation(c,+b.dataset.nx43g,com);done_(r,'Your guards are on their way.');}
+ else{r=cmdLaunchACS(c,+b.dataset.nx43l,com,+b.dataset.off);if(r&&r.ok){var cl=clanOf(c),P=cl&&S4().plans[cl.id];if(P){var op=opOf(cl,+b.dataset.nx43l);if(op){P.op=op.id;P.land=op.landTick;P.sig='go:'+P.rid+':'+op.id;}}}done_(r,'Joint strike started. Your allies can join it.');}},true);
+/* the coalition picks the 4 strongest computer-led alliances (+ those at war with the holder); from the plan period on, alliances whose plan is GO join it too (at most 3 more) */
+if(typeof nxrCoal==='function'){var _co=nxrCoal;nxrCoal=function(S,lead){try{if(NX43.AI&&S&&lead&&!over()&&G.tick>=planStart()&&(!S.pick||G.tick-(S.pickT||0)>=3)){var hc=lead.clan;
+  var st=(G.clans||[]).filter(function(x){return x&&x.id!==hc&&brainLed(x)&&clanMembers(x).length;}).map(function(x){return {x:x,s:clanMembers(x).filter(function(m){return m.isAI!==false;}).reduce(function(a,m){var p=0;try{p=power(m,'atk');}catch(e){}return a+p;},0)};}).filter(function(o){return o.s>0;});
+  var pact=function(o){return hc!=null&&['nap','allied'].indexOf(dipStatus(o.x.id,hc))>=0;};var top=st.filter(function(o){return !pact(o);}).sort(function(a,b){return b.s-a.s;}).slice(0,4).map(function(o){return o.x.id;});
+  var riv=hc==null?[]:st.filter(function(o){return clanAtWar(o.x.id,hc);}).map(function(o){return o.x.id;});var pick=top.concat(riv.filter(function(i){return top.indexOf(i)<0;}));
+  var P=S4().plans,add=st.filter(function(o){return !pact(o)&&pick.indexOf(o.x.id)<0&&P[o.x.id]&&P[o.x.id].k==='go';}).sort(function(a,b){return b.s-a.s;}).slice(0,3).map(function(o){return o.x.id;});
+  if(add.length)S4().st.coal=(S4().st.coal||0)+add.length;S.pick=pick.concat(add);S.pickT=G.tick;}}catch(e){}return _co.apply(this,arguments);};}
+/* no joint strike that lands after the season ends: it cannot change anything any more (measured in 26.3.42.7: alliance leaders started strikes on ordinary lands
+   on turn 83 to land on turn 94, after the overtime). A strike on the prize may land in the overtime if its battle can end in time. Same rule for players. */
+if(typeof cmdLaunchACS==='function'){var _la=cmdLaunchACS;cmdLaunchACS=function(c,rid,com,off){try{if(!over()&&G.season){var E=endT(),land=G.tick+Math.max(off|0,0),r=_rgId(rid),pz=r&&finaleTargets().some(function(x){return x&&x.id===r.id;});
+  var late=pz?land+bt()>E+FINALE_OT:(land>E||!!G._overtime);if(late){S4().st.lateNo=(S4().st.lateNo||0)+1;return err('Too late: it would land on turn '+turnNo(land)+(pz?' and its battle would not end before the overtime is over (turn '+turnNo(E+FINALE_OT)+')':', after the season ends on turn '+turnNo(E))+'.');}}}catch(e){}return _la.apply(this,arguments);};try{window.cmdLaunchACS=cmdLaunchACS;}catch(e){}}
+/* ---------- the turn ---------- */
+if(typeof runTick==='function'){var _rt=runTick;runTick=function(){var res=_rt.apply(this,arguments);try{planTick();}catch(e){}try{topUp();}catch(e){}try{warnTick();}catch(e){}return res;};try{window.runTick=runTick;}catch(e){}}
+window.__nx43api={decide:decide,planText:planText,raceHTML:raceHTML,planStart:planStart,myTarget:myTarget,S4:S4};
+})();
+</script>
