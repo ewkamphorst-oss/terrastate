@@ -2909,7 +2909,9 @@ function cmdScan(c,fid){const hit=findFleet(fid);if(!hit)return err('Army not fo
 // ---- Regional reconnaissance: scout a target BEFORE you commit. You never get exact numbers —
 // you get a range and a confidence, so strong recon (and weak enemy radar) means a tighter estimate.
 var SCOUT_COST=200;const SCOUT_TTL=12; // intel goes stale after SCOUT_TTL ticks
-function regionIntel(c,rid){const it=(c&&c._regionIntel||{})[rid];if(!it||it.miss)return null;const age=G.tick-it.tick;if(age>SCOUT_TTL)return null;if(c.isAI!==false&&it.tag!==undefined){const r=_rgId(rid),o=r&&r.owner!=null?G.countries[r.owner]:null;if((o?o.tag:null)!==it.tag)return null;}return scAge(it);}
+/* 26.3.42.7: a scout that was turned away keeps the report you had (it.prev). The map, the Scout tab and the joint-attack
+   list already used it, but this function threw it away, so the attack window said "Not scouted" next to "Scout: 1 turn old". */
+function regionIntel(c,rid){let it=(c&&c._regionIntel||{})[rid];if(it&&it.miss)it=it.prev||null;if(!it||it.miss)return null;const age=G.tick-it.tick;if(age>SCOUT_TTL)return null;if(c.isAI!==false&&it.tag!==undefined){const r=_rgId(rid),o=r&&r.owner!=null?G.countries[r.owner]:null;if((o?o.tag:null)!==it.tag)return null;}return scAge(it);}
 function scanMissed(c,rid){const it=(c&&c._regionIntel||{})[rid];return !!(it&&((it.miss&&(G.tick-it.tick)<=4)||(it.missT!=null&&(G.tick-it.missT)<=4)));}
 /* ---- Scouting: one model for power, success, detection, losses and depth. Every outcome is bounded and changes smoothly. ----
    S = party: sum of troops x scouting weight x (1 + 10% per recon level)
@@ -2959,7 +2961,10 @@ function scParty(c,q){if(q==null)q='medium';
   if(typeof q==='string'){if(!Object.prototype.hasOwnProperty.call(SC_MUL,q))return {error:'Choose a small, medium or large party'};
     const goal=SC_MUL[q]*scBase(c.units),f=1+.10*Math.max(0,reconLevel(c));const u={};let S=0,n=0,room=Math.max(1,Math.floor(fleetSize(c.units||{})*SC_MAXSHARE));
     Object.keys(SC_W).filter(k=>UBYK[k]).sort((a,b)=>UBYK[a].cost.money/SC_W[a]-UBYK[b].cost.money/SC_W[b]).forEach(k=>{if(S>=goal||room<1)return;const m=Math.min(scRdy(c,k),room,Math.ceil((goal-S)/(SC_W[k]*f)));if(m>0){u[k]=m;n+=m;room-=m;S+=m*SC_W[k]*f;}});
-    return n?{u,n,S}:{error:c._sg&&c._sg.lost?'No scouts ready. Add new scouts first':'No troops at home that can scout'};}
+    return n?{u,n,S}:{error:scWhyNone(c)};}
+/* 26.3.42.7: say why no scout can go. "Add new scouts first" was shown while all scouts were away with the army, and adding
+   then answered "your scouts are at full strength". */
+function scWhyNone(c){try{const t=scTel(c);if(t.n>0&&t.away>0&&t.ready===0&&!t.come)return 'No scouts ready: all '+fmt(t.n)+' are away with your army. Bring troops home, or train troops that can scout.';if(t.come>0)return 'New scouts are on their way and ready next turn.';}catch(e){}return c._sg&&c._sg.lost?'No scouts ready. Add new scouts first':'No troops at home that can scout';}
   if(typeof q!=='object'||Array.isArray(q))return {error:'Choose the troops that go scouting'};
   const u={};let n=0;for(const k of Object.keys(q)){const v=q[k];if(v===0)continue;const d=Object.prototype.hasOwnProperty.call(UBYK,k)?UBYK[k]:null;if(!d||!(SC_W[k]>0))return {error:(d?d.n:'These troops')+' cannot scout'};
     if(typeof v!=='number'||!Number.isInteger(v)||v<0)return {error:'Enter whole numbers of troops'};if(v>scFree(c,k))return {error:'Not enough '+d.n+' free at home'};u[k]=v;n+=v;}
@@ -3000,8 +3005,10 @@ function cmdScoutRegion(c,rid,party){const r=_rgId(rid);if(!r)return err('Region
   const lossT=lostN?' '+full(lostN)+' of your '+full(P.n)+' scouts did not come back.':'';
   if(owner&&seen)sitrep(owner,'intel','👁 Enemy scouts were seen over '+r.name+(radar>=2?', sent by '+c.name+' ['+c.tag+']':', sender unknown (radar level 2 shows it)')+(lostN?'. '+full(lostN)+' of them were lost':'')+'.',{coord:r.coord,sev:1,go:'fleets'});
   const out={miss,cost,seen,sent:P.n,lost,lostN};
-  if(miss){(c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,miss:true};
-    sitrep(c,'intel','🔍 Your scouts were turned back at '+r.name+'. You learned nothing.'+lossT,{coord:r.coord,sev:1,go:'covert'});return ok(out);}
+  if(miss){const _pv0=(c._regionIntel||{})[rid],_pv=_pv0&&(_pv0.miss?_pv0.prev:_pv0);(c._regionIntel=c._regionIntel||{})[rid]={tick:G.tick,miss:true};
+    /* 26.3.42.7: an earlier report stays valid (regionIntel uses it); say so, otherwise "you learned nothing" reads as "not scouted" */
+    const _keep=_pv&&!_pv.miss&&G.tick-(_pv.tick||0)<=SCOUT_TTL?' Your report from turn '+((_pv.tick||0)-((G.season&&G.season.startTick)||0))+' still stands.':'';
+    sitrep(c,'intel','🔍 Your scouts were turned back at '+r.name+'. You learned nothing new.'+_keep+lossT,{coord:r.coord,sev:1,go:'covert'});return ok(out);}
   const old=(c._regionIntel||{})[rid],w=M.w,W=w/(1-w),truth=regionDef(r),e=owner?scNoise(c,rid,'land',w):1;
   /* two reports in one turn: the better one stays */
   if(old&&!old.miss&&old.tick===G.tick&&old.w!=null&&old.w<=w&&(old.tag||null)===(owner?owner.tag:null)){if(lossT)sitrep(c,'intel','🔍 '+r.name+': nothing new, your report of this turn was better.'+lossT,{coord:r.coord,sev:0,go:'covert'});return ok(Object.assign(out,{lo:old.lo,hi:old.hi,conf:old.conf,kept:1}));}
@@ -5509,7 +5516,7 @@ function runTick(){if(window.__rdIn)return window.__rdIn();
         if(!c._rebelNoted||G.tick-c._rebelNoted>24){c._rebelNoted=G.tick;news('territory','🏴 Rebels are rising across '+c.name+"'s neglected provinces — its regions are digging in and its hold is slipping.");}}}
     // Coups & anarchy zones: a badly-run nation (very low stability) can lose an outlying
     // region to revolt, it breaks away into an unclaimed anarchy zone anyone can seize.
-    if(c.stab<18&&!shieldActive(c)&&regionsOf(c).length>1&&Math.random()<0.05){const cand=regionsOf(c).filter(r=>!r.nexus);const rr=cand.length?pick(cand):null;
+    if(c.stab<18&&!shieldActive(c)&&regionsOf(c).length>1&&Math.random()<0.05){const _hm=(()=>{try{return typeof homeRegionOf==='function'?homeRegionOf(c):null;}catch(e){return null;}})();/* 26.3.42.7: never the homeland, only an outlying land (Wim lost Lion-sur-Mer and then Arromanches this way) */const cand=regionsOf(c).filter(r=>!r.nexus&&r!==_hm&&!(c.id===G.you&&G._p17home!=null&&r.id===G._p17home));const rr=cand.length?pick(cand):null;
       if(rr){rr.owner=null;homeClusterInvalidate();rr.stab=clamp(rr.stab-15,15,100);rr._anarchy=G.tick;
         news('territory',rr.name+' ('+rr.coord+') broke away from '+c.name+' into anarchy amid unrest.');
         sitrep(c,'alert','🏴 '+rr.name+' revolted and broke away, stability was too low to hold it',{coord:rr.coord,sev:3,go:'economy'});
@@ -20593,7 +20600,7 @@ const P17_RULES=[
  [/(\d[\d,]*) tick\(s\)/g,(m,n)=>n+(n==='1'?' tick':' ticks')],[/tick\(s\)/g,'ticks'],
  [/(\d[\d,]*) region\(s\)/g,(m,n)=>n+(n==='1'?' region':' regions')],[/region\(s\)/g,'regions'],
  [/\b1 ticks\b/g,'1 tick'],[/\b1 turns\b/g,'1 turn'],[/\b1 armies out\b/g,'1 army out'],
- [/ runs? out in ~?0 ticks?/g,' is empty'],[/running out ~?0 ticks? left/g,'is empty'],[/\(~?0 ticks? of stock left\)/g,'(stock is empty)'],[/~0 ticks left/g,'empty'],
+ [/ runs? out in ~?0 ticks?/g,' runs out this turn'],[/running out ~?0 ticks? left/g,'runs out this turn'],/* 26.3.42.7: was "is empty" while there was still some in store */[/\(~?0 ticks? of stock left\)/g,'(stock is empty)'],[/~0 ticks left/g,'empty'],
  [/\bin ~?0 ticks?\b/g,'this turn'],
  [/ from —(?=[\s.,;)]|$)/g,' (unclaimed)'],
  [/GROUND WON at ([^(]+?) \(not captured\)( — )?/g,(m,p,d)=>'STALEMATE at '+p+', ground not held'+(d?': ':'')],
@@ -20659,8 +20666,8 @@ function p17FixNexus(region){ // Terrastate / Romaterra: one prize, chosen up fr
   (G.regions||[]).forEach(r=>{if(r!==alt&&r.nexus&&r.id!==alt.id)r.nexus=false;});try{homeClusterInvalidate();}catch(e){}try{if(typeof _defCache!=='undefined'&&_defCache&&_defCache.clear)_defCache.clear();}catch(e){}}
 function p17HomeFallen(){if(!p17Solo()||p17Over())return;const c=p17Me();if(!c||G._p17home==null)return;const r=(G.regions||[]).find(x=>x.id===G._p17home);if(!r||r.owner===c.id)return;
   const mine=regionsOf(c);if(!mine.length){G._p17home=null;return;}let nw=null;try{nw=homeRegionOf(c);}catch(e){}nw=nw||mine[0];G._p17home=nw.id;
-  const by=r.owner!=null&&G.countries[r.owner]?G.countries[r.owner].name:'the enemy';
-  const show=()=>{if(document.querySelector('.modal-bg'))return false;const bg=h(`<div class="modal-bg p17fall"><div class="modal" style="max-width:460px"><div class="mono small" style="letter-spacing:2px;color:var(--bad)">YOUR HOMELAND HAS FALLEN</div><h2 style="margin:6px 0 10px">You regroup at ${esc(nw.name)}</h2><p class="small" style="line-height:1.6">${esc(r.name)} was taken by ${esc(by)}. ${(window.__lhFell&&__lhFell(c))||'Your government and your army regroup at <b>'+esc(nw.name)+'</b>.'} Take ${esc(r.name)} back while the new owner is still weak there, or hold what you have.</p><div class="row wrap" style="gap:6px;justify-content:flex-end"><button class="btn ghost" data-a="back">⚔ Plan a counter-attack</button><button class="btn" data-x>Continue</button></div></div></div>`);
+  const by=r.owner!=null&&G.countries[r.owner]?G.countries[r.owner].name:'the enemy';const _rev=r.owner==null&&r._anarchy!=null;/* 26.3.42.7: a land that broke away in a revolt was not taken by an enemy */
+  const show=()=>{if(document.querySelector('.modal-bg'))return false;const bg=h(`<div class="modal-bg p17fall"><div class="modal" style="max-width:460px"><div class="mono small" style="letter-spacing:2px;color:var(--bad)">YOUR HOMELAND HAS FALLEN</div><h2 style="margin:6px 0 10px">You regroup at ${esc(nw.name)}</h2><p class="small" style="line-height:1.6">${_rev?esc(r.name)+' broke away in a revolt: your stability ('+Math.round(c.stab||0)+') was too low to hold it. Lower your tax or raise stability first (Economy).':esc(r.name)+' was taken by '+esc(by)+'.'} ${(window.__lhFell&&__lhFell(c))||'Your government and your army regroup at <b>'+esc(nw.name)+'</b>.'} Take ${esc(r.name)} back while the new owner is still weak there, or hold what you have.</p><div class="row wrap" style="gap:6px;justify-content:flex-end"><button class="btn ghost" data-a="back">⚔ Plan a counter-attack</button><button class="btn" data-x>Continue</button></div></div></div>`);
     document.body.appendChild(bg);bg.querySelector('[data-x]').onclick=()=>bg.remove();bg.querySelector('[data-a="back"]').onclick=()=>{bg.remove();try{selTarget=r.id;warTab='offence';go('fleets');}catch(e){}};return true;};
   let n=0;const t=()=>{if(show()||++n>40)return;setTimeout(t,700);};setTimeout(t,900);}
 
@@ -24296,7 +24303,7 @@ function head(t,sub){try{if(typeof F20T!=='undefined'&&F20T&&F20T._on&&typeof F2
 function now(c,limit){const out=[];
   inc(c).forEach(g=>{out.push(row('<b class="bad">Attack on '+RN(g.r)+'</b> in '+T(g.eta),'their attack '+F(g.atk)+' vs your defence '+F(def(g.r)),B('def50',g.r.id,'Send half')+B('defall',g.r.id,'Send all')+B('go','p250b','Train'),'alert'));});
   regionsOf(c).filter(r=>isNew(r)&&onLand(c,r.id)===0&&!inc(c).some(g=>g.r.id===r.id)).slice(0,3).forEach(r=>{out.push(row('<span class="p250new">NEW</span> '+RN(r)+' has no '+W.troops,'defence '+F(def(r))+' from walls and ground only',B('st25',r.id,'Station 25%')+B('st50',r.id,'Station 50%')));});
-  try{const pj=projection(c);['food','energy','fuel','money'].forEach(k=>{const net=pj.net[k]||0,have=(c.res||{})[k]||0;if(net<0&&have/(-net)<12){const t=Math.max(0,Math.floor(have/(-net)));out.push(row('<b class="warn">'+E(rl(k))+(/s$/.test(rl(k))?(t<=0?' have run out':' run out in '+T(t)):(t<=0?' has run out':' runs out in '+T(t)))+'</b>',F(net)+' per turn',B('go','market','Buy')+B('go','p250b','Build')));}});}catch(e){}
+  try{const pj=projection(c);['food','energy','fuel','money'].forEach(k=>{const net=pj.net[k]||0,have=(c.res||{})[k]||0;if(net<0&&have/(-net)<12){const t=Math.max(0,Math.floor(have/(-net)));out.push(row('<b class="warn">'+E(rl(k))+(/s$/.test(rl(k))?(t<=0?(have>0?' run out this turn':' have run out'):' run out in '+T(t)):(t<=0?(have>0?' runs out this turn':' has run out'):' runs out in '+T(t)))+'</b>',F(net)+' per turn',B('go','market','Buy')+B('go','p250b','Build')));}});}catch(e){}
   return limit?out.slice(0,limit):out;}
 
 /* ---------- pages ---------- */
@@ -24383,7 +24390,7 @@ VIEWS.p250m=v=>{const c=ME();if(!c)return;let pj=null;try{pj=projection(c);}catc
   const short=(typeof MARKET!=='undefined'?MARKET:[]).filter(r=>pj&&(pj.net[r]||0)<0&&((c.res||{})[r]||0)/(-(pj.net[r]))<12);
   const top=short.length?row('<b class="warn">Running short: '+short.map(r=>E(rl(r))).join(', ')+'</b>','buys 10 turns of what you use',B('buyshort','x','Buy all')):'';
   html+=box('Prices',top+(typeof MARKET!=='undefined'?MARKET:[]).map(r=>{const net=pj?(pj.net[r]||0):0;const have=(c.res||{})[r]||0;const pr=Math.max(1,(G.prices||{})[r]||1);let q=net<0?-net*5:1000;q=Math.min(q,((c.res||{}).money||0)*0.25/(pr*1.3));q=Math.max(10,Math.round(q/10)*10);
-    return row(E(rl(r))+' <span class="p250c">'+F((G.prices||{})[r]||0)+' each</span>','you have '+F(have)+' · '+(net>=0?'+':'')+F(net)+' per turn'+(net<0&&have/(-net)<12?' · <b class="warn">'+(Math.floor(have/(-net))<=0?'has run out':'runs out in '+T(Math.floor(have/(-net))))+'</b>':''),
+    return row(E(rl(r))+' <span class="p250c">'+F((G.prices||{})[r]||0)+' each</span>','you have '+F(have)+' · '+(net>=0?'+':'')+F(net)+' per turn'+(net<0&&have/(-net)<12?' · <b class="warn">'+(Math.floor(have/(-net))<=0?(have>0?'runs out this turn':'has run out'):'runs out in '+T(Math.floor(have/(-net))))+'</b>':''),
       '<input class="p250n" type="number" min="1" value="'+q+'" aria-label="Amount of '+E(rl(r))+'" data-q="'+E(r)+'">'+B('qmax',r+'|buy','Max','alt')+B('qmax',r+'|sell','All','alt')+B('buy',r,'Buy','p250main')+B('sell',r,'Sell'));}).join(''));
   html+=box('Automatic',row('Auto-buy shortages',c._p18auto?'on: the game buys food, energy and fuel before they run out':'off',B('autobuy','x',c._p18auto?'Turn off':'Turn on')));
   v.innerHTML=html;};
@@ -26604,7 +26611,7 @@ if(VIEWS&&VIEWS.p250al){const _al31=VIEWS.p250al;VIEWS.p250al=function(v){const 
    columns and a Commander feed (what happened to you, your alliance and the world). Every line goes where you act. ---------- */
 function ccLine(lbl,val,cls,attr){return '<button type="button" class="p294l'+(cls?' '+cls:'')+'" '+attr+'><span>'+lbl+'</span><b>'+val+'</b></button>';}
 function ccHTML(c){try{const pj=projection(c);const RES=['money','energy','food','fuel'];const N=k=>(pj.net&&pj.net[k])||0;
-  const resL=RES.map(k=>{const v=c.res[k]||0,n=N(k);const t=n<0?Math.floor(v/-n):null;const nm=(typeof RMETA!=='undefined'&&RMETA[k]&&RMETA[k].l)||k;const st=(n>=0||t>20)?'OK':t<=0?'has run out':t<=3?'runs out in '+T(t):'down, '+T(t)+' left';
+  const resL=RES.map(k=>{const v=c.res[k]||0,n=N(k);const t=n<0?Math.floor(v/-n):null;const nm=(typeof RMETA!=='undefined'&&RMETA[k]&&RMETA[k].l)||k;const st=(n>=0||t>20)?'OK':t<=0?(v>0?'runs out this turn':'has run out'):t<=3?'runs out in '+T(t):'down, '+T(t)+' left';
     return ccLine(E(nm),st,n<0&&t<=3?'bad':n<0&&t<=20?'warn':'',k==='money'?'data-p278tab="p250e|Tax &amp; government"':'data-p278tab="p250e|Market"');}).join('');
   let home=0,away=0;try{home=fleetSize(c.units||{});away=tpPlek(c).out;}catch(e){}
   let inc=[];try{inc=incomingTo(c.id);}catch(e){}
@@ -28049,7 +28056,9 @@ if(typeof VIEWS!=='undefined'&&VIEWS.p250b){const _b69=VIEWS.p250b;VIEWS.p250b=f
    and every scout message opens it. */
 (function(){try{
  const css=document.createElement('style');css.id='p86css';css.textContent='.p86old{opacity:.82}.p219scout>*{display:none!important}.p219scout>.p86ptr{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}';document.head.appendChild(css);
- function count(c){try{const I=c._regionIntel||{};return Object.keys(I).filter(k=>I[k]&&!I[k].miss).length;}catch(e){return 0;}}
+ /* 26.3.42.7: count what the Scout tab shows: your own reports and those your alliance shares (regionIntel). It said
+    "None yet" while the Scout tab listed 6 reports from allies. */
+ function count(c){try{const I=c._regionIntel||{};const own=Object.keys(I).filter(k=>I[k]&&!I[k].miss).length;let all=0;if(typeof regionIntel==='function')(G.regions||[]).forEach(r=>{if(r&&r.owner!==c.id){try{const it=regionIntel(c,r.id);if(it&&!it.miss)all++;}catch(_){}}});return Math.max(own,all);}catch(e){return 0;}}
  function ptr(){try{const v=document.getElementById('view');if(!v)return;const c=ME();if(!c)return;
    const b=v.querySelector('.p219scout');if(b&&!b.querySelector('.p86ptr')){const d=document.createElement('div');d.className='p86ptr';d.innerHTML='<div><b>Your scout reports are on the Scout tab</b><div class="muted small">'+count(c)+' report'+(count(c)===1?'':'s')+', newest first, with the legions that were seen.</div></div><button type="button" class="btn sm" data-p278tab="p250a|Scout">Open scout reports</button>';b.appendChild(d);}
    const bx=[...v.querySelectorAll(':scope>.p250box')].find(x=>(x.dataset.p268t==='Battles'||x.dataset.p268t==='Battle reports')&&x.offsetParent&&(window._p250tab||{}).p250a==='Battle reports');if(bx&&!bx.querySelector('.p86row')){const n=count(c);const d=document.createElement('div');d.className='p250row p86row';d.innerHTML='<div class="p250m"><div class="p250t">Looking for a scout report?</div><div class="p250s">'+(n?'You have '+n+' scout report'+(n===1?'':'s')+'. They are under Scout.':'None yet: scout a land to see its army.')+'</div></div><div class="p250b"><button type="button" class="p278go" data-p278tab="p250a|Scout">Scout reports ›</button><button type="button" class="p278go" data-p250="classic" data-id="battles">All battle reports ›</button></div>';[...bx.children].forEach(ch=>{if(/^\s*nothing here\.?\s*$/i.test(ch.textContent||''))ch.remove();});bx.appendChild(d);if(!bx.querySelector('.p250row:not(.p86row)')){const e2=document.createElement('div');e2.className='p250e';e2.textContent='No battles yet. Your attacks and defences show up here.';bx.appendChild(e2);}}}catch(e){}}
@@ -30894,7 +30903,7 @@ const missTxt=miss=>Object.keys(miss).map(r=>F(miss[r])+' '+RL(r)).join(' + ');
 /* ---------- Needs you now (max 3, most urgent first) ---------- */
 function needs(c){const out=[];try{const cl=clanOf(c);if(!cl)return out;
   mates(c,cl).forEach(m=>{threatsOn(m).forEach(t=>{if(t.short<=0)return;const p=helpPlan(c,t);if(!p||!p.saves)return;
-    out.push({k:'help:'+t.r.id,u:t.eta,kind:'help',t:E(t.r.name)+' ('+E(m.name)+') falls '+(t.eta<=0?'now':'in '+TT(t.eta))+' without help',
+    out.push({k:'help:'+t.r.id,u:t.eta,kind:'help',t:E(t.r.name)+(t.r.coord?' '+E(t.r.coord):'')+' ('+E(m.name)+') falls '/* 26.3.42.7: the land's own coordinate, not only the ally's */+(t.eta<=0?'now':'in '+TT(t.eta))+' without help',
       s:'attack '+F(t.A)+' vs defence '+F(t.D)+', short '+F(t.short)+'. '+F(p.n)+' of your '+TROOPS+' add '+F(p.add)+' and arrive in '+TT(p.go)+'. If it holds, up to three quarters of the value of your losses is paid back, plus influence and a gift from your ally.',
       b:'Send help, arrives in '+p.go,a:'help|'+t.r.id+'|'+Math.round(p.f*100)});});});
   (G.acs||[]).forEach(op=>{const j=joinable(c,cl,op);if(!j)return;
@@ -32057,7 +32066,7 @@ function rankLine(){try{if(RH.length<1)return '';const n=RH[RH.length-1],o=RH.le
   if(o&&o.pos>0&&o.pos!==n.pos){const up=o.pos>n.pos;const why=[];if(n.lands!==o.lands)why.push((n.lands>o.lands?'you gained ':'you lost ')+Math.abs(n.lands-o.lands)+(Math.abs(n.lands-o.lands)===1?' land':' lands'));if(Math.abs(n.army-o.army)>=1)why.push('your '+TW()+(n.army>o.army?' grew by ':' fell by ')+FN(Math.abs(n.army-o.army)));
     t+=((function(){try{var q=rankTrend(G.countries[G.you]).mv;return G.tick>=3&&q&&((q>0)!==!!up);}catch(e){return false;}})()/* layer26_rt */?' But since last turn it went ':' Since last turn it went ')+(up?'up':'down')+' '+Math.abs(o.pos-n.pos)+(Math.abs(o.pos-n.pos)===1?' place':' places')+(why.length?': '+why.join(', ')+'.':': other nations moved, not you.');}
   else if(o&&o.pos===n.pos)t+=' No change since last turn.';return t;}catch(e){return '';}}
-function paintRank(){try{const v=VW();if(!v||window.__p314a.off)return;const k=curView();if(k!=='p250o')return;const old=v.querySelector(':scope>.p314rank');let t=rankLine();try{if(t&&t.indexOf(': other nations moved, not you.')>=0)t=t.replace(': other nations moved, not you.',': your lands and army did not change, so other nations moved or your income changed.');if(t&&window.__p317c&&typeof window.__p317c.rankFix==='function')t=window.__p317c.rankFix(t);if(t&&typeof F20T!=='undefined'&&F20T&&F20T._on&&typeof F20T.tr==='function'){const _d=document.createElement('div');_d.innerHTML=t;const _w=document.createTreeWalker(_d,NodeFilter.SHOW_TEXT,null);let _n;while((_n=_w.nextNode()))_n.nodeValue=F20T.tr(_n.nodeValue);t=_d.innerHTML;}}catch(e){}if(!t){if(old)old.remove();return;}
+function paintRank(){try{const v=VW();if(!v||window.__p314a.off)return;const k=curView();if(k!=='p250o')return;const old=v.querySelector(':scope>.p314rank');let t=rankLine();try{if(t&&t.indexOf(': other nations moved, not you.')>=0)t=t.replace(': other nations moved, not you.',': your lands and army did not change, so other nations moved or your income changed.');if(t&&window.__p317c&&typeof window.__p317c.rankFix==='function')t=window.__p317c.rankFix(t);if(t&&typeof F20T!=='undefined'&&F20T&&F20T._on&&typeof F20T.tr==='function'){const _d=document.createElement('div');_d.innerHTML=t;const _w=document.createTreeWalker(_d,NodeFilter.SHOW_TEXT,null);let _n;while((_n=_w.nextNode()))_n.nodeValue=F20T.tr(_n.nodeValue);t=_d.innerHTML;}}catch(e){}/* 26.3.42.7: "Rank #38." alone says nothing the season bar above does not already say (You #38): leave it out */if(t&&/^\s*Rank\s*<b>#[\d,]+<\/b>\.?\s*$/.test(t))t='';if(!t){if(old)old.remove();return;}
   if(old){if(old.innerHTML!==t)old.innerHTML=t;return;}const d=document.createElement('div');d.className='p314rank muted';d.innerHTML=t;const anchor=k==='p250o'?(v.querySelector(':scope>.p261bar')||v.querySelector(':scope>.p250top')):v.querySelector(':scope>.p250top');if(anchor)anchor.after(d);}catch(e){}}
 /* 26.0 r2: no 700 ms timer. The render pass (p316 'p314rank') runs this on every page at every turn, so the rank history stays complete;
    the ranking of a turn is settled a moment after the turn, so each turn gets two more looks. */
@@ -32372,7 +32381,7 @@ CSS+='.p314h{display:inline;margin-left:6px;font-size:12px;opacity:.72;font-styl
 const HINTS=[
  ['cc',/\bclose call\b/i,'Close call: either side could win.'],
  ['lf',/\bwill likely fall\b/i,'Will likely fall: the attack is clearly stronger than the defence.'],
- ['hd',/(?:·|\bit) holds\b(?! the| at| most)/i,'Holds: the defence is stronger than the attack.'],
+ ['hd',/(?:·|(?<!\b[Ii]f )\bit) holds\b(?! the| at| most)/i,/* 26.3.42.7: not after "If it holds" (a what-if, it explained a land that was about to fall) */'Holds: the defence is stronger than the attack.'],
  ['pu',/\b\d+\/\d+ points used\b/i,'Each land has a fixed number of building points. Every building uses some.'],
  ['sb',/\bon standby\b/i,'Standby: your army fights at 60% strength and costs less to keep. Set it to Ready to fight at full strength.'],
  ['st',/\bStorage full\b/,'Storage full: what does not fit in your storage is wasted every turn.'],
@@ -34143,7 +34152,9 @@ function calc(c,r,units){try{if(!c||!r||r.owner===c.id)return null;const n=fleet
     if(can){const S=simulateBattle(c,units,r,defC,defU,3);for(const k in (S.aLost||{}))cost+=unitCostValue(k,S.aLost[k]);const kills=fleetSize(S.dLost||{});spoils=Math.min(1.5e6,kills*800);}}}
   const o={inc,loot,pts,can,cost,spoils};cache[key]=o;return o;}catch(e){return null;}}
 function line(c,r,units){const w=calc(c,r,units);if(!w)return null;
-  let pay='';if(w.can){const net=w.cost-w.spoils-w.loot;if(net<=0)pay=', pays back at once';else if(w.inc<=0)pay=', does not pay back in cash';else{const t=Math.max(1,Math.ceil(net/w.inc));let left=999;try{left=_ticksLeft();}catch(e){}pay=', pays back in about '+t+(t===1?' turn':' turns')+(t>left?', more than the season has left':'');}}
+  let pay='';if(w.can){const net=w.cost-w.spoils-w.loot;if(net<=0)pay=', pays back at once';else if(w.inc<=0)pay=', does not pay back in cash';else{const t=Math.max(1,Math.ceil(net/w.inc));let left=999;try{left=_ticksLeft();}catch(e){}pay=', pays back in about '+t+(t===1?' turn':' turns')+(t>left?', more than the season has left':'');}
+    /* 26.3.42.7: say which army the sum is for. Two screens sent different amounts (all troops or 70%) and showed two different payback times for the same land without saying why. */
+    try{const nn=fleetSize(units||{});if(nn>0)pay+=' (with '+full(nn)+' '+(/Romaterra/i.test(document.title)?'legions':'troops')+')';}catch(e){}}
   const txt=(w.can?'Worth: ':'Worth if taken: ')+'up to +'+money(w.inc)+' per turn once settled'+(w.loot>0?', loot '+money(w.loot):'')+pay;/* 25.0: no score figure (it did not match the score change); income is the most the land gives, unrest lowers it at first */
   const tip=w.can?'Expected losses about '+money(w.cost)+', spoils about '+money(w.spoils)+'. Income is this land\'s share of your cash per turn.':'Income is this land\'s share of your cash per turn. Your force does not take it yet.';
   return {txt,tip};}
@@ -34580,7 +34591,8 @@ function rowHTML(c,k){const r=k.r,P=k.P;const o=r.owner!=null?G.countries[r.owne
 function paint(){try{const v=document.getElementById('view');const c=ME_();if(!v||!c||typeof view==='undefined'||view!=='p250o')return;const box=doNowBox(v);if(!box)return;
   /* one land, one army: a Take for a land that an own army is already marching on or fighting for is not offered again */
   box.querySelectorAll('button[data-p250="take"]').forEach(b=>{const r=_rgId(+b.dataset.id);if(r&&window.__p330busy&&window.__p330busy(c,r)&&!b.closest('.p330r')){const s=document.createElement('span');s.className='p250s p330busy';s.textContent='Your army is on its way';b.replaceWith(s);}});
-  const k=pickRetake(c);const old=box.querySelector(':scope>.p330r');
+  const k=pickRetake(c);/* 26.3.42.7: the row may have been moved into the "more" part of the box; look for it anywhere in the box,
+     otherwise a new copy was added on every repaint (Wim saw "Lost: Douvres" three times) */const olds=[].slice.call(box.querySelectorAll('.p330r'));olds.slice(1).forEach(e=>e.remove());const old=olds[0]||null;
   if(!k){if(old)old.remove();return;}
   const key=k.r.id+'|'+G.tick;if(old){if(old.dataset.p330===key)return;old.remove();}
   const kids=[].slice.call(box.children).filter(e=>e.classList&&e.classList.contains('p250row'));const first=kids.find(e=>!e.classList.contains('alert'));
@@ -41335,20 +41347,26 @@ function ecoHook(v){try{var c=ME();if(!HUMAN(c)||!v||v.querySelector(':scope>.g0
 try{if(typeof VIEWS!=='undefined'&&typeof VIEWS.p250e==='function'){var _g0e=VIEWS.p250e;VIEWS.p250e=function(v){var r=_g0e.apply(this,arguments);ecoHook(v);return r;};}}catch(e){W_('ve',e);}
 
 /* ---------- G0-2: troop orders and the season end ---------- */
-function turnsLeft(){try{return Math.max(0,finaleEndTick()-G.tick);}catch(e){return null;}}
-function lastTurn(){try{return finaleEndTick()-((G.season&&G.season.startTick)||0);}catch(e){return null;}}
+/* 26.3.42.7: in overtime the turns go on until the last battle is over (at most FINALE_OT turns), and training still arrives.
+   It counted 0 turns left from turn 80 on, so every order said "0 of 160" while the troops could still come. */
+function otEnd(){try{return (G._overtime&&!G._seasonEnd&&G._winner==null)?G._overtime.start+(typeof FINALE_OT!=='undefined'?FINALE_OT:10):null;}catch(e){return null;}}
+function turnsLeft(){try{if(G._seasonEnd||G._winner!=null)return 0;var e=otEnd();if(e!=null)return Math.max(0,e-G.tick);return Math.max(0,finaleEndTick()-G.tick);}catch(e){return null;}}
+function lastTurn(){try{var e=otEnd();return (e!=null?e:finaleEndTick())-((G.season&&G.season.startTick)||0);}catch(e){return null;}}
 /* what queueTraining would do with this order, on a copy of the queue (nothing in the game changes) */
 function deliverable(c,order){try{var left=turnsLeft();if(left==null)return null;var fake=Object.create(c);fake.mq=(c.mq||[]).map(function(q){return {k:q.k,count:q.count,ticks:q.ticks};});
   var n0=fake.mq.length,tot=0;for(var k in order){var n=Math.floor(order[k]||0);if(n<=0)continue;var d=(UNIT||[]).find(function(x){return x.k===k;});if(!d)continue;tot+=n;queueTraining(fake,k,n,d.bt);}
   var ok=0;for(var i=n0;i<fake.mq.length;i++)if(fake.mq[i].ticks<=left)ok+=fake.mq[i].count;return {n:tot,ok:Math.min(ok,tot),left:left};}catch(e){W_('dl',e);return null;}}
 function roomLeft(c){var left=turnsLeft();if(left==null)return null;try{var cap=trainCap(c);var load={};(c.mq||[]).forEach(function(q){load[q.ticks]=(load[q.ticks]||0)+q.count;});var s=0;for(var t=1;t<=left;t++)s+=Math.max(0,cap-(load[t]||0));return {cap:cap,left:left,room:s};}catch(e){return null;}}
-function factTxt(x){return 'About '+N_(x.ok)+' of '+N_(x.n)+' can be trained before the season ends (turn '+lastTurn()+'); the rest is paid but not delivered.';}
+/* 26.3.42.7: after the season end (and in overtime) there are no turns left; the old text still named turn 80 while it was turn 90 */
+function seasonDone(){try{return !!(G._seasonEnd||G._winner!=null||turnsLeft()===0);}catch(e){return false;}}
+function inOT(){return otEnd()!=null;}
+function factTxt(x){if(seasonDone())return 'No turns are left in this season, so none of these are delivered: the money would be spent for nothing.';if(inOT())return 'About '+N_(x.ok)+' of '+N_(x.n)+' can arrive before the overtime ends at the latest (turn '+lastTurn()+'), and only while the last battle is still going; the rest is paid but not delivered.';return 'About '+N_(x.ok)+' of '+N_(x.n)+' can be trained before the season ends (turn '+lastTurn()+'); the rest is paid but not delivered.';}
 function noteFor(el,x){var row=el.closest('.p250row')||el.parentElement;if(!row)return;var host=row.querySelector('.p250m')||row;var key=(el.dataset.p250||'')+'|'+(el.dataset.id||'');
   var d=[].filter.call(host.querySelectorAll(':scope>.g0dl'),function(e){return e.dataset.k===key;})[0];
   if(!x||x.ok>=x.n){if(d)d.remove();return;}if(!d){d=document.createElement('div');d.className='p250s g0dl';d.dataset.k=key;d.style.color='var(--warn)';host.appendChild(d);}var t=factTxt(x);if(d.textContent!==t)d.textContent=t;}
 function troopsHook(v){try{var c=ME();if(!HUMAN(c)||!v)return;var bs=v.querySelectorAll('[data-p250="starter"],[data-p250="mix"],[data-p250="rec"]');if(!bs.length)return;
   var first=bs[0].closest('.p250box');if(first&&!first.querySelector('.g0cap')){var R=roomLeft(c);if(R){var d=document.createElement('div');d.className='p250row g0cap';
-      d.innerHTML='<div class="p250m"><div class="p250t">Training capacity: '+N_(R.cap)+' '+TW+' per turn</div><div class="p250s">'+R.left+' turn'+(R.left===1?'':'s')+' left in the season (it ends at turn '+lastTurn()+'). Up to about '+N_(R.room)+' more '+TW+' can be trained before it ends.</div></div>';
+      d.innerHTML='<div class="p250m"><div class="p250t">Training capacity: '+N_(R.cap)+' '+TW+' per turn</div><div class="p250s">'+(seasonDone()?((G._seasonEnd||G._winner!=null)?'The season is over. Troops you order now are paid for but not delivered: start the next season first.':'No turns are left in this season. Troops you order now are paid for but not delivered.'):(inOT()?'Overtime: the season ends when the last battle is over, at the latest at turn '+lastTurn()+' ('+R.left+' turn'+(R.left===1?'':'s')+'). Up to about ':R.left+' turn'+(R.left===1?'':'s')+' left in the season (it ends at turn '+lastTurn()+'). Up to about ')+N_(R.room)+' more '+TW+' can be trained before it ends.'+(R.room<=0?(function(){var q=(c.mq||[]).reduce(function(a,x){return a+(x.count||0);},0);return q>0?' Your training queue is already full until after that: '+N_(q)+' '+TW+' are waiting, '+N_(R.cap)+' a turn.':'';})():''))+'</div></div>';
       var h=first.querySelector(':scope>.p250h');var r0=first.querySelector('.p250row');if(r0&&r0.parentNode)r0.parentNode.insertBefore(d,r0);else if(h)h.after(d);else first.prepend(d);}}
   [].forEach.call(bs,function(b){try{var a=b.dataset.p250,id=b.dataset.id,o=null;
     if(a==='starter'){var pl=starterDefencePlan(c);o=pl&&pl.units;}
@@ -41363,7 +41381,7 @@ function orderWrap(name){try{var f=window[name];if(typeof f!=='function'||f.__g0
   var nf=function(c){if(depth>0||!HUMAN(c)||globalThis.__r4dry)return f.apply(this,arguments);var n0=(c.mq||[]).length,mq0=c.mq;depth++;var r;
     try{r=f.apply(this,arguments);}finally{depth--;}
     var after=function(){try{if(c.mq!==mq0&&c.mq&&mq0&&c.mq.length<n0)return;var left=turnsLeft();if(left==null)return;var n=0,ok=0;for(var i=n0;i<(c.mq||[]).length;i++){var q=c.mq[i];n+=q.count||0;if(q.ticks<=left)ok+=q.count||0;}
-        if(n>0&&ok<n){Z.toast++;toast(factTxt({n:n,ok:ok}),'warn');}}catch(e){W_('post',e);}};
+        if(n>0&&ok<n){Z.toast++;toast(factTxt({n:n,ok:ok}),'');/* 26.3.42.7: '' instead of 'warn': the order WAS placed and paid, and a warn after a click shows as "Not done" on the row */}}catch(e){W_('post',e);}};
     if(r&&typeof r.then==='function')r.then(function(x){if(x&&x.ok)after();return x;},function(){});else if(r&&r.ok)after();
     return r;};
   nf.__g0=1;window[name]=nf;}catch(e){W_('ow',e);}}
@@ -41942,7 +41960,7 @@ function stTarget(bg){try{var sp=bg.querySelector('.modal h3 span');var co=sp?sp
 function timingHTML(c,r){var hm=null,tr=null;try{hm=homeFor(c,r);tr=hm?travelFor(c,hm,r):null;}catch(e){}if(tr==null)return '';
   var inb=[];try{inb=inboundOnTarget(c,r.id)||[];}catch(e){}var sync={};inb.forEach(function(x){sync[x.tick]=1;});
   var land=function(d){return G.tick+Math.min(6,d)+tr;};
-  var seg=[0,1,2,3,4,5,6].map(function(d){var L=land(d);return '<button type="button" class="t0c'+(TM.d===d?' on':'')+'" data-t0d="'+d+'" aria-pressed="'+(TM.d===d)+'">'+(d===0?'Now':'+'+d)+'<small> · turn '+L+(sync[L]?' ⇆':'')+'</small></button>';}).join('');
+  var seg=[0,1,2,3,4,5,6].map(function(d){var L=land(d);return '<button type="button" class="t0c'+(TM.d===d?' on':'')+'" data-t0d="'+d+'" aria-pressed="'+(TM.d===d)+'">'+(d===0?'Now':'+'+d)+'<small> · lands '+L+/* 26.3.42.7: the turn on the button is the landing turn, it read as the turn it leaves */(sync[L]?' ⇆':'')+'</small></button>';}).join('');
   var wv=[1,2,3,4,5,6].map(function(n){return '<button type="button" class="t0c'+(TM.w===n?' on':'')+'" data-t0w="'+n+'" aria-pressed="'+(TM.w===n)+'">'+(n===1?'1 army':n+' waves')+'</button>';}).join('');
   var lands=[];for(var i=0;i<TM.w;i++)lands.push(land(TM.d+(TM.st?i:0)));
   var info=(TM.d===0?'Leaves now':'Leaves turn '+(G.tick+TM.d)+' (in '+T(TM.d)+')')+' · '+(TM.w>1?(TM.st?'lands turns '+lands[0]+'–'+lands[lands.length-1]:'all land turn '+lands[0]):'lands turn '+lands[0])+' ('+tr+' turns march) · '+(TM.w*2)+' command points (you have '+Math.floor(c.cp||0)+')'+(TM.w>1?' · each wave about 1/'+TM.w+' of what you send':'');
@@ -42207,7 +42225,7 @@ function bldFx(v,c){try{var rid=window._p250rid;if(rid==null||typeof projection!
       if(gain.length)txt='Next level: '+gain.concat(use).join(', ')+(short.length?'. '+short.join('. '):'')+'.';}catch(e){txt='';}BM.m[key]=txt;}
     var el=row.querySelector('.u0bfx');if(!txt){if(el)el.remove();return;}if(!el){el=document.createElement('div');el.className='u0bfx';sub.appendChild(el);}if(el.textContent!==txt)el.textContent=txt;});
   var sel=v.querySelector('#p250land');if(sel&&typeof regionFootprintUsed==='function'&&typeof REGION_DP!=='undefined'){[].forEach.call(sel.options,function(o){var id=+o.value;if(!o.dataset.u0n)o.dataset.u0n=o.textContent;
-      var t=o.dataset.u0n+' · '+regionFootprintUsed(c,id)+'/'+REGION_DP+' points · '+(function(n){return (n?fmt(n):'no')+(/Romaterra/i.test(document.title)?' legions':' troops');})(tpOp(c,id));if(o.textContent!==t)o.textContent=t;});}}catch(e){}}
+      var co=(function(){try{var r=(G.regions||[]).find(function(x){return x&&x.id===id;});return r&&r.coord&&o.dataset.u0n.indexOf(r.coord)<0?' · '+r.coord:'';}catch(e){return '';}})();/* 26.3.42.7: every land shows its coordinate, also lands with a name of their own (Great Lakes Belt) */var t=o.dataset.u0n+co+' · '+regionFootprintUsed(c,id)+'/'+REGION_DP+' points · '+(function(n){return (n?fmt(n):'no')+(/Romaterra/i.test(document.title)?' legions':' troops');})(tpOp(c,id));if(o.textContent!==t)o.textContent=t;});}}catch(e){}}
 
 /* ---------- one pass after every render (p316) and after go() ---------- */
 function pass(){try{var v=document.getElementById('view'),c=ME();if(!v||!c)return;var k=curV();
@@ -43545,7 +43563,7 @@ function schat(c,r,p){var i=ijk(c,r),h=scHead(i.u),M=scSolve(p.S,p.n,3+.012*h,h,
 function regel(c,r,p){var m=schat(c,r,p);return troepen(p.u)+'<br>'+full(scPrice(c,p.S))+' influence, 1 command point<br>'+P(m.p)+' chance of a report, '+(m.w>0?'accurate to about '+P(m.w):'very accurate')+'<br>'+P(m.d)+' chance they are seen, then about '+full(Math.max(1,Math.round(p.n*m.l)))+' lost';}
 /* dh SV: the one line about the scouts you have, on the scout window and on Army > Scout */
 window.scRegel=function(c){var t=scTel(c),b=[];if(t.out)b.push(full(t.out)+' are out until next turn');if(t.away)b.push(full(t.away)+' are away with your army');if(t.come)b.push(full(t.come)+' more join next turn');
-  return '<div class="scst"><div class="l"><b>Scouts: '+full(t.ready)+' of '+full(t.full)+' ready</b>'+(b.length?'<br>'+b.join(', ')+'.':'')+'<br><span class="muted small">A scout you lose is gone until you add a new one. New scouts come from your army at home and are ready next turn.</span></div>'+
+  return '<div class="scst"><div class="l"><b>Scouts: '+full(t.ready)+' ready</b>'+(t.full>t.n?' <span class="muted">· '+full(t.n)+' of '+full(t.full)+' at full strength</span>':'')+(b.length?'<br>'+b.join(', ')+'.':'')/* 26.3.42.7: "4 of 2,158 ready" read as if there were 2,158 scouts; 2,158 is full strength */+'<br><span class="muted small">A scout you lose is gone until you add a new one. New scouts come from your army at home and are ready next turn.</span></div>'+
    '<div class="row wrap" style="gap:10px;align-items:center;margin-top:6px">'+(t.need?'<button type="button" class="btn sm ghost" data-scf>Add '+full(t.need)+' scouts</button>':'')+'<label class="small" style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-start"><input type="checkbox" data-sca style="width:18px;min-height:18px;margin:0"'+(t.auto?' checked':'')+'> Always replace lost scouts</label></div></div>';};
 var waar=null;function vul(on){var c=typeof you==='function'?you():null;if(!c)return;var x=cmdScoutFill(c,on);if(typeof on!=='boolean')toast(x&&x.ok?full(x.data.n)+' scouts will join next turn':(x&&x.error)||'Not possible right now',x&&x.ok?'good':'warn');try{save();}catch(e){}
   if(document.querySelector('.scvbg')){if(waar)open_(c,waar);}else try{go(view);}catch(e){}}
@@ -43563,7 +43581,7 @@ function open_(c,r){dicht();waar=r;var B={},rows=['small','medium','large'].map(
 function stuur(c,r,q,bg){stil=1;setTimeout(function(){stil=0;},0);var x;try{x=_s(c,r.id,q);}catch(e){x={ok:false,error:'Not possible right now'};}
   var klaar=function(x){var m=bg.querySelector('.modal'),d=(x&&x.data)||{},it=(c._regionIntel||{})[r.id],h;
     if(!x||!x.ok)h='<div class="l" style="color:var(--bad)">'+E((x&&x.error)||'Not possible right now')+'.</div>';
-    else{h='<div class="l"><b style="color:var(--'+(d.miss?'bad':'good')+')">'+(d.miss?'Turned back. You learned nothing.':d.kept?'Nothing new: your report of this turn was better.':'Report in.')+'</b>'+
+    else{h='<div class="l"><b style="color:var(--'+(d.miss?'bad':'good')+')">'+(d.miss?'Turned back. You learned nothing new.':d.kept?'Nothing new: your report of this turn was better.':'Report in.')+'</b>'+
       (d.miss?'<br>The same party will not get through in the next turns. A larger one may, or try again later.':it&&!it.miss?'<br>Defence on the turn you land: '+(it.lo===it.hi?full(it.lo):full(it.lo)+' to '+full(it.hi))+(it.w>0?' (accurate to about '+P(it.w)+')':' (very accurate)')+'<br>'+troepen(it.comp||{})+(it.mv<1?'<br><span style="color:var(--warn)">'+(it.mv>0?'Part of their training and movements may be missing.':'Their training and movements were not seen.')+'</span>':''):'')+
       '<br>'+(d.seen?'<span style="color:var(--warn)">They saw your scouts and are on their guard: scouting them is harder for some turns.</span>':'They did not notice.')+' '+(d.lostN?full(d.lostN)+' of the '+full(d.sent)+' you sent '+(d.lostN===1?'was':'were')+' lost.':'All '+full(d.sent)+' are safe.')+' You have '+full(scTel(c).n)+' scouts left.</div>';}
     m.innerHTML='<div class="row between"><h2 style="margin:0">'+E(r.name)+'</h2><button type="button" class="btn ghost sm" data-x aria-label="Close">✕</button></div><div class="scv">'+h+'</div><div class="row wrap" style="gap:8px">'+(it&&!it.miss&&r.owner!==c.id?'<button type="button" class="btn" data-p278calc="a|'+r.id+'">Calculator</button>':'')+'<button type="button" class="btn'+(it&&!it.miss?' ghost':'')+'" data-x>Close</button></div>';
@@ -44360,6 +44378,24 @@ section.pbt9c.cp-hide{display:none!important}
  #view .p250n,#view input[type=text],#view input[type=number],#view .p310key button{min-height:40px!important}
  #view input[type=checkbox]{width:24px;height:24px}
 }
+/* 26.3.42.7 (1 Jan 2027): the green pill "2 allied armies coming · first in 4 turns" stayed wider than its box on a
+   computer screen of about 1200 px and ran under the threat gauge (ELEVATED 47%). Two older rules worked against each other:
+   st26 gave it "…", a later one took that away again. Now it stays inside the box and ends in "…"; the whole text stays in
+   its tooltip. Phones (up to 880 px) are not touched. */
+@media (min-width:881px){html body header.top #topNation>.pill.pill{display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}}
+/* 26.3.42.7: later in a season the bar with money, energy and the other stocks holds more boxes (steel, fuel,
+   electronics). On a screen of about 1200 px the buttons Stock, Status, Map, Reports, Market and Messages then fell off to
+   the right and could only be reached by scrolling a bar that shows no scroll bar. Now, only when they do not fit, the six
+   buttons move together to a second line on the right (class cp-wrap, set by stripFit below). Phones (up to 880 px) are not touched. */
+@media (min-width:881px){html body header.top #strip.cp-wrap{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:6px!important}html body header.top #strip.cp-wrap::after{content:'';flex:0 0 100%;order:1;height:0}html body header.top #strip.cp-wrap>.p277b,html body header.top #strip.cp-wrap>.p278b,html body header.top #strip.cp-wrap>.p289q,html body header.top #strip.cp-wrap>#stockbtn{order:2}html body header.top #strip.cp-wrap>.p277b{margin-left:auto!important}}
+/* 26.3.42.7: World > Wars was an empty page when no alliance was at war: the rule that hides boxes saying only
+   "nothing" (q-hide) also hid the one line of that tab, "No alliance is at war right now." It shows again. */
+html body #view>.p250box.wdbox.q-hide{display:block!important}
+/* 26.3.42.7: when the attacker is not scouted, the troops column holds a sentence ("moderate coal signatures: a medium
+   number of units") instead of a number. It did not wrap, squeezed the name column to 0 px and ran out of the card, so the
+   attacker's name and coordinate disappeared. The name keeps at least 6em; the sentence wraps in its own column. */
+section.pbt9c.cpk .pbt9sd{grid-template-columns:minmax(6em,9.5em) minmax(40px,1fr) minmax(0,auto)!important}
+section.pbt9c.cpk .pbt9sd>.pbt9nu{white-space:normal!important;max-width:15em;min-width:0;overflow-wrap:anywhere;text-align:right;line-height:1.25}
 </style>
 <script>/* layer4224_cp: see the style block above */
 (function(){if(window.__cp4224)return;window.__cp4224=1;
@@ -44445,6 +44481,18 @@ function spinBtn(b){try{if(!b||b.querySelector('.cp-spin'))return;var t0=(typeof
  var iv=setInterval(function(){var now=(typeof G!=='undefined'&&G)?G.tick:null;if(now!==t0||Date.now()-a>1500||document.querySelector('.modal-bg')&&Date.now()-a>300){clearInterval(iv);sp.remove();b.classList.remove('cp-busy');}},120);}catch(e){}}
 window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.p250end,#mEnd,header.top .tick');if(!b||e.defaultPrevented)return;if(typeof view!=='undefined'&&document.querySelector('.modal-bg'))return;spinBtn(b);},true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){hook();bar();});else{hook();bar();}
+/* 26.3.42.7 stripFit: do the stock boxes and the six buttons fit on one line? Measured from the natural widths, so the
+   answer does not change because of the wrapping itself. Only on screens wider than 880 px. */
+function stripFit(){try{var st=document.getElementById('strip');if(!st)return;if(innerWidth<=880){st.classList.remove('cp-wrap');return;}var tot=0,n=0;[].forEach.call(st.children,function(k){if(!k.offsetWidth)return;var cs=getComputedStyle(k);tot+=k.offsetWidth+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0);n++;});var gap=parseFloat(getComputedStyle(st).columnGap)||0;tot+=gap*Math.max(0,n-1);var w=st.clientWidth;var on=tot>w+1;if(st.classList.contains('cp-wrap')!==on)st.classList.toggle('cp-wrap',on);}catch(e){}}
+try{var sfT=0;var sfRun=function(){clearTimeout(sfT);sfT=setTimeout(stripFit,60);};window.addEventListener('resize',sfRun);new MutationObserver(sfRun).observe(document.documentElement,{childList:true,subtree:true});setTimeout(stripFit,300);}catch(e){}
+/* 26.3.42.7 stabWarn: low stability gave no warning at all before lands broke away (below 18 a land can revolt every
+   turn). Now the player is told at 30 and again, more urgently, below 18, with the tax rate, at most once every 6 turns. */
+function stabWarn(){try{var c=G.countries[G.you];if(!c||c.isAI||G._seasonEnd)return;var s=c.stab;if(typeof s!=='number')return;var lv=s<18?2:s<30?1:0;if(!lv){c._stw=null;return;}
+ var w=c._stw||{};if(w.lv===lv&&G.tick-w.t<6)return;if(w.lv===2&&lv===1&&G.tick-w.t<6)return;c._stw={lv:lv,t:G.tick};var tax=Math.round(c.tax||0);var n=Math.round(s);
+ var head=lv===2?'\uD83D\uDD25 Stability '+n+': your lands can break away in a revolt any turn now. Lower your tax (now '+tax+'%) at once, or hold a Festival of Unity (Economy).'
+   :'\u26A0 Stability '+n+' is low. Below 18 your lands can break away in a revolt. Lower your tax (now '+tax+'%) or raise stability (Economy).';
+ try{sitrep(c,'alert',head,{sev:lv===2?3:2,go:'economy'});}catch(e){}try{toast(head,lv===2?'bad':'warn');}catch(e){}}catch(e){}}
+try{if(typeof runTick==='function'&&!runTick.__stw){var _rtS=runTick;var nr=function(){var r=_rtS.apply(this,arguments);try{stabWarn();}catch(e){}return r;};nr.__stw=1;runTick=nr;try{window.runTick=nr;}catch(e){}}}catch(e){}
 })();</script>
 <script>/* layer40_oo: war pill in the top bar, one click to Alliance > Diplomacy */
 (function(){if(window.__oo40)return;window.__oo40=1;
